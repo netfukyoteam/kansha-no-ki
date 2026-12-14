@@ -30,43 +30,73 @@ html,body{height:100%;overflow:hidden;background:#e9efe0;color:var(--ink);font-f
   transition:opacity 3.2s ease, filter 3.2s ease;filter:blur(10px) brightness(1.15)}
 .tree.on{opacity:1;filter:none}
 #backdrop{display:none}
+.layer{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 3s ease}
 
-/* 段階ごとの動き（ゆっくり呼吸・寄り・漂い） */
+/* 画面全体のゆっくりした動き（段階ごとに違う） */
 body.s1 .treeInner{animation:breathe 7s ease-in-out infinite}
-body.s2 .treeInner{animation:breathe 8s ease-in-out infinite, drift 30s ease-in-out infinite alternate}
+body.s2 .treeInner{animation:drift 22s ease-in-out infinite alternate}
 body.s3 .treeInner{animation:zoomIn 40s ease-in-out infinite alternate}
-body.s4 .treeInner{animation:zoomIn 34s ease-in-out infinite alternate, drift 26s ease-in-out infinite alternate}
-body.s5 .treeInner{animation:zoomIn 30s ease-in-out infinite alternate, breathe 9s ease-in-out infinite}
+body.s4 .treeInner{animation:zoomIn 34s ease-in-out infinite alternate}
+body.s5 .treeInner{animation:zoomIn 30s ease-in-out infinite alternate, breathe 10s ease-in-out infinite}
 @keyframes breathe{0%,100%{scale:1}50%{scale:1.025}}
 @keyframes drift{from{translate:-1% 0}to{translate:1% 0}}
-@keyframes zoomIn{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes zoomIn{from{transform:scale(1)}to{transform:scale(1.07)}}
 
-/* 流れる雲の影 */
-#clouds{position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
-  background:radial-gradient(ellipse 30% 18% at 20% 80%,rgba(60,90,60,.35),transparent 70%),
-             radial-gradient(ellipse 25% 15% at 70% 75%,rgba(60,90,60,.3),transparent 70%);
-  background-size:200% 100%;animation:clouds 60s linear infinite}
+/* 枝葉・草のそよぎ（画像の一部を重ねて揺らす） */
+.swayBox{position:absolute;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 2.5s ease;
+  transform-origin:50% 160%}
+.swayBox.on{opacity:1}
+.swayBox img{position:absolute;max-width:none}
+body.s2 .swayBox{transform-origin:50% 100%}
+body.s3 .swayBox{animation:swayS 6s ease-in-out infinite}
+body.s4 .swayBox{animation:swayM 4.5s ease-in-out infinite}
+body.s5 .swayBox{animation:swayS 7s ease-in-out infinite}
+body.gust .swayBox{animation:swayGust .7s ease-in-out infinite}
+@keyframes swayS{0%,100%{transform:rotate(-.45deg)}50%{transform:rotate(.45deg)}}
+@keyframes swayM{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+@keyframes swayGust{0%,100%{transform:rotate(-.3deg)}50%{transform:rotate(1.6deg)}}
+
+/* 1 新芽：夜明けの空 */
+#dawn{background:linear-gradient(to bottom,rgba(255,150,130,.55),rgba(255,195,150,.4) 40%,rgba(255,225,190,.12) 70%,rgba(255,230,200,0));
+  mix-blend-mode:multiply}
+body.s1 #dawn{opacity:1;animation:dawn 24s ease-in-out infinite alternate}
+@keyframes dawn{0%{filter:none;opacity:1}100%{opacity:.08}}
+#sprout{mix-blend-mode:screen;
+  background:radial-gradient(ellipse 11% 15% at 50% 70%,rgba(255,255,220,.75),rgba(255,255,220,0) 70%)}
+body.s1 #sprout{animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+
+/* 3〜4 雲の影が地面を横切る */
+#clouds{mix-blend-mode:multiply;
+  background:radial-gradient(ellipse 22% 9% at 20% 85%,rgba(40,70,40,.45),transparent 70%),
+             radial-gradient(ellipse 18% 7% at 65% 80%,rgba(40,70,40,.4),transparent 70%),
+             radial-gradient(ellipse 14% 6% at 95% 90%,rgba(40,70,40,.35),transparent 70%);
+  background-size:200% 100%}
+body.s3 #clouds{opacity:.9;animation:clouds 45s linear infinite}
+body.s4 #clouds{opacity:.5;animation:clouds 60s linear infinite}
 @keyframes clouds{from{background-position:0 0}to{background-position:-200% 0}}
 
-/* 光の筋（3〜5段階目） */
-#rays{position:absolute;inset:-30%;pointer-events:none;opacity:0;mix-blend-mode:screen;
-  background:repeating-conic-gradient(from 200deg at 75% -10%,rgba(255,250,210,0) 0deg,rgba(255,250,210,.2) 4deg,rgba(255,250,210,0) 9deg);
-  transition:opacity 3s}
-body.s3 #rays{opacity:.5}
-body.s4 #rays,body.s5 #rays{opacity:1}
-body.s3 #rays,body.s4 #rays,body.s5 #rays{animation:rays 18s ease-in-out infinite alternate}
+/* 4〜5 光の筋 */
+#rays{inset:-30%;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 200deg at 75% -10%,rgba(255,250,210,0) 0deg,rgba(255,250,210,.22) 4deg,rgba(255,250,210,0) 9deg)}
+body.s4 #rays{opacity:1;animation:rays 14s ease-in-out infinite alternate}
+body.s5 #rays{opacity:.45;animation:rays 20s ease-in-out infinite alternate}
 @keyframes rays{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 
-/* 実りの光（5段階目） */
-#glow{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:soft-light;
-  background:radial-gradient(ellipse 30% 40% at 50% 42%,rgba(255,210,110,.9),rgba(255,210,110,0) 70%)}
-body.s5 #glow{animation:glow 5s ease-in-out infinite}
-@keyframes glow{0%,100%{opacity:.25}50%{opacity:.8}}
+/* 5 実り：実のまわりの光と、夕焼け色への変化 */
+#glow{mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse 30% 40% at 50% 40%,rgba(255,210,110,.95),rgba(255,210,110,0) 70%)}
+body.s5 #glow{animation:glowP 5s ease-in-out infinite}
+@keyframes glowP{0%,100%{opacity:.3}50%{opacity:.85}}
+#warm{mix-blend-mode:soft-light;background:linear-gradient(to bottom,rgba(255,140,60,.9),rgba(255,190,90,.6))}
+body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
+@keyframes warm{0%{opacity:0}100%{opacity:.6}}
 
-/* 新芽のまわりのやわらかな光（1〜2段階目） */
-#sprout{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
-  background:radial-gradient(ellipse 12% 14% at 50% 66%,rgba(255,255,220,.7),rgba(255,255,220,0) 70%)}
-body.s1 #sprout,body.s2 #sprout{animation:glow 4s ease-in-out infinite}
+/* 5 実り：虹 */
+#rainbow{mix-blend-mode:screen;transition:opacity 3.5s ease;
+  background:radial-gradient(circle 62vmax at 50% 108%,transparent 78%,rgba(255,60,60,.5) 80%,rgba(255,160,40,.5) 82%,
+    rgba(255,240,80,.5) 84%,rgba(80,220,90,.45) 86%,rgba(70,150,255,.45) 88%,rgba(140,90,230,.42) 90%,transparent 92%)}
+#rainbow.show{opacity:1}
 
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
@@ -77,6 +107,12 @@ body.s1 #sprout,body.s2 #sprout{animation:glow 4s ease-in-out infinite}
   box-shadow:0 10px 30px rgba(40,55,25,.18);font-family:var(--serif);
   font-size:clamp(14px,1.7vw,17px);line-height:1.8;letter-spacing:.04em;
   opacity:0;will-change:opacity,filter,transform;word-break:break-word}
+.msg{border:1px solid var(--line,rgba(255,255,255,.6))}
+body.s1{--paper:rgba(255,243,236,.88);--line:rgba(240,180,160,.6)}
+body.s2{--paper:rgba(244,252,232,.88);--line:rgba(160,205,110,.6)}
+body.s3{--paper:rgba(238,247,255,.88);--line:rgba(140,190,235,.6)}
+body.s4{--paper:rgba(232,244,230,.9);--line:rgba(90,140,90,.55)}
+body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .msg .name{display:block;margin-top:4px;text-align:right;font-family:var(--sans);
   font-size:.78em;color:#6b7560;letter-spacing:.08em}
 .msg.mine{background:rgba(255,248,225,.92);box-shadow:0 0 0 2px rgba(216,165,58,.55),0 12px 34px rgba(160,120,30,.25)}
@@ -137,23 +173,46 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   #openForm:hover{transform:translateX(50%)}
 }
 @media (prefers-reduced-motion:reduce){
-  .treeInner,#rays,#glow,#clouds,#sprout{animation:none!important}
+  .treeInner,.layer,.swayBox{animation:none!important}
 }
 </style>
 </head>
 <body class="s1">
 
-<div id="backdrop"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="fGrass" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.05" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="B">
+      <animate attributeName="scale" values="-9;9;-9" dur="3.2s" repeatCount="indefinite"/>
+    </feDisplacementMap>
+  </filter>
+  <filter id="fLeaf" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G">
+      <animate attributeName="scale" values="-5;5;-5" dur="2.6s" repeatCount="indefinite"/>
+    </feDisplacementMap>
+  </filter>
+  <filter id="fLeafBig" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G">
+      <animate attributeName="scale" values="-8;8;-8" dur="1.9s" repeatCount="indefinite"/>
+    </feDisplacementMap>
+  </filter>
+</svg>
 
 <div id="stage">
   <div id="treeWrap">
     <div class="treeInner">
       <img class="tree" id="treeA" alt="">
       <img class="tree" id="treeB" alt="">
-      <div id="clouds"></div>
-      <div id="sprout"></div>
-      <div id="rays"></div>
-      <div id="glow"></div>
+      <div class="layer" id="clouds"></div>
+      <div class="layer" id="dawn"></div>
+      <div class="layer" id="sprout"></div>
+      <div class="layer" id="rays"></div>
+      <div class="layer" id="glow"></div>
+      <div class="layer" id="warm"></div>
+      <div class="layer" id="rainbow"></div>
     </div>
     <canvas id="fx"></canvas>
   </div>
@@ -280,13 +339,15 @@ function loadImg(i){
 }
 
 const treeA = document.getElementById("treeA"), treeB = document.getElementById("treeB");
-const bgA = document.getElementById("bgA"), bgB = document.getElementById("bgB");
+const IMG_SIZE = {w:1344, h:756};
 
-async function showStage(i, el, bg){
+async function showStage(i, el){
   const src = await loadImg(i);
-  el.src = src; bg.style.backgroundImage = `url("${src}")`;
+  el.src = src;
   await el.decode().catch(()=>{});
-  requestAnimationFrame(() => { el.classList.add("on"); bg.classList.add("on"); });
+  if (el.naturalWidth) { IMG_SIZE.w = el.naturalWidth; IMG_SIZE.h = el.naturalHeight; }
+  requestAnimationFrame(() => el.classList.add("on"));
+  return src;
 }
 
 function setLabel(i){
@@ -299,7 +360,6 @@ function setLabel(i){
     d.className = k < i ? "done" : k === i ? "now" : "";
     dots.appendChild(d);
   });
-  fx.setStage(i);
 }
 
 /* 前回より成長していたら、前の姿からディゾルブで成長させる */
@@ -309,90 +369,390 @@ async function initTree(){
   last = last === null ? null : +last;
   if (last !== null && last < STAGE && !params.has("stage")){
     setLabel(last);
-    await showStage(last, treeA, bgA);
-    await wait(2200);
+    fx.setStage(last, await showStage(last, treeA));
+    await wait(2600);
     setLabel(STAGE);
-    await showStage(STAGE, treeB, bgB);
-    treeA.classList.remove("on"); bgA.classList.remove("on");
+    const src = await showStage(STAGE, treeB);
+    treeA.classList.remove("on");
+    fx.setStage(STAGE, src);
     toast(`感謝の木が「${CONFIG.STAGE_NAMES[STAGE]}」に<br>成長しました`, 4200);
   } else {
     setLabel(STAGE);
-    await showStage(STAGE, treeA, bgA);
+    fx.setStage(STAGE, await showStage(STAGE, treeA));
   }
   try { localStorage.setItem("kanshaStage", STAGE); } catch(e){}
 }
 
 /* ==========================================================
-   パーティクル（段階ごとに演出を変える）
+   演出（段階ごとに別の場面をつくる）
    ========================================================== */
 const fx = (() => {
   const cv = document.getElementById("fx"), ctx = cv.getContext("2d");
-  let W = 0, H = 0, parts = [], cfg = null;
+  const inner = document.querySelector(".treeInner");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const PRESET = [
-    {n:26, kinds:["mote"], dir:-1},                       // 新芽：光の粒が立ちのぼる
-    {n:30, kinds:["mote","leaf"], dir:-1},                // 若葉：小さな葉がふわり
-    {n:34, kinds:["leaf","mote"], dir:1},                 // 枝：葉がそよぐ
-    {n:46, kinds:["leaf","leaf","mote"], dir:1},          // 生い茂る：木の葉が舞う
-    {n:60, kinds:["spark","leaf","petal","spark"], dir:1} // 実り：金色のきらめき
+  let W = 0, H = 0, scene = null, stageNo = -1, lastT = 0, nextEvent = 0, swayEl = null, swaySrc = "";
+  const isMobile = () => innerWidth < 700;
+  const K = () => (reduce ? .3 : isMobile() ? .55 : 1);   // 量の調整
+  const R = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2;
+
+  /* 画像上の位置（0〜1）→ 画面上の位置 */
+  function geom(){
+    const TW = inner.offsetWidth, TH = inner.offsetHeight;
+    const s = Math.max(TW / IMG_SIZE.w, TH / IMG_SIZE.h), dw = IMG_SIZE.w * s, dh = IMG_SIZE.h * s;
+    return {dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6, offX:inner.offsetLeft, offY:inner.offsetTop, s};
+  }
+  function P(u, v){ const g = geom(); return [g.offX + g.ox + u * g.dw, g.offY + g.oy + v * g.dh]; }
+  function unit(){ return geom().dw / 1344; } // 画像の拡大率（大きさの基準）
+
+  /* ---------- 枝葉・草のそよぎ ---------- */
+  const SWAY = [
+    null,
+    {box:[0,.70,1,1], mask:"linear-gradient(to bottom,transparent,#000 40%)", filter:"url(#fGrass)"},
+    {box:[.24,.06,.76,.62], mask:"radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 98%)", filter:"url(#fLeaf)"},
+    {box:[.18,.04,.82,.66], mask:"radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 98%)", filter:"url(#fLeafBig)"},
+    {box:[.20,.05,.80,.68], mask:"radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 98%)", filter:"url(#fLeaf)"},
   ];
-  function resize(){
-    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
-    W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d,0,0,d,0,0);
+  function layoutSway(){
+    if (swayEl){ swayEl.remove(); swayEl = null; }
+    const c = SWAY[stageNo]; if (!c || reduce) return;
+    const g = geom(), [u0, v0, u1, v1] = c.box;
+    const el = document.createElement("div"); el.className = "swayBox";
+    Object.assign(el.style, {left:g.ox + u0*g.dw + "px", top:g.oy + v0*g.dh + "px",
+      width:(u1-u0)*g.dw + "px", height:(v1-v0)*g.dh + "px",
+      maskImage:c.mask, webkitMaskImage:c.mask});
+    if (!isMobile()) el.style.filter = c.filter;
+    const im = document.createElement("img"); im.src = swaySrc; im.alt = "";
+    Object.assign(im.style, {width:g.dw + "px", height:g.dh + "px", left:-u0*g.dw + "px", top:-v0*g.dh + "px"});
+    el.appendChild(im);
+    inner.appendChild(el); swayEl = el;
+    setTimeout(() => el.classList.add("on"), 1800);
   }
-  function make(kind, init){
-    const dir = cfg.dir;
-    return {
-      kind,
-      x: Math.random() * W,
-      y: init ? Math.random() * H : (dir > 0 ? -20 : H + 20),
-      vx: (Math.random() - .5) * .4,
-      vy: dir * (kind === "spark" ? .15 + Math.random()*.35 : .25 + Math.random()*.6),
-      s: kind === "mote" ? 1.5 + Math.random()*2.5 : kind === "spark" ? 1 + Math.random()*2.2 : 5 + Math.random()*6,
-      a: Math.random() * Math.PI * 2, va: (Math.random() - .5) * .04,
-      ph: Math.random() * 100, hue: 85 + Math.random() * 40,
-    };
+
+  /* ---------- 描画の部品 ---------- */
+  function glowDot(x, y, r, color, a){
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
-  function draw(p, t){
-    ctx.save(); ctx.translate(p.x, p.y);
-    if (p.kind === "mote"){
-      const g = ctx.createRadialGradient(0,0,0,0,0,p.s*3);
-      g.addColorStop(0,"rgba(255,255,220,.9)"); g.addColorStop(1,"rgba(255,255,220,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,p.s*3,0,7); ctx.fill();
-    } else if (p.kind === "spark"){
-      const tw = .5 + .5 * Math.sin(t/300 + p.ph);
-      ctx.globalAlpha = .4 + .6 * tw; ctx.rotate(p.a);
-      ctx.fillStyle = "rgba(255,214,110,1)";
-      ctx.beginPath();
-      for (let k = 0; k < 4; k++){ ctx.rotate(Math.PI/2); ctx.lineTo(0, p.s*3); ctx.lineTo(p.s*.6, p.s*.6); }
-      ctx.fill();
+  function star(x, y, r, a, color = "255,250,225"){
+    ctx.save(); ctx.translate(x, y); ctx.globalAlpha = Math.max(0, Math.min(1, a));
+    glowDot(0, 0, r * 2.2, color, .5);
+    ctx.fillStyle = `rgb(${color})`; ctx.beginPath();
+    for (let k = 0; k < 4; k++){ ctx.rotate(Math.PI/2); ctx.lineTo(0, r); ctx.lineTo(r*.18, r*.18); }
+    ctx.fill(); ctx.restore();
+  }
+  function leaf(x, y, size, rot, flip, color){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, flip);
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(-size, 0); ctx.quadraticCurveTo(0, -size*.7, size, 0); ctx.quadraticCurveTo(0, size*.7, -size, 0);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.moveTo(-size*.8, 0); ctx.lineTo(size*.8, 0); ctx.stroke();
+    ctx.restore();
+  }
+  function petal(x, y, size, rot, flip, color){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, flip);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, 0, size, size*.55, 0, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  function butterfly(x, y, size, flap, dir, color){
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+    const w = .25 + .75 * Math.abs(Math.sin(flap));
+    ctx.fillStyle = color;
+    ctx.save(); ctx.scale(w, 1);
+    ctx.beginPath(); ctx.ellipse(-size*.55, -size*.35, size*.6, size*.45, -.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(size*.55, -size*.35, size*.6, size*.45, .5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-size*.4, size*.3, size*.38, size*.3, .4, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(size*.4, size*.3, size*.38, size*.3, -.4, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#4a3a2a"; ctx.beginPath(); ctx.ellipse(0, 0, size*.09, size*.55, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function bird(x, y, size, flap, perched){
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = "rgba(45,55,70,.85)"; ctx.fillStyle = "rgba(45,55,70,.9)";
+    ctx.lineWidth = Math.max(1.4, size * .16); ctx.lineCap = "round";
+    if (perched){
+      ctx.beginPath(); ctx.ellipse(0, 0, size*.55, size*.38, -.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(size*.45, -size*.3, size*.25, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-size*.5, size*.05); ctx.lineTo(-size*.95, size*.3); ctx.stroke();
     } else {
-      ctx.rotate(p.a); ctx.scale(1, Math.cos(t/500 + p.ph) * .5 + .7);
-      ctx.fillStyle = p.kind === "petal" ? "rgba(255,190,180,.85)" : `hsla(${p.hue},55%,45%,.85)`;
-      ctx.beginPath(); ctx.ellipse(0,0,p.s,p.s*.45,0,0,7); ctx.fill();
+      const f = Math.sin(flap) * size * .55;
+      ctx.beginPath(); ctx.moveTo(-size, -f); ctx.quadraticCurveTo(-size*.45, -size*.15 - f*.3, 0, 0);
+      ctx.quadraticCurveTo(size*.45, -size*.15 - f*.3, size, -f); ctx.stroke();
     }
     ctx.restore();
   }
-  function tick(t){
-    ctx.clearRect(0,0,W,H);
-    for (let i = 0; i < parts.length; i++){
-      const p = parts[i];
-      p.x += p.vx + Math.sin(t/1400 + p.ph) * .35; p.y += p.vy; p.a += p.va;
-      if (p.y < -30 || p.y > H + 30 || p.x < -30 || p.x > W + 30){
-        parts[i] = make(cfg.kinds[Math.floor(Math.random()*cfg.kinds.length)], false);
+
+  /* ---------- 段階ごとの場面 ---------- */
+  const SCENES = [
+    /* 1 新芽：夜明け・いのちの誕生 */
+    {
+      init(){
+        this.motes = Array.from({length:Math.round(40*K())}, () => this.mote(true));
+        this.dew = Array.from({length:Math.round(34*K())}, () => ({u:R(.02,.98), v:R(.78,.99), ph:R(0,TAU), f:R(.6,1.4)}));
+        this.rings = []; this.burst = [];
+      },
+      mote(init){
+        const a = R(0, TAU), d = R(.25, .75);
+        return {u:.5 + Math.cos(a)*d, v:.62 + Math.sin(a)*d*.7, sp:R(.0006,.0014), sw:R(-1,1), a:init ? R(0,1) : 0};
+      },
+      update(dt, t){
+        const tu = .5, tv = .70;
+        this.motes.forEach((m, i) => {
+          const dx = tu - m.u, dy = tv - m.v, d = Math.hypot(dx, dy);
+          m.u += (dx / d) * m.sp * dt * .06 + (-dy / d) * m.sw * .00025 * dt * .06;
+          m.v += (dy / d) * m.sp * dt * .06 + (dx / d) * m.sw * .00025 * dt * .06;
+          m.a = Math.min(1, m.a + dt * .0008);
+          if (d < .03) this.motes[i] = this.mote(false);
+        });
+        this.rings = this.rings.filter(r => t - r.t0 < 4200);
+        this.burst = this.burst.filter(b => (b.life -= dt) > 0);
+        this.burst.forEach(b => { b.x += b.vx * dt * .06; b.y += b.vy * dt * .06; b.vy *= .995; });
+      },
+      draw(t){
+        const u = unit();
+        this.dew.forEach(d => {
+          const tw = Math.pow(Math.max(0, Math.sin(t/1000*d.f + d.ph)), 12);
+          if (tw > .02){ const [x, y] = P(d.u, d.v); star(x, y, 5*u + 3, tw); }
+        });
+        ctx.globalCompositeOperation = "lighter";
+        this.motes.forEach(m => {
+          const [x, y] = P(m.u, m.v);
+          const d = Math.hypot(.5 - m.u, .70 - m.v);
+          glowDot(x, y, (3 + 5*u) * 2.4, "255,245,200", .55 * m.a * Math.min(1, d * 8));
+        });
+        const [cx, cy] = P(.5, .84);
+        this.rings.forEach(r => {
+          const p = (t - r.t0) / 4200; if (p < 0) return;
+          const rad = p * innerWidth * .38, a = (1 - p) * .8;
+          ctx.strokeStyle = `rgba(255,248,200,${a})`; ctx.lineWidth = 3 * (1 - p) + 1;
+          ctx.beginPath(); ctx.ellipse(cx, cy, rad, rad * .22, 0, 0, TAU); ctx.stroke();
+        });
+        this.burst.forEach(b => glowDot(b.x, b.y, 7, "255,250,210", Math.min(1, b.life / 800) * .8));
+        ctx.globalCompositeOperation = "source-over";
+      },
+      event(t){
+        [0, 700, 1400].forEach(d => this.rings.push({t0:t + d}));
+        const [x, y] = P(.5, .72);
+        for (let k = 0; k < 26*K(); k++){
+          const a = R(-Math.PI*.95, -Math.PI*.05), s = R(1, 3.2);
+          this.burst.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:R(1600, 3000)});
+        }
       }
-      draw(p, t);
+    },
+
+    /* 2 若葉：春風 */
+    {
+      init(){
+        this.wind = Array.from({length:Math.round(7*K()) + 1}, () => this.gust(true));
+        this.leaves = Array.from({length:Math.round(22*K())}, () => this.lf(true));
+        this.flies = [];
+      },
+      gust(init){ return {x:init ? R(-.3,1.2) : R(-.6,-.3), y:R(.08,.9), len:R(.15,.32), sp:R(.00028,.00045), amp:R(8,22), ph:R(0,TAU)}; },
+      lf(init){ return {x:init ? R(0,1) : R(-.15,-.03), y:R(.15,.85), sp:R(.00012,.00026), rot:R(0,TAU), vr:R(-.004,.004), ph:R(0,TAU), size:R(5,9), hue:R(80,110)}; },
+      update(dt, t){
+        this.wind.forEach((w, i) => { w.x += w.sp * dt; if (w.x - w.len > 1.1) this.wind[i] = this.gust(false); });
+        this.leaves.forEach((l, i) => {
+          l.x += l.sp * dt; l.y += Math.sin(t/900 + l.ph) * .0004 * dt * .06; l.rot += l.vr * dt;
+          if (l.x > 1.1) this.leaves[i] = this.lf(false);
+        });
+        this.flies = this.flies.filter(f => t - f.t0 < f.dur);
+      },
+      draw(t){
+        const Wd = innerWidth, Hd = innerHeight;
+        this.wind.forEach(w => {
+          const x0 = (w.x - w.len) * Wd, x1 = w.x * Wd, yb = w.y * Hd;
+          const g = ctx.createLinearGradient(x0, 0, x1, 0);
+          g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.7, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath();
+          for (let k = 0; k <= 24; k++){
+            const x = x0 + (x1 - x0) * k / 24;
+            const y = yb + Math.sin(x / 90 + w.ph + t / 700) * w.amp;
+            k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.stroke();
+        });
+        this.leaves.forEach(l => leaf(l.x * Wd, l.y * Hd, l.size, l.rot, Math.cos(t/400 + l.ph), `hsla(${l.hue},60%,55%,.9)`));
+        const u = unit();
+        this.flies.forEach(f => {
+          const p = (t - f.t0) / f.dur, q = 1 - p;
+          const [cx, cy] = P(.5 + f.side * .03, .58);
+          const sx = f.side < 0 ? -.1 * Wd : 1.1 * Wd, ex = f.side < 0 ? 1.1 * Wd : -.1 * Wd;
+          let x = q*q*sx + 2*q*p*cx + p*p*ex, y = q*q*(Hd*.3) + 2*q*p*(cy - 60) + p*p*(Hd*.25);
+          x += Math.sin(t/300 + f.ph) * 18; y += Math.sin(t/220 + f.ph) * 14;
+          const dir = f.side < 0 ? 1 : -1;
+          butterfly(x, y, (16 + 10*u), t/70 + f.ph, dir, f.color);
+        });
+      },
+      event(t){
+        this.flies.push({t0:t, dur:14000, side:-1, ph:R(0,TAU), color:"rgba(255,215,90,.95)"});
+        this.flies.push({t0:t + 900, dur:15000, side:1, ph:R(0,TAU), color:"rgba(255,255,255,.95)"});
+      }
+    },
+
+    /* 3 枝：青空と成長 */
+    {
+      init(){
+        this.fluff = Array.from({length:Math.round(14*K())}, () => this.fl(true));
+        this.birds = [];
+      },
+      fl(init){ return {x:R(0,1), y:init ? R(0,1) : 1.05, sp:R(.00004,.0001), ph:R(0,TAU), r:R(3,6)}; },
+      update(dt, t){
+        this.fluff.forEach((f, i) => { f.y -= f.sp * dt; f.x += Math.sin(t/1500 + f.ph) * .00005 * dt; if (f.y < -.05) this.fluff[i] = this.fl(false); });
+        this.birds.forEach(b => {
+          b.flap += dt * (b.state === "perch" ? 0 : .012);
+          if (b.state === "fly"){ b.x += b.vx * dt; b.y += Math.sin(t/600 + b.ph) * .00002 * dt; }
+          else if (b.state === "land"){
+            const [tx, ty] = b.target(); const k = Math.min(1, dt * .0016);
+            b.x += (tx/innerWidth - b.x) * k; b.y += (ty/innerHeight - b.y) * k;
+            if (Math.hypot(tx/innerWidth - b.x, ty/innerHeight - b.y) < .004){ b.state = "perch"; b.until = t + 6000; }
+          } else if (b.state === "perch"){
+            const [tx, ty] = b.target(); b.x = tx/innerWidth; b.y = ty/innerHeight;
+            if (t > b.until){ b.state = "leave"; }
+          } else if (b.state === "leave"){ b.x += .00022 * dt; b.y -= .00016 * dt; }
+          if (b.lander && b.state === "fly" && b.x > .32) b.state = "land";
+        });
+        this.birds = this.birds.filter(b => b.x < 1.15 && b.y > -.2);
+      },
+      draw(t){
+        const Wd = innerWidth, Hd = innerHeight, u = unit();
+        this.fluff.forEach(f => {
+          const x = f.x * Wd, y = f.y * Hd;
+          ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = .8;
+          for (let k = 0; k < 8; k++){ const a = k / 8 * TAU + t/3000; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a)*f.r, y + Math.sin(a)*f.r); ctx.stroke(); }
+          glowDot(x, y, f.r * .8, "255,255,255", .8);
+        });
+        this.birds.forEach(b => bird(b.x * Wd, b.y * Hd, (b.state === "perch" ? 7 : 9) + 6*u, b.flap, b.state === "perch"));
+      },
+      event(t){
+        const y0 = R(.12, .22), n = Math.round(R(6, 9));
+        for (let k = 0; k < n; k++){
+          const row = Math.ceil(k / 2), side = k % 2 ? 1 : -1;
+          this.birds.push({x:-.05 - row*.035, y:y0 + row*.022*side, vx:.00011, flap:R(0,TAU), ph:R(0,TAU), state:"fly",
+            lander:k === 0, target:() => { const [x, y] = P(.64, .41); return [x, y]; }});
+        }
+      }
+    },
+
+    /* 4 葉が茂る：木漏れ日と風 */
+    {
+      init(){
+        this.spots = Array.from({length:Math.round(30*K())}, () => ({u:R(.3,.72), v:R(.80,.95), r:R(.5,1.4), ph:R(0,TAU), f:R(.5,1.6)}));
+        this.leaves = Array.from({length:Math.round(32*K())}, () => this.lf(true));
+        this.swirl = [];
+      },
+      lf(init){ return {x:R(-.1,1), y:init ? R(-.1,1) : -.05, vx:R(.00002,.00008), vy:R(.00006,.00014), rot:R(0,TAU), vr:R(-.003,.003), ph:R(0,TAU), size:R(6,10), hue:R(85,130), l:R(30,45)}; },
+      update(dt, t){
+        this.leaves.forEach((l, i) => {
+          l.x += l.vx * dt + Math.sin(t/800 + l.ph) * .00007 * dt; l.y += l.vy * dt; l.rot += l.vr * dt;
+          if (l.y > 1.05) this.leaves[i] = this.lf(false);
+        });
+        this.swirl = this.swirl.filter(s => t - s.t0 < s.life);
+      },
+      draw(t){
+        const u = unit(), Wd = innerWidth, Hd = innerHeight;
+        ctx.globalCompositeOperation = "lighter";
+        this.spots.forEach(s => {
+          const a = .18 + .22 * Math.sin(t/1000*s.f + s.ph) * Math.sin(t/370*s.f + s.ph*2);
+          if (a <= 0) return;
+          const [x, y] = P(s.u, s.v); const r = (14 + 10*s.r) * u + 4;
+          ctx.save(); ctx.translate(x, y); ctx.scale(1, .4); glowDot(0, 0, r, "255,245,190", a); ctx.restore();
+        });
+        ctx.globalCompositeOperation = "source-over";
+        this.leaves.forEach(l => leaf(l.x * Wd, l.y * Hd, l.size, l.rot, Math.cos(t/350 + l.ph), `hsla(${l.hue},50%,${l.l}%,.9)`));
+        this.swirl.forEach(s => {
+          const p = (t - s.t0) / s.life; if (p < 0) return;
+          const cx = s.cx - p * Wd * .85, cy = s.cy - p * Hd * .62;
+          const a = s.a0 + p * 9 * s.dir, r = s.r0 + p * 140;
+          leaf(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .6, s.size, a * 2, Math.cos(t/200 + s.a0),
+            `hsla(${s.hue},75%,${s.l}%,${Math.min(1, (1 - p) * 3)})`);
+        });
+      },
+      event(t){
+        document.body.classList.add("gust");
+        setTimeout(() => document.body.classList.remove("gust"), 3200);
+        const [cx, cy] = P(.86, .62);
+        for (let k = 0; k < 75*K(); k++){
+          this.swirl.push({t0:t + R(0, 900), life:R(4500, 6500), cx:cx + R(-40,40), cy:cy + R(-60,60),
+            a0:R(0,TAU), r0:R(10,70), dir:Math.random() < .5 ? -1 : 1, size:R(8,14), hue:R(50,95), l:R(52,64)});
+        }
+      }
+    },
+
+    /* 5 実り：実りと祝福 */
+    {
+      FRUITS:[[.505,.223],[.568,.223],[.541,.234],[.418,.247],[.485,.261],[.606,.284],[.511,.283],[.41,.292],[.554,.326],[.443,.334],
+        [.654,.364],[.529,.376],[.365,.376],[.333,.38],[.674,.391],[.628,.407],[.403,.423],[.632,.431],[.417,.433],[.485,.448],
+        [.496,.463],[.56,.483],[.276,.494],[.307,.497],[.321,.505],[.575,.51],[.701,.517],[.406,.526],[.713,.532],[.437,.539],
+        [.356,.542],[.461,.542],[.389,.549],[.618,.543],[.262,.55],[.533,.567],[.67,.569],[.642,.571],[.438,.569],[.666,.593],[.677,.591]],
+      init(){
+        this.glints = []; this.nextGlint = 0;
+        this.petals = Array.from({length:Math.round(28*K())}, () => this.pt(true));
+        this.rain = [];
+      },
+      pt(init){ return {x:R(-.1,1), y:init ? R(-.1,1) : -.05, vx:R(.00002,.00007), vy:R(.00005,.00011), rot:R(0,TAU), vr:R(-.003,.003), ph:R(0,TAU), size:R(4,7), gold:Math.random() < .6}; },
+      update(dt, t){
+        if (t > this.nextGlint){
+          const f = this.FRUITS[Math.floor(Math.random() * this.FRUITS.length)];
+          this.glints.push({u:f[0] - .004, v:f[1] - .012, t0:t});
+          this.nextGlint = t + R(220, 520) / K();
+        }
+        this.glints = this.glints.filter(g => t - g.t0 < 1300);
+        this.petals.forEach((p, i) => {
+          p.x += p.vx * dt + Math.sin(t/900 + p.ph) * .00006 * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+          if (p.y > 1.05) this.petals[i] = this.pt(false);
+        });
+        this.rain.forEach(r => { r.y += r.vy * dt; r.x += Math.sin(t/700 + r.ph) * .00003 * dt; });
+        this.rain = this.rain.filter(r => r.y < 1.05);
+      },
+      draw(t){
+        const u = unit(), Wd = innerWidth, Hd = innerHeight;
+        this.petals.forEach(p => petal(p.x * Wd, p.y * Hd, p.size, p.rot, Math.cos(t/380 + p.ph),
+          p.gold ? "rgba(250,205,90,.9)" : "rgba(255,190,185,.85)"));
+        this.glints.forEach(g => {
+          const p = (t - g.t0) / 1300, a = Math.sin(p * Math.PI);
+          const [x, y] = P(g.u, g.v);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(p * .8); ctx.translate(-x, -y);
+          star(x, y, (9 + 9*u) * (.4 + a * .8), a, "255,248,215"); ctx.restore();
+        });
+        ctx.globalCompositeOperation = "lighter";
+        this.rain.forEach(r => {
+          const tw = .5 + .5 * Math.sin(t/180 + r.ph);
+          glowDot(r.x * Wd, r.y * Hd, r.s * 3, "255,215,110", .35 + .45 * tw);
+        });
+        ctx.globalCompositeOperation = "source-over";
+      },
+      event(t){
+        const rb = document.getElementById("rainbow");
+        rb.classList.add("show"); setTimeout(() => rb.classList.remove("show"), 9000);
+        for (let k = 0; k < 90*K(); k++) this.rain.push({x:R(0,1), y:R(-.6,-.02), vy:R(.00008,.00018), ph:R(0,TAU), s:R(1.5,3.5)});
+      }
+    },
+  ];
+
+  function resize(){
+    const d = devicePixelRatio || 1;
+    W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d,0,0,d,0,0);
+    if (stageNo >= 0) layoutSway();
+  }
+  function tick(t){
+    const dt = Math.min(50, t - (lastT || t)); lastT = t;
+    ctx.clearRect(0, 0, W, H);
+    if (scene){
+      if (!reduce && t > nextEvent){ if (nextEvent) scene.event(t); nextEvent = t + (nextEvent ? R(15000, 25000) : 5000); }
+      scene.update(dt, t); scene.draw(t);
     }
     requestAnimationFrame(tick);
   }
-  addEventListener("resize", resize);
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
   return {
-    setStage(i){
-      cfg = PRESET[i]; resize();
-      const n = reduce ? Math.round(cfg.n / 4) : cfg.n;
-      parts = Array.from({length:n}, () => make(cfg.kinds[Math.floor(Math.random()*cfg.kinds.length)], true));
+    setStage(i, src){
+      stageNo = i; swaySrc = src; scene = SCENES[i]; scene.init(); nextEvent = 0;
+      document.getElementById("rainbow").classList.remove("show");
+      resize();
     },
-    start(){ requestAnimationFrame(tick); }
+    start(){ resize(); requestAnimationFrame(tick); }
   };
 })();
 
