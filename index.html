@@ -155,7 +155,16 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .char.fly.on,.char.walk.on{opacity:0}
 .char.peek{transform:translate(-50%,0)}
 .charInner{height:100%;transform-origin:50% 100%}
-.charInner img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,20,.25))}
+.charInner img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,20,.25));
+  pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-drag:none}
+.charInner img:hover{filter:drop-shadow(0 0 8px rgba(255,240,170,.95)) drop-shadow(0 6px 6px rgba(40,60,20,.25))}
+/* キャラクターのふきだしと、きらきら */
+.say{position:fixed;z-index:7;transform:translate(-50%,-100%);padding:8px 14px;border-radius:16px;background:#fffdf6;
+  color:#3d4634;font-family:var(--sans);font-size:clamp(13px,1.5vw,15px);letter-spacing:.06em;white-space:nowrap;pointer-events:none;
+  box-shadow:0 6px 18px rgba(40,55,25,.22);border:2px solid #f1d78a}
+.say::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:8px solid transparent;
+  border-top-color:#fffdf6;border-bottom:0}
+.spark{position:fixed;z-index:7;pointer-events:none;font-size:16px;line-height:1;transform:translate(-50%,-50%)}
 .char.ground::after,.char.walk::after{content:"";position:absolute;left:50%;bottom:-5px;width:70%;height:14px;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(rgba(40,60,20,.32),transparent 70%);z-index:-1}
 .bob{animation:cBob 2.6s ease-in-out infinite}
@@ -1011,7 +1020,8 @@ const chars = (() => {
   function make(spec){
     const wrap = document.createElement("div"); wrap.className = "char " + spec.type;
     const inner = document.createElement("div"); inner.className = "charInner" + (spec.anim ? " " + spec.anim : "");
-    const im = document.createElement("img"); im.src = IMG(spec.img); im.alt = "";
+    const im = document.createElement("img"); im.src = IMG(spec.img); im.alt = ""; im.draggable = false;
+    im.addEventListener("click", e => { e.stopPropagation(); tap(wrap, e); });
     inner.appendChild(im); wrap.appendChild(inner); layer.appendChild(wrap);
     wrap.spec = spec; wrap.inner = inner;
     return wrap;
@@ -1101,6 +1111,67 @@ const chars = (() => {
       {transform:"translate(-50%,0) rotate(0deg)"},
     ], {duration:5200, easing:"ease-in-out"});
     a.onfinish = () => later(() => peek(el), R(9000, 15000));
+  }
+
+  /* ---------- キャラクターを押したときの反応 ---------- */
+  const LINES = {
+    kame:    ["ありがとう！", "感謝の気持ち、届いてるよ！", "ゆっくり一歩ずつ育とうね", "いつも感謝だね！", "みんなの感謝で大きくなるよ"],
+    chizuru: ["感謝の木、大きくなあれ♪", "感謝の光、きらきらしてるね", "みんなの感謝を運んでいくね！", "感謝の心、大切にしようね", "きれいな心が実を結ぶよ"],
+    nezuo:   ["ふむふむ、感謝が増えているね", "感謝は心の栄養だよ", "よい言葉だね", "どれ、もう少し読んでみよう", "ありがたいことだね"],
+  };
+  const turn = {kame:0, chizuru:0, nezuo:0};
+  const who = img => img.startsWith("kame") ? "kame" : img.startsWith("chizuru") ? "chizuru" : "nezuo";
+  let sayEl = null, sayTimer = 0;
+  function say(text, x, y){
+    if (sayEl) sayEl.remove();
+    sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.textContent = text;
+    document.body.appendChild(sayEl);
+    const w = sayEl.offsetWidth;
+    sayEl.style.left = Math.max(w / 2 + 8, Math.min(innerWidth - w / 2 - 8, x)) + "px";
+    sayEl.style.top = Math.max(sayEl.offsetHeight + 70, y) + "px";
+    sayEl.animate([{opacity:0, transform:"translate(-50%,-90%) scale(.7)"}, {opacity:1, transform:"translate(-50%,-100%) scale(1.06)", offset:.12},
+      {opacity:1, transform:"translate(-50%,-100%) scale(1)", offset:.2}, {opacity:1, transform:"translate(-50%,-100%)", offset:.85},
+      {opacity:0, transform:"translate(-50%,-110%)"}], {duration:2800, fill:"forwards"});
+    const me = sayEl; clearTimeout(sayTimer); sayTimer = setTimeout(() => me.remove(), 2900);
+  }
+  function sparkle(x, y, kind){
+    const marks = kind === "chizuru" ? ["✦", "♡", "✧"] : kind === "kame" ? ["♡", "✦", "❀"] : ["✦", "✧", "♪"];
+    const cols = ["#f6c84a", "#ff9fb8", "#ffffff", "#9fd35a"];
+    for (let k = 0; k < 10; k++){
+      const sp = document.createElement("span"); sp.className = "spark";
+      sp.textContent = marks[k % marks.length]; sp.style.color = cols[k % cols.length];
+      sp.style.left = x + "px"; sp.style.top = y + "px"; sp.style.textShadow = "0 0 6px rgba(255,255,255,.9)";
+      document.body.appendChild(sp);
+      const a = k / 10 * Math.PI * 2 + R(-.2, .2), d = R(40, 80);
+      sp.animate([{opacity:1, transform:"translate(-50%,-50%) scale(.4)"},
+        {opacity:1, transform:`translate(calc(-50% + ${Math.cos(a) * d * .7}px), calc(-50% + ${Math.sin(a) * d * .7}px)) scale(1.2)`, offset:.5},
+        {opacity:0, transform:`translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d - 20}px)) scale(.8)`}],
+        {duration:1100, easing:"ease-out"}).onfinish = () => sp.remove();
+    }
+  }
+  function tap(el, e){
+    const k = who(el.spec.img), r = el.getBoundingClientRect();
+    const line = LINES[k][turn[k]++ % LINES[k].length];
+    sparkle(e.clientX, e.clientY, k);
+    const t = el.spec.type;
+    if (t === "ground" || t === "walk"){
+      // ぴょんと跳ねて、くるっと一回転
+      el.inner.animate([{transform:"translateY(0) scaleX(1)"}, {transform:"translateY(-30%) scaleX(-1)", offset:.35},
+        {transform:"translateY(-30%) scaleX(1)", offset:.55}, {transform:"translateY(0) scaleY(.92)", offset:.8}, {transform:"translateY(0)"}],
+        {duration:900, easing:"ease-out"});
+      say(line, r.left + r.width / 2, r.top - r.height * .1);
+    } else if (t === "fly"){
+      // 空中でくるりと宙返り
+      el.inner.animate([{transform:"rotate(0) scale(1)"}, {transform:"rotate(-180deg) scale(1.15)", offset:.5}, {transform:"rotate(-360deg) scale(1)"}],
+        {duration:900, easing:"ease-in-out"});
+      say(line, e.clientX, r.top - 6);
+    } else {
+      // 顔をのぞかせているときは、うれしそうに揺れる
+      el.inner.animate([{transform:"rotate(0) scale(1)"}, {transform:"rotate(-10deg) scale(1.12)", offset:.25},
+        {transform:"rotate(10deg) scale(1.12)", offset:.5}, {transform:"rotate(-6deg) scale(1.06)", offset:.75}, {transform:"rotate(0) scale(1)"}],
+        {duration:900, easing:"ease-in-out"});
+      say(line, r.left + r.width / 2, r.top - 6);
+    }
   }
 
   return {
@@ -1210,8 +1281,8 @@ const marks = (() => {
 
   // 段階ごとに、しるしを置く場所（画像上の楕円：中心u,v・半径ru,rv）
   const AREA = [
-    [[.50, .82, .30, .10], [.50, .62, .10, .10]],     // 新芽：芽のまわりの地面と、芽の上の光
-    [[.49, .64, .09, .13], [.50, .91, .34, .06]],     // 若葉：若木と草原
+    [[.50, .58, .17, .12], [.50, .50, .26, .12]],     // 新芽：芽のまわりの空中に浮かぶ光（地面には置かない）
+    [[.49, .63, .08, .09], [.49, .53, .17, .12]],     // 若葉：若木の枝先と、そのまわりの空中（地面には置かない）
     [[.50, .36, .19, .14]],                           // 枝：つぼみと花
     [[.50, .37, .22, .15]],                           // 葉が茂る：樹冠
     [[.50, .40, .21, .16]],                           // 実り：樹冠
@@ -1268,9 +1339,11 @@ const marks = (() => {
       }
       if (stage === 0){            // 光の粒（ふわふわ漂う）
         ctx.translate(0, Math.sin(t / 1300 + p.ph) * 3);
-        const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 1.6);
-        gr.addColorStop(0, `rgba(255,255,255,${.95 * tw})`); gr.addColorStop(.4, `rgba(220,245,255,${.6 * tw})`); gr.addColorStop(1, "rgba(220,245,255,0)");
-        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, s * 1.6, 0, TAU); ctx.fill();
+        const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 2);
+        gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.3, `rgba(255,236,170,${.85 * tw})`); gr.addColorStop(1, "rgba(255,220,140,0)");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, s * 2, 0, TAU); ctx.fill();
+        ctx.strokeStyle = `rgba(214,160,60,${.55 * tw + .2})`; ctx.lineWidth = 1.2;      // 明るい空でも見えるよう金色の縁
+        ctx.beginPath(); ctx.arc(0, 0, s * .55, 0, TAU); ctx.stroke();
       } else if (stage === 1){     // 小さな若葉
         ctx.rotate(p.rot + Math.sin(t / 1100 + p.ph) * .2);
         ctx.fillStyle = "#9fd35a"; ctx.strokeStyle = "#5f8f2c"; ctx.lineWidth = 1;
@@ -1370,7 +1443,7 @@ function closeDetail(){ detail.classList.remove("open"); }
 document.getElementById("dClose").onclick = e => { e.stopPropagation(); closeDetail(); };
 detail.addEventListener("click", e => { if (e.target === detail) closeDetail(); });
 addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
-const UI_SEL = "button, #modal, #detail, header, #logo, #opening, a, input, textarea";
+const UI_SEL = "button, #modal, #detail, header, #logo, #opening, a, input, textarea, .char";
 document.addEventListener("click", e => {
   if (e.target.closest(UI_SEL)) return;
   const i = marks.hit(e.clientX, e.clientY);
