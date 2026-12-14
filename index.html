@@ -49,20 +49,19 @@ body.s5 .treeInner{animation:zoomIn 30s ease-in-out infinite alternate, breathe 
 .swayBox img{position:absolute;max-width:none}
 body.s2 .swayBox{transform-origin:50% 100%}
 body.s3 .swayBox{animation:swayS 6s ease-in-out infinite}
-body.s4 .swayBox{animation:swayM 4.5s ease-in-out infinite}
+body.s4 .swayBox{animation:swayM 7s ease-in-out infinite}
 body.s5 .swayBox{animation:swayS 7s ease-in-out infinite}
-body.gust .swayBox{animation:swayGust .7s ease-in-out infinite}
+body.gust .swayBox{animation:swayGust 1.4s ease-in-out infinite}
 @keyframes swayS{0%,100%{transform:rotate(-.45deg)}50%{transform:rotate(.45deg)}}
-@keyframes swayM{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
-@keyframes swayGust{0%,100%{transform:rotate(-.3deg)}50%{transform:rotate(1.6deg)}}
+@keyframes swayM{0%,100%{transform:rotate(-.3deg)}50%{transform:rotate(.3deg)}}
+@keyframes swayGust{0%,100%{transform:rotate(-.2deg)}50%{transform:rotate(.6deg)}}
 
-/* 1 新芽：夜明けの空 */
-#dawn{background:linear-gradient(to bottom,rgba(255,150,130,.55),rgba(255,195,150,.4) 40%,rgba(255,225,190,.12) 70%,rgba(255,230,200,0));
-  mix-blend-mode:multiply}
-body.s1 #dawn{opacity:1;animation:dawn 24s ease-in-out infinite alternate}
-@keyframes dawn{0%{filter:none;opacity:1}100%{opacity:.08}}
+/* 1 新芽：朝もやの澄んだ朝（白い朝もやが晴れていく） */
+#dawn{background:linear-gradient(to bottom,rgba(235,246,255,.5),rgba(245,250,255,.35) 45%,rgba(255,255,255,.55) 68%,rgba(240,250,245,.25) 85%,rgba(255,255,255,0))}
+body.s1 #dawn{opacity:1;animation:mist 20s ease-in-out infinite alternate}
+@keyframes mist{0%{opacity:.95}100%{opacity:.15}}
 #sprout{mix-blend-mode:screen;
-  background:radial-gradient(ellipse 11% 15% at 50% 70%,rgba(255,255,220,.75),rgba(255,255,220,0) 70%)}
+  background:radial-gradient(ellipse 11% 15% at 50% 70%,rgba(245,255,250,.75),rgba(245,255,250,0) 70%)}
 body.s1 #sprout{animation:pulse 4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
 
@@ -108,7 +107,7 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
   font-size:clamp(14px,1.7vw,17px);line-height:1.8;letter-spacing:.04em;
   opacity:0;will-change:opacity,filter,transform;word-break:break-word}
 .msg{border:1px solid var(--line,rgba(255,255,255,.6))}
-body.s1{--paper:rgba(255,243,236,.88);--line:rgba(240,180,160,.6)}
+body.s1{--paper:rgba(246,252,250,.9);--line:rgba(150,200,190,.55)}
 body.s2{--paper:rgba(244,252,232,.88);--line:rgba(160,205,110,.6)}
 body.s3{--paper:rgba(238,247,255,.88);--line:rgba(140,190,235,.6)}
 body.s4{--paper:rgba(232,244,230,.9);--line:rgba(90,140,90,.55)}
@@ -196,7 +195,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   <filter id="fLeafBig" x="-5%" y="-5%" width="110%" height="110%">
     <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G">
-      <animate attributeName="scale" values="-8;8;-8" dur="1.9s" repeatCount="indefinite"/>
+      <animate attributeName="scale" values="-3.5;3.5;-3.5" dur="3.6s" repeatCount="indefinite"/>
     </feDisplacementMap>
   </filter>
 </svg>
@@ -455,31 +454,130 @@ const fx = (() => {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, flip);
     ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, 0, size, size*.55, 0, 0, TAU); ctx.fill(); ctx.restore();
   }
-  function butterfly(x, y, size, flap, dir, color){
-    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
-    const w = .25 + .75 * Math.abs(Math.sin(flap));
-    ctx.fillStyle = color;
-    ctx.save(); ctx.scale(w, 1);
-    ctx.beginPath(); ctx.ellipse(-size*.55, -size*.35, size*.6, size*.45, -.5, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(size*.55, -size*.35, size*.6, size*.45, .5, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(-size*.4, size*.3, size*.38, size*.3, .4, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(size*.4, size*.3, size*.38, size*.3, -.4, 0, TAU); ctx.fill();
+  /* 蝶：前翅・後翅・翅脈・斑紋・胴体・触角を描く（type: "white"=モンシロチョウ / "yellow"=モンキチョウ） */
+  function wingPaths(s){
+    const fore = new Path2D(), hind = new Path2D();
+    fore.moveTo(0, -s*.04);
+    fore.bezierCurveTo(s*.30, -s*.62, s*.78, -s*.88, s*1.02, -s*.70);
+    fore.bezierCurveTo(s*1.10, -s*.48, s*.96, -s*.18, s*.62, -s*.02);
+    fore.bezierCurveTo(s*.40, s*.06, s*.14, s*.04, 0, s*.02);
+    fore.closePath();
+    hind.moveTo(0, s*.02);
+    hind.bezierCurveTo(s*.38, -s*.04, s*.78, s*.16, s*.74, s*.46);
+    hind.bezierCurveTo(s*.70, s*.74, s*.40, s*.86, s*.20, s*.70);
+    hind.bezierCurveTo(s*.08, s*.58, s*.02, s*.34, 0, s*.12);
+    hind.closePath();
+    return {fore, hind};
+  }
+  function wing(s, type){
+    const {fore, hind} = wingPaths(s);
+    const base = type === "white" ? ["#fbfbf4", "#e9ebdf", "#cfd3c4"] : ["#fbe48a", "#f4cf45", "#d9a92a"];
+    [hind, fore].forEach((path, k) => {
+      ctx.save(); ctx.clip(path);
+      const g = ctx.createRadialGradient(0, 0, s*.05, 0, 0, s*1.1);
+      g.addColorStop(0, base[2]); g.addColorStop(.25, base[1]); g.addColorStop(1, base[0]);
+      ctx.fillStyle = g; ctx.fillRect(-s*.1, -s*1.1, s*1.4, s*2.1);
+      // 翅脈
+      ctx.strokeStyle = type === "white" ? "rgba(90,95,80,.28)" : "rgba(120,85,20,.3)"; ctx.lineWidth = Math.max(.5, s*.018);
+      const veins = k ? [[.95,-.62],[1.0,-.42],[.86,-.22],[.66,-.08],[.6,-.5]] : [[.72,.38],[.62,.62],[.42,.76],[.24,.68]];
+      veins.forEach(([vx, vy]) => { ctx.beginPath(); ctx.moveTo(s*.04, 0); ctx.quadraticCurveTo(s*vx*.5, s*vy*.35, s*vx, s*vy); ctx.stroke(); });
+      if (type === "white"){
+        if (k){ // 前翅の先端の黒と黒い紋
+          const tip = ctx.createRadialGradient(s*1.02, -s*.72, 0, s*1.02, -s*.72, s*.34);
+          tip.addColorStop(0, "rgba(40,40,40,.85)"); tip.addColorStop(1, "rgba(40,40,40,0)");
+          ctx.fillStyle = tip; ctx.beginPath(); ctx.arc(s*1.02, -s*.72, s*.34, 0, TAU); ctx.fill();
+          ctx.fillStyle = "rgba(45,45,45,.8)";
+          ctx.beginPath(); ctx.arc(s*.62, -s*.40, s*.07, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(s*.56, -s*.16, s*.055, 0, TAU); ctx.fill();
+        }
+      } else {
+        // 黒褐色のふちどりと、中の黄色い点
+        ctx.strokeStyle = "rgba(90,65,30,.8)"; ctx.lineWidth = s*.1; ctx.stroke(path);
+        ctx.fillStyle = "rgba(250,225,120,.95)";
+        const dots = k ? [[.95,-.6],[.9,-.42],[.78,-.25]] : [[.66,.5],[.5,.7]];
+        dots.forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(s*dx, s*dy, s*.035, 0, TAU); ctx.fill(); });
+        ctx.fillStyle = k ? "rgba(60,45,30,.75)" : "rgba(235,140,40,.8)";
+        ctx.beginPath(); ctx.arc(k ? s*.55 : s*.42, k ? -s*.36 : s*.36, s*.06, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(60,60,50,.35)"; ctx.lineWidth = Math.max(.5, s*.02); ctx.stroke(path);
+    });
+  }
+  function butterfly(x, y, size, flap, angle, type){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+    // 羽ばたき：真上から見た翅の開き（0.12〜1）
+    const open = .12 + .88 * Math.pow(Math.abs(Math.cos(flap)), .8);
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = size*.3; ctx.shadowOffsetY = size*.25;
+    ctx.save(); ctx.scale(open, 1); wing(size, type); ctx.restore();
+    ctx.save(); ctx.scale(-open, 1); wing(size, type); ctx.restore();
     ctx.restore();
-    ctx.fillStyle = "#4a3a2a"; ctx.beginPath(); ctx.ellipse(0, 0, size*.09, size*.55, 0, 0, TAU); ctx.fill();
+    // 胴体（胸・腹・頭）
+    ctx.fillStyle = "#3b3a33";
+    ctx.beginPath(); ctx.ellipse(0, -size*.04, size*.07, size*.16, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, size*.32, size*.05, size*.28, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -size*.24, size*.065, 0, TAU); ctx.fill();
+    // 触角（先がふくらむ）
+    ctx.strokeStyle = "#3b3a33"; ctx.lineWidth = Math.max(.6, size*.025);
+    [-1, 1].forEach(sd => {
+      ctx.beginPath(); ctx.moveTo(sd*size*.03, -size*.28);
+      ctx.quadraticCurveTo(sd*size*.12, -size*.5, sd*size*.2, -size*.64); ctx.stroke();
+      ctx.beginPath(); ctx.arc(sd*size*.2, -size*.64, size*.03, 0, TAU); ctx.fill();
+    });
     ctx.restore();
   }
-  function bird(x, y, size, flap, perched){
+  /* 鳥：飛んでいる姿（横から見た翼・胴・尾・くちばし）と、枝にとまった姿（スズメ風） */
+  function birdWing(s, tx, ty, color){
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(s*.22, -s*.04);
+    ctx.bezierCurveTo(s*.30, ty*.45, s*.12, ty*.9, tx + s*.10, ty);                    // 前縁（ふくらみのある翼）
+    const rx = -s*.30, ry = 0;                                                        // 翼の付け根（後ろ）
+    for (let i = 1; i <= 5; i++){                                                    // 風切羽のギザギザ
+      const k = i / 6, px = tx + (rx - tx) * k, py = ty + (ry - ty) * k;
+      const jx = -s*.09, jy = (ty < 0 ? 1 : -1) * s*.03;
+      ctx.lineTo(px + jx, py + jy); ctx.lineTo(px, py);
+    }
+    ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();
+  }
+  function bird(x, y, s, flap, perched, t = 0){
     ctx.save(); ctx.translate(x, y);
-    ctx.strokeStyle = "rgba(45,55,70,.85)"; ctx.fillStyle = "rgba(45,55,70,.9)";
-    ctx.lineWidth = Math.max(1.4, size * .16); ctx.lineCap = "round";
-    if (perched){
-      ctx.beginPath(); ctx.ellipse(0, 0, size*.55, size*.38, -.2, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.arc(size*.45, -size*.3, size*.25, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-size*.5, size*.05); ctx.lineTo(-size*.95, size*.3); ctx.stroke();
+    if (!perched){
+      const up = Math.sin(flap), ty = -up * s * 1.15, tx = -s*.30 - (1 - Math.abs(up)) * s*.15;
+      birdWing(s, tx + s*.14, ty * .8, "rgba(52,48,44,.85)");                     // 奥の翼
+      const g = ctx.createLinearGradient(0, -s*.14, 0, s*.14);
+      g.addColorStop(0, "#4a4038"); g.addColorStop(1, "#a69886");
+      ctx.fillStyle = g;
+      ctx.beginPath();                                                              // 胴体
+      ctx.moveTo(s*.58, -s*.05);
+      ctx.bezierCurveTo(s*.45, -s*.20, -s*.20, -s*.18, -s*.42, -s*.02);
+      ctx.bezierCurveTo(-s*.20, s*.16, s*.40, s*.18, s*.58, s*.03); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#463c34";                                                    // 尾
+      ctx.beginPath(); ctx.moveTo(-s*.36, -s*.03); ctx.lineTo(-s*.78, -s*.10); ctx.lineTo(-s*.66, s*.01);
+      ctx.lineTo(-s*.80, s*.10); ctx.lineTo(-s*.36, s*.04); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s*.50, -s*.05, s*.15, s*.12, 0, 0, TAU); ctx.fill(); // 頭
+      ctx.fillStyle = "#2c2620";                                                    // くちばし
+      ctx.beginPath(); ctx.moveTo(s*.63, -s*.08); ctx.lineTo(s*.76, -s*.04); ctx.lineTo(s*.63, -s*.01); ctx.closePath(); ctx.fill();
+      birdWing(s, tx, ty, "rgba(66,58,50,.95)");                                    // 手前の翼
     } else {
-      const f = Math.sin(flap) * size * .55;
-      ctx.beginPath(); ctx.moveTo(-size, -f); ctx.quadraticCurveTo(-size*.45, -size*.15 - f*.3, 0, 0);
-      ctx.quadraticCurveTo(size*.45, -size*.15 - f*.3, size, -f); ctx.stroke();
+      const bob = Math.sin(t/700) > .85 ? -s*.04 : 0;                               // ときどき首をかしげる
+      ctx.fillStyle = "#3f3328"; ctx.lineWidth = Math.max(1, s*.05); ctx.strokeStyle = "#5a4636";
+      ctx.beginPath(); ctx.moveTo(-s*.02, s*.28); ctx.lineTo(-s*.06, s*.5); ctx.moveTo(s*.12, s*.28); ctx.lineTo(s*.14, s*.5); ctx.stroke();
+      ctx.fillStyle = "#6e523a";                                                    // 尾
+      ctx.beginPath(); ctx.moveTo(-s*.38, s*.02); ctx.lineTo(-s*.86, s*.30); ctx.lineTo(-s*.80, s*.40); ctx.lineTo(-s*.30, s*.16); ctx.closePath(); ctx.fill();
+      const g = ctx.createLinearGradient(0, -s*.35, 0, s*.35);                      // 胴体（背は茶、腹は白っぽい）
+      g.addColorStop(0, "#8a6646"); g.addColorStop(.55, "#b89c7c"); g.addColorStop(1, "#e2d6c2");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, s*.48, s*.34, -.22, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#5e4430";                                                    // 翼（濃い茶と模様）
+      ctx.beginPath(); ctx.ellipse(-s*.08, -s*.04, s*.36, s*.19, -.32, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(235,215,180,.7)"; ctx.lineWidth = Math.max(.6, s*.03);
+      for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.moveTo(-s*(.30 - k*.12), -s*(.0 + k*.06)); ctx.lineTo(-s*(.08 - k*.12), -s*(.10 + k*.05)); ctx.stroke(); }
+      ctx.save(); ctx.translate(s*.36, -s*.30 + bob);
+      ctx.fillStyle = "#e9e2d4"; ctx.beginPath(); ctx.arc(0, 0, s*.21, 0, TAU); ctx.fill();   // 頬（白）
+      ctx.fillStyle = "#7a4e30"; ctx.beginPath(); ctx.arc(-s*.02, -s*.05, s*.2, Math.PI*.95, Math.PI*2.05); ctx.fill(); // 茶色の頭
+      ctx.fillStyle = "#2a2420"; ctx.beginPath(); ctx.arc(s*.06, s*.06, s*.05, 0, TAU); ctx.fill();   // 頬の黒い斑
+      ctx.beginPath(); ctx.ellipse(s*.02, s*.2, s*.07, s*.05, 0, 0, TAU); ctx.fill();                  // のどの黒
+      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(s*.09, -s*.04, s*.035, 0, TAU); ctx.fill();  // 目
+      ctx.fillStyle = "#3a3028"; ctx.beginPath(); ctx.moveTo(s*.17, -s*.04); ctx.lineTo(s*.30, s*.0); ctx.lineTo(s*.17, s*.04); ctx.closePath(); ctx.fill(); // くちばし
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -520,16 +618,16 @@ const fx = (() => {
         this.motes.forEach(m => {
           const [x, y] = P(m.u, m.v);
           const d = Math.hypot(.5 - m.u, .70 - m.v);
-          glowDot(x, y, (3 + 5*u) * 2.4, "255,245,200", .55 * m.a * Math.min(1, d * 8));
+          glowDot(x, y, (3 + 5*u) * 2.4, "240,255,248", .55 * m.a * Math.min(1, d * 8));
         });
         const [cx, cy] = P(.5, .84);
         this.rings.forEach(r => {
           const p = (t - r.t0) / 4200; if (p < 0) return;
           const rad = p * innerWidth * .38, a = (1 - p) * .8;
-          ctx.strokeStyle = `rgba(255,248,200,${a})`; ctx.lineWidth = 3 * (1 - p) + 1;
+          ctx.strokeStyle = `rgba(245,255,250,${a})`; ctx.lineWidth = 3 * (1 - p) + 1;
           ctx.beginPath(); ctx.ellipse(cx, cy, rad, rad * .22, 0, 0, TAU); ctx.stroke();
         });
-        this.burst.forEach(b => glowDot(b.x, b.y, 7, "255,250,210", Math.min(1, b.life / 800) * .8));
+        this.burst.forEach(b => glowDot(b.x, b.y, 7, "245,255,250", Math.min(1, b.life / 800) * .8));
         ctx.globalCompositeOperation = "source-over";
       },
       event(t){
@@ -558,6 +656,8 @@ const fx = (() => {
           if (l.x > 1.1) this.leaves[i] = this.lf(false);
         });
         this.flies = this.flies.filter(f => t - f.t0 < f.dur);
+        // 羽ばたき（ときどき翅を広げて滑空する）
+        this.flies.forEach(f => { const glide = Math.sin(t/1300 + f.ph) > .7; f.flap += dt * (glide ? .003 : .028); });
       },
       draw(t){
         const Wd = innerWidth, Hd = innerHeight;
@@ -576,18 +676,25 @@ const fx = (() => {
         this.leaves.forEach(l => leaf(l.x * Wd, l.y * Hd, l.size, l.rot, Math.cos(t/400 + l.ph), `hsla(${l.hue},60%,55%,.9)`));
         const u = unit();
         this.flies.forEach(f => {
-          const p = (t - f.t0) / f.dur, q = 1 - p;
+          const p = (t - f.t0) / f.dur, q = 1 - p; if (p < 0) return;
           const [cx, cy] = P(.5 + f.side * .03, .58);
           const sx = f.side < 0 ? -.1 * Wd : 1.1 * Wd, ex = f.side < 0 ? 1.1 * Wd : -.1 * Wd;
           let x = q*q*sx + 2*q*p*cx + p*p*ex, y = q*q*(Hd*.3) + 2*q*p*(cy - 60) + p*p*(Hd*.25);
-          x += Math.sin(t/300 + f.ph) * 18; y += Math.sin(t/220 + f.ph) * 14;
-          const dir = f.side < 0 ? 1 : -1;
-          butterfly(x, y, (16 + 10*u), t/70 + f.ph, dir, f.color);
+          // ひらひらと不規則に上下する
+          x += Math.sin(t/650 + f.ph) * 22 + Math.sin(t/260 + f.ph*2) * 6;
+          y += Math.sin(t/480 + f.ph) * 20 + Math.sin(t/170 + f.ph*3) * 7;
+          if (f.px !== undefined){
+            const target = Math.atan2(y - f.py, x - f.px) + Math.PI / 2;
+            let d = target - f.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+            f.ang += d * .06;
+          }
+          f.px = x; f.py = y;
+          butterfly(x, y, (15 + 9*u), f.flap, f.ang, f.type);
         });
       },
       event(t){
-        this.flies.push({t0:t, dur:14000, side:-1, ph:R(0,TAU), color:"rgba(255,215,90,.95)"});
-        this.flies.push({t0:t + 900, dur:15000, side:1, ph:R(0,TAU), color:"rgba(255,255,255,.95)"});
+        this.flies.push({t0:t, dur:15000, side:-1, ph:R(0,TAU), type:"yellow", flap:0, ang:Math.PI/2});
+        this.flies.push({t0:t + 900, dur:16000, side:1, ph:R(0,TAU), type:"white", flap:1, ang:-Math.PI/2});
       }
     },
 
@@ -601,7 +708,8 @@ const fx = (() => {
       update(dt, t){
         this.fluff.forEach((f, i) => { f.y -= f.sp * dt; f.x += Math.sin(t/1500 + f.ph) * .00005 * dt; if (f.y < -.05) this.fluff[i] = this.fl(false); });
         this.birds.forEach(b => {
-          b.flap += dt * (b.state === "perch" ? 0 : .012);
+          const glide = Math.sin(t/1100 + b.ph) > .6;                    // ときどき翼を止めて滑空
+          b.flap += dt * (b.state === "perch" ? 0 : glide ? .002 : .016);
           if (b.state === "fly"){ b.x += b.vx * dt; b.y += Math.sin(t/600 + b.ph) * .00002 * dt; }
           else if (b.state === "land"){
             const [tx, ty] = b.target(); const k = Math.min(1, dt * .0016);
@@ -623,7 +731,7 @@ const fx = (() => {
           for (let k = 0; k < 8; k++){ const a = k / 8 * TAU + t/3000; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a)*f.r, y + Math.sin(a)*f.r); ctx.stroke(); }
           glowDot(x, y, f.r * .8, "255,255,255", .8);
         });
-        this.birds.forEach(b => bird(b.x * Wd, b.y * Hd, (b.state === "perch" ? 7 : 9) + 6*u, b.flap, b.state === "perch"));
+        this.birds.forEach(b => bird(b.x * Wd, b.y * Hd, (b.state === "perch" ? 12 : 13) + 8*u, b.flap, b.state === "perch", t));
       },
       event(t){
         const y0 = R(.12, .22), n = Math.round(R(6, 9));
