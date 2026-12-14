@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>感謝の木</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&family=Zen+Maru+Gothic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   感謝の木
+   ========================================================== */
+:root{
+  --ink:#2f3a2c;
+  --paper:rgba(255,253,246,.84);
+  --accent:#7a9a4a;
+  --gold:#d8a53a;
+  --serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#e9efe0;color:var(--ink);font-family:var(--sans)}
+
+/* ---------- 木の舞台（横長画像を画面いっぱいに） ---------- */
+#stage{position:fixed;inset:0;z-index:1;overflow:hidden;background:#cfe6f5}
+#treeWrap{position:absolute;inset:0}
+.treeInner{position:absolute;inset:-3%;transform-origin:50% 70%}
+.tree{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;opacity:0;
+  transition:opacity 3.2s ease, filter 3.2s ease;filter:blur(10px) brightness(1.15)}
+.tree.on{opacity:1;filter:none}
+#backdrop{display:none}
+
+/* 段階ごとの動き（ゆっくり呼吸・寄り・漂い） */
+body.s1 .treeInner{animation:breathe 7s ease-in-out infinite}
+body.s2 .treeInner{animation:breathe 8s ease-in-out infinite, drift 30s ease-in-out infinite alternate}
+body.s3 .treeInner{animation:zoomIn 40s ease-in-out infinite alternate}
+body.s4 .treeInner{animation:zoomIn 34s ease-in-out infinite alternate, drift 26s ease-in-out infinite alternate}
+body.s5 .treeInner{animation:zoomIn 30s ease-in-out infinite alternate, breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{scale:1}50%{scale:1.025}}
+@keyframes drift{from{translate:-1% 0}to{translate:1% 0}}
+@keyframes zoomIn{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+/* 流れる雲の影 */
+#clouds{position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background:radial-gradient(ellipse 30% 18% at 20% 80%,rgba(60,90,60,.35),transparent 70%),
+             radial-gradient(ellipse 25% 15% at 70% 75%,rgba(60,90,60,.3),transparent 70%);
+  background-size:200% 100%;animation:clouds 60s linear infinite}
+@keyframes clouds{from{background-position:0 0}to{background-position:-200% 0}}
+
+/* 光の筋（3〜5段階目） */
+#rays{position:absolute;inset:-30%;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 200deg at 75% -10%,rgba(255,250,210,0) 0deg,rgba(255,250,210,.2) 4deg,rgba(255,250,210,0) 9deg);
+  transition:opacity 3s}
+body.s3 #rays{opacity:.5}
+body.s4 #rays,body.s5 #rays{opacity:1}
+body.s3 #rays,body.s4 #rays,body.s5 #rays{animation:rays 18s ease-in-out infinite alternate}
+@keyframes rays{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+
+/* 実りの光（5段階目） */
+#glow{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse 30% 40% at 50% 42%,rgba(255,210,110,.9),rgba(255,210,110,0) 70%)}
+body.s5 #glow{animation:glow 5s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.25}50%{opacity:.8}}
+
+/* 新芽のまわりのやわらかな光（1〜2段階目） */
+#sprout{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 12% 14% at 50% 66%,rgba(255,255,220,.7),rgba(255,255,220,0) 70%)}
+body.s1 #sprout,body.s2 #sprout{animation:glow 4s ease-in-out infinite}
+
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* ---------- 感謝の言葉 ---------- */
+#messages{position:fixed;inset:0;z-index:3;pointer-events:none}
+.msg{position:absolute;max-width:min(320px,72vw);padding:14px 18px 12px;border-radius:16px;
+  background:var(--paper);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 10px 30px rgba(40,55,25,.18);font-family:var(--serif);
+  font-size:clamp(14px,1.7vw,17px);line-height:1.8;letter-spacing:.04em;
+  opacity:0;will-change:opacity,filter,transform;word-break:break-word}
+.msg .name{display:block;margin-top:4px;text-align:right;font-family:var(--sans);
+  font-size:.78em;color:#6b7560;letter-spacing:.08em}
+.msg.mine{background:rgba(255,248,225,.92);box-shadow:0 0 0 2px rgba(216,165,58,.55),0 12px 34px rgba(160,120,30,.25)}
+.msg.mine::before{content:"あなたの感謝";position:absolute;top:-10px;left:14px;padding:1px 10px;border-radius:99px;
+  background:var(--gold);color:#fff;font-family:var(--sans);font-size:11px;letter-spacing:.1em}
+
+/* ---------- ヘッダー ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:flex;
+  align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
+.brand{pointer-events:auto;background:rgba(255,253,246,.72);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);padding:10px 18px;border-radius:16px}
+.brand h1{font-family:var(--serif);font-weight:600;font-size:clamp(20px,2.6vw,28px);letter-spacing:.2em}
+.brand p{font-size:13px;color:#5d6852;margin-top:2px;letter-spacing:.06em}
+.dots{display:flex;gap:6px;margin-top:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#d4dac8}
+.dots i.done{background:var(--accent)}
+.dots i.now{background:var(--gold);box-shadow:0 0 0 3px rgba(216,165,58,.3)}
+
+/* ---------- 投稿ボタン ---------- */
+#openForm{position:fixed;right:24px;bottom:24px;z-index:5;border:0;cursor:pointer;
+  padding:16px 26px;border-radius:99px;background:linear-gradient(135deg,#8fae55,#5f8a3a);
+  color:#fff;font-family:var(--sans);font-size:16px;letter-spacing:.12em;
+  box-shadow:0 10px 28px rgba(70,100,30,.35);transition:transform .2s;white-space:nowrap}
+#openForm:hover{transform:translateY(-2px)}
+#openForm span{margin-right:6px}
+
+/* ---------- 投稿フォーム ---------- */
+#modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;
+  background:rgba(30,40,20,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:16px}
+#modal.open{display:flex;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.card{width:min(520px,100%);background:#fffdf6;border-radius:22px;padding:28px 26px 22px;
+  box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.card h2{font-family:var(--serif);font-size:21px;letter-spacing:.12em;margin-bottom:6px}
+.card .lead{font-size:13px;color:#69735d;line-height:1.7;margin-bottom:16px}
+.card label{display:block;font-size:13px;margin:12px 0 6px;color:#4c5642}
+.card input,.card textarea{width:100%;padding:12px 14px;border:1px solid #d9dccd;border-radius:12px;
+  font-family:var(--serif);font-size:16px;background:#fff;color:var(--ink);outline:none}
+.card input:focus,.card textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(122,154,74,.2)}
+.card textarea{height:150px;resize:vertical;line-height:1.7}
+.count{text-align:right;font-size:12px;color:#8a927f;margin-top:4px}
+.hp{position:absolute;left:-9999px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.actions button{border:0;border-radius:99px;padding:12px 22px;font-family:var(--sans);font-size:15px;cursor:pointer}
+.btnGhost{background:#eef0e6;color:#4c5642}
+.btnMain{background:#6f9640;color:#fff;letter-spacing:.1em}
+.btnMain:disabled{opacity:.5;cursor:default}
+
+/* ---------- お知らせ ---------- */
+#toast{position:fixed;left:50%;top:50%;z-index:8;transform:translate(-50%,-50%);
+  padding:20px 30px;border-radius:20px;background:rgba(255,253,246,.94);text-align:center;
+  font-family:var(--serif);font-size:clamp(16px,2.2vw,21px);letter-spacing:.1em;line-height:1.8;
+  box-shadow:0 20px 60px rgba(40,55,25,.25);opacity:0;pointer-events:none}
+
+@media (max-width:640px){
+  header{padding:12px}
+  #openForm{right:50%;transform:translateX(50%);bottom:18px}
+  #openForm:hover{transform:translateX(50%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .treeInner,#rays,#glow,#clouds,#sprout{animation:none!important}
+}
+</style>
+</head>
+<body class="s1">
+
+<div id="backdrop"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div></div>
+
+<div id="stage">
+  <div id="treeWrap">
+    <div class="treeInner">
+      <img class="tree" id="treeA" alt="">
+      <img class="tree" id="treeB" alt="">
+      <div id="clouds"></div>
+      <div id="sprout"></div>
+      <div id="rays"></div>
+      <div id="glow"></div>
+    </div>
+    <canvas id="fx"></canvas>
+  </div>
+</div>
+
+<div id="messages" aria-live="polite"></div>
+
+<header>
+  <div class="brand">
+    <h1>感謝の木</h1>
+    <p id="stageLabel">&nbsp;</p>
+    <div class="dots" id="dots"></div>
+  </div>
+</header>
+
+<button id="openForm" type="button"><span>🍃</span>いただいた感謝を投稿する</button>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <form class="card" id="form" autocomplete="off">
+    <h2 id="formTitle">いただいた感謝を投稿する</h2>
+    <p class="lead">教祖様・教母様からいただいたご恩やお導きへの感謝を、お寄せください。<br>皆さまの感謝の言葉が、感謝の木を育てていきます。</p>
+    <label for="fName">お名前（ニックネーム可・省略可）</label>
+    <input id="fName" maxlength="20" placeholder="例：みどり">
+    <label for="fMsg">感謝の言葉</label>
+    <textarea id="fMsg" maxlength="400" required placeholder="例：御神光を賜り、家族が平穏無事に暮らせています"></textarea>
+    <div class="count"><span id="cnt">0</span> / 400</div>
+    <input class="hp" id="fWeb" tabindex="-1" aria-hidden="true">
+    <div class="actions">
+      <button type="button" class="btnGhost" id="cancel">閉じる</button>
+      <button type="submit" class="btnMain" id="send">投稿する</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ==========================================================
+   ★ 設定（ここだけ書き換えればOK）
+   ========================================================== */
+const CONFIG = {
+  // Google Apps Script の「ウェブアプリURL」。空のままだとデモ表示になります。
+  API_URL: "",
+
+  // 1枚目を表示し始める月（この月から1か月ごとに次の画像へ）
+  START: { year: 2027, month: 1 },
+
+  // 5枚の画像（images フォルダに置く）
+  IMAGES: [
+    "images/stage1.jpg",
+    "images/stage2.jpg",
+    "images/stage3.jpg",
+    "images/stage4.jpg",
+    "images/stage5.jpg",
+  ],
+  STAGE_NAMES: ["新芽", "若葉", "枝が伸びる", "葉が生い茂る", "実り"],
+
+  MAX_CHARS: 60,        // 1つの言葉として表示する最大文字数（超えたら「…」）
+  MAX_ON_SCREEN: 3,     // 同時に表示する言葉の数
+  SHOW_MS: 7000,        // 1つの言葉を表示しておく時間
+  INTERVAL_MS: 2600,    // 次の言葉を出すまでの間隔
+  REFRESH_MIN: 5,       // 承認済み一覧を読み直す間隔（分）
+};
+
+/* デモ用（API未設定時のみ使用） */
+const DEMO = [
+  {name:"みどり", message:"教祖様のお言葉に支えられ、毎日を前向きに過ごせています。心より感謝申し上げます。"},
+  {name:"たかし", message:"入院中、教母様に温かいお言葉をいただきました。おかげさまで元気に戻ってこられました。あのときのお心づかいを一生忘れません。本当にありがとうございました。"},
+  {name:"", message:"教祖様のお導きで、家族そろって新年を迎えられました。"},
+  {name:"はるこ", message:"教母様の笑顔に、いつも励まされています。"},
+  {name:"ゆうき", message:"迷っていたとき、教祖様の教えが道を照らしてくださいました。"},
+  {name:"", message:"教祖様・教母様のおかげで、感謝の心を忘れずにいられます。"},
+  {name:"けんじ", message:"教母様にかけていただいた一言で、仕事の悩みが晴れました。"},
+];
+
+/* ==========================================================
+   成長段階の計算
+   ========================================================== */
+const params = new URLSearchParams(location.search);
+const now = new Date();
+function stageIndex(){
+  if (params.has("stage")) return Math.min(4, Math.max(0, (+params.get("stage")||1) - 1)); // 確認用 ?stage=3
+  const diff = (now.getFullYear() - CONFIG.START.year) * 12 + (now.getMonth() + 1 - CONFIG.START.month);
+  return Math.min(CONFIG.IMAGES.length - 1, Math.max(0, diff));
+}
+const STAGE = stageIndex();
+
+function reiwa(y){ const r = y - 2018; return r === 1 ? "令和元年" : `令和${r}年`; }
+
+/* ==========================================================
+   画像（読み込めない場合は仮の木を描く）
+   ========================================================== */
+function placeholder(i){
+  const h = [60,120,200,250,260][i], cw = [0,40,90,150,175][i];
+  let leaves = "";
+  const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7 + i);
+  const n = [0, 6, 14, 30, 38][i];
+  for (let k = 0; k < n; k++){
+    const a = rnd() * Math.PI * 2, r = rnd() * cw;
+    const x = 200 + Math.cos(a) * r, y = 340 - h + 20 + Math.sin(a) * r * .7;
+    leaves += `<circle cx="${x}" cy="${y}" r="${18 + rnd()*22}" fill="hsl(${95 + rnd()*30},45%,${38 + rnd()*18}%)" opacity=".9"/>`;
+  }
+  if (i === 4) for (let k = 0; k < 14; k++){
+    const a = rnd() * Math.PI * 2, r = rnd() * cw * .9;
+    leaves += `<circle cx="${200 + Math.cos(a)*r}" cy="${340 - h + 20 + Math.sin(a)*r*.7}" r="9" fill="#e0532f"/>`;
+  }
+  const sprout = i === 0 ? `<path d="M200 340 q0 -40 0 -55" stroke="#6a9a3a" stroke-width="5" fill="none"/>
+    <ellipse cx="186" cy="285" rx="16" ry="8" fill="#8cc152" transform="rotate(-25 186 285)"/>
+    <ellipse cx="214" cy="282" rx="16" ry="8" fill="#8cc152" transform="rotate(25 214 282)"/>` :
+    `<path d="M${200-6-i*3} 340 L${200-2} ${340-h+30} L${200+2} ${340-h+30} L${200+6+i*3} 340Z" fill="#7a5a3a"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff0fb"/><stop offset="1" stop-color="#f6f3e2"/></linearGradient></defs>
+    <rect width="400" height="400" fill="url(#g)"/><ellipse cx="200" cy="345" rx="170" ry="26" fill="#a9c97a"/>
+    ${sprout}${leaves}</svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function loadImg(i){
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(CONFIG.IMAGES[i]);
+    im.onerror = () => res(placeholder(i));
+    im.src = CONFIG.IMAGES[i];
+  });
+}
+
+const treeA = document.getElementById("treeA"), treeB = document.getElementById("treeB");
+const bgA = document.getElementById("bgA"), bgB = document.getElementById("bgB");
+
+async function showStage(i, el, bg){
+  const src = await loadImg(i);
+  el.src = src; bg.style.backgroundImage = `url("${src}")`;
+  await el.decode().catch(()=>{});
+  requestAnimationFrame(() => { el.classList.add("on"); bg.classList.add("on"); });
+}
+
+function setLabel(i){
+  const y = now.getFullYear(), m = now.getMonth() + 1;
+  document.getElementById("stageLabel").textContent = `${reiwa(y)}${m}月 ・ ${CONFIG.STAGE_NAMES[i]}`;
+  document.body.className = "s" + (i + 1);
+  const dots = document.getElementById("dots"); dots.innerHTML = "";
+  CONFIG.IMAGES.forEach((_, k) => {
+    const d = document.createElement("i");
+    d.className = k < i ? "done" : k === i ? "now" : "";
+    dots.appendChild(d);
+  });
+  fx.setStage(i);
+}
+
+/* 前回より成長していたら、前の姿からディゾルブで成長させる */
+async function initTree(){
+  let last = null;
+  try { last = localStorage.getItem("kanshaStage"); } catch(e){}
+  last = last === null ? null : +last;
+  if (last !== null && last < STAGE && !params.has("stage")){
+    setLabel(last);
+    await showStage(last, treeA, bgA);
+    await wait(2200);
+    setLabel(STAGE);
+    await showStage(STAGE, treeB, bgB);
+    treeA.classList.remove("on"); bgA.classList.remove("on");
+    toast(`感謝の木が「${CONFIG.STAGE_NAMES[STAGE]}」に<br>成長しました`, 4200);
+  } else {
+    setLabel(STAGE);
+    await showStage(STAGE, treeA, bgA);
+  }
+  try { localStorage.setItem("kanshaStage", STAGE); } catch(e){}
+}
+
+/* ==========================================================
+   パーティクル（段階ごとに演出を変える）
+   ========================================================== */
+const fx = (() => {
+  const cv = document.getElementById("fx"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, parts = [], cfg = null;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PRESET = [
+    {n:26, kinds:["mote"], dir:-1},                       // 新芽：光の粒が立ちのぼる
+    {n:30, kinds:["mote","leaf"], dir:-1},                // 若葉：小さな葉がふわり
+    {n:34, kinds:["leaf","mote"], dir:1},                 // 枝：葉がそよぐ
+    {n:46, kinds:["leaf","leaf","mote"], dir:1},          // 生い茂る：木の葉が舞う
+    {n:60, kinds:["spark","leaf","petal","spark"], dir:1} // 実り：金色のきらめき
+  ];
+  function resize(){
+    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+    W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d,0,0,d,0,0);
+  }
+  function make(kind, init){
+    const dir = cfg.dir;
+    return {
+      kind,
+      x: Math.random() * W,
+      y: init ? Math.random() * H : (dir > 0 ? -20 : H + 20),
+      vx: (Math.random() - .5) * .4,
+      vy: dir * (kind === "spark" ? .15 + Math.random()*.35 : .25 + Math.random()*.6),
+      s: kind === "mote" ? 1.5 + Math.random()*2.5 : kind === "spark" ? 1 + Math.random()*2.2 : 5 + Math.random()*6,
+      a: Math.random() * Math.PI * 2, va: (Math.random() - .5) * .04,
+      ph: Math.random() * 100, hue: 85 + Math.random() * 40,
+    };
+  }
+  function draw(p, t){
+    ctx.save(); ctx.translate(p.x, p.y);
+    if (p.kind === "mote"){
+      const g = ctx.createRadialGradient(0,0,0,0,0,p.s*3);
+      g.addColorStop(0,"rgba(255,255,220,.9)"); g.addColorStop(1,"rgba(255,255,220,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,p.s*3,0,7); ctx.fill();
+    } else if (p.kind === "spark"){
+      const tw = .5 + .5 * Math.sin(t/300 + p.ph);
+      ctx.globalAlpha = .4 + .6 * tw; ctx.rotate(p.a);
+      ctx.fillStyle = "rgba(255,214,110,1)";
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++){ ctx.rotate(Math.PI/2); ctx.lineTo(0, p.s*3); ctx.lineTo(p.s*.6, p.s*.6); }
+      ctx.fill();
+    } else {
+      ctx.rotate(p.a); ctx.scale(1, Math.cos(t/500 + p.ph) * .5 + .7);
+      ctx.fillStyle = p.kind === "petal" ? "rgba(255,190,180,.85)" : `hsla(${p.hue},55%,45%,.85)`;
+      ctx.beginPath(); ctx.ellipse(0,0,p.s,p.s*.45,0,0,7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function tick(t){
+    ctx.clearRect(0,0,W,H);
+    for (let i = 0; i < parts.length; i++){
+      const p = parts[i];
+      p.x += p.vx + Math.sin(t/1400 + p.ph) * .35; p.y += p.vy; p.a += p.va;
+      if (p.y < -30 || p.y > H + 30 || p.x < -30 || p.x > W + 30){
+        parts[i] = make(cfg.kinds[Math.floor(Math.random()*cfg.kinds.length)], false);
+      }
+      draw(p, t);
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", resize);
+  return {
+    setStage(i){
+      cfg = PRESET[i]; resize();
+      const n = reduce ? Math.round(cfg.n / 4) : cfg.n;
+      parts = Array.from({length:n}, () => make(cfg.kinds[Math.floor(Math.random()*cfg.kinds.length)], true));
+    },
+    start(){ requestAnimationFrame(tick); }
+  };
+})();
+
+/* ==========================================================
+   感謝の言葉（ランダムにディゾルブで出ては消える）
+   ========================================================== */
+const layer = document.getElementById("messages");
+let approved = [];      // 運営が承認した言葉
+let queue = [];         // 表示順
+const priority = [];    // 投稿直後の自分の言葉（最優先で表示）
+
+function clip(text){
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  const chars = Array.from(t);
+  return chars.length > CONFIG.MAX_CHARS ? chars.slice(0, CONFIG.MAX_CHARS).join("") + "…" : t;
+}
+
+/* 自分の投稿（この端末だけに保存。運営の承認前でも本人にはすぐ見える） */
+function myPosts(){
+  try { return JSON.parse(localStorage.getItem("kanshaMine") || "[]"); } catch(e){ return []; }
+}
+function saveMine(list){ try { localStorage.setItem("kanshaMine", JSON.stringify(list)); } catch(e){} }
+
+function pool(){
+  const ids = new Set(approved.map(a => a.id));
+  const limit = Date.now() - 60 * 864e5; // 自分の投稿は60日間だけ端末で表示
+  const mine = myPosts().filter(p => p.ts > limit && !ids.has(p.id)).map(p => ({...p, mine:true}));
+  return approved.concat(mine);
+}
+function nextMessage(){
+  if (priority.length) return priority.shift();
+  if (!queue.length){
+    queue = pool().slice();
+    for (let i = queue.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [queue[i],queue[j]] = [queue[j],queue[i]]; }
+  }
+  return queue.shift();
+}
+
+/* 配置：画面をゆるいグリッドに分けて、重ならない場所を選ぶ */
+const SLOTS = [[.04,.18],[.68,.16],[.03,.44],[.70,.42],[.05,.68],[.69,.68]];
+const busy = new Set();
+function pickSlot(){
+  const free = SLOTS.map((_, i) => i).filter(i => !busy.has(i));
+  return free.length ? free[Math.floor(Math.random()*free.length)] : null;
+}
+
+function spawn(item, forceCenter){
+  if (!item) return;
+  const slot = forceCenter ? null : pickSlot();
+  if (!forceCenter && slot === null) return;
+  const el = document.createElement("div");
+  el.className = "msg" + (item.mine ? " mine" : "");
+  const body = document.createElement("span");
+  body.textContent = "「" + clip(item.message) + "」";
+  el.appendChild(body);
+  if (item.name){
+    const nm = document.createElement("span");
+    nm.className = "name"; nm.textContent = "— " + item.name + " さん";
+    el.appendChild(nm);
+  }
+  layer.appendChild(el);
+
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let x, y;
+  if (forceCenter){ x = (innerWidth - w) / 2; y = innerHeight * .42 - h / 2; }
+  else {
+    const [sx, sy] = SLOTS[slot];
+    x = sx * innerWidth + Math.random() * innerWidth * .06;
+    y = sy * innerHeight + Math.random() * innerHeight * .05;
+    busy.add(slot);
+  }
+  el.style.left = Math.max(10, Math.min(innerWidth - w - 10, x)) + "px";
+  el.style.top  = Math.max(110, Math.min(innerHeight - h - 90, y)) + "px";
+
+  // ディゾルブ：ぼかし＋透明度で浮かび上がり、同じように溶けて消える
+  const show = forceCenter ? CONFIG.SHOW_MS + 2500 : CONFIG.SHOW_MS;
+  const drift = (Math.random() - .5) * 16;
+  const anim = el.animate([
+    {opacity:0, filter:"blur(14px)", transform:"translateY(10px) scale(.96)"},
+    {opacity:1, filter:"blur(0)",    transform:"translateY(0) scale(1)", offset:.18},
+    {opacity:1, filter:"blur(0)",    transform:`translate(${drift}px,-6px) scale(1)`, offset:.8},
+    {opacity:0, filter:"blur(12px)", transform:`translate(${drift*1.5}px,-14px) scale(1.03)`},
+  ], {duration:show, easing:"ease-in-out", fill:"forwards"});
+  anim.onfinish = () => { el.remove(); if (slot !== null) busy.delete(slot); };
+}
+
+function loop(){
+  if (document.visibilityState === "visible" && layer.childElementCount < CONFIG.MAX_ON_SCREEN){
+    spawn(nextMessage());
+  }
+  setTimeout(loop, CONFIG.INTERVAL_MS * (.7 + Math.random() * .6));
+}
+
+/* ==========================================================
+   サーバー（Google Apps Script）との通信
+   ========================================================== */
+async function fetchApproved(){
+  if (!CONFIG.API_URL){ approved = DEMO.map((d, i) => ({...d, id:"demo" + i})); return; }
+  try {
+    const r = await fetch(CONFIG.API_URL + "?t=" + Date.now());
+    const j = await r.json();
+    if (Array.isArray(j.items)) approved = j.items;
+  } catch(e){ /* 通信失敗時は前回の一覧のまま */ }
+}
+
+async function send(post){
+  if (!CONFIG.API_URL) return true;
+  try {
+    const r = await fetch(CONFIG.API_URL, {method:"POST", body:JSON.stringify(post)});
+    const j = await r.json();
+    return !!j.ok;
+  } catch(e){ return false; }
+}
+
+/* 送信に失敗した投稿は端末に残し、次回アクセス時に再送 */
+async function resendPending(){
+  const list = myPosts(); let changed = false;
+  for (const p of list){
+    if (p.pending){ if (await send({id:p.id, name:p.name, message:p.message})){ p.pending = false; changed = true; } }
+  }
+  if (changed) saveMine(list);
+}
+
+/* ==========================================================
+   投稿フォーム
+   ========================================================== */
+const modal = document.getElementById("modal");
+const fName = document.getElementById("fName"), fMsg = document.getElementById("fMsg");
+document.getElementById("openForm").onclick = () => { modal.classList.add("open"); setTimeout(() => fMsg.focus(), 50); };
+document.getElementById("cancel").onclick = () => modal.classList.remove("open");
+modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+fMsg.addEventListener("input", () => document.getElementById("cnt").textContent = Array.from(fMsg.value).length);
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const message = fMsg.value.trim(); if (!message) return;
+  if (document.getElementById("fWeb").value) return; // スパム対策
+  const btn = document.getElementById("send"); btn.disabled = true;
+
+  const post = {
+    id: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)),
+    name: fName.value.trim(), message, ts: Date.now(), pending: true,
+  };
+  const list = myPosts(); list.push(post); saveMine(list);
+
+  modal.classList.remove("open");
+  fMsg.value = ""; document.getElementById("cnt").textContent = "0"; btn.disabled = false;
+
+  // 本人の画面にはすぐ表示する
+  toast("ありがとうございます。<br>あなたの感謝が木に届きました。", 2600);
+  setTimeout(() => spawn({...post, mine:true}, true), 2400);
+  priority.push({...post, mine:true});
+
+  const ok = await send({id:post.id, name:post.name, message:post.message});
+  if (ok){ const l = myPosts(); const p = l.find(x => x.id === post.id); if (p){ p.pending = false; saveMine(l); } }
+});
+
+/* ==========================================================
+   共通
+   ========================================================== */
+function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
+function toast(html, ms){
+  const t = document.getElementById("toast");
+  t.innerHTML = html;
+  t.animate([
+    {opacity:0, filter:"blur(10px)"}, {opacity:1, filter:"blur(0)", offset:.2},
+    {opacity:1, filter:"blur(0)", offset:.8}, {opacity:0, filter:"blur(10px)"}
+  ], {duration:ms, easing:"ease-in-out", fill:"forwards"});
+}
+
+(async function main(){
+  fx.start();
+  await initTree();
+  await fetchApproved();
+  resendPending();
+  setTimeout(loop, 1200);
+  setInterval(fetchApproved, CONFIG.REFRESH_MIN * 60000);
+})();
+</script>
+</body>
+</html>
