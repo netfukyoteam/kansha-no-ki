@@ -118,6 +118,38 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .msg.mine::before{content:"あなたの感謝";position:absolute;top:-10px;left:14px;padding:1px 10px;border-radius:99px;
   background:var(--gold);color:#fff;font-family:var(--sans);font-size:11px;letter-spacing:.1em}
 
+/* ---------- キャラクター ---------- */
+#chars{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.char{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity 1.5s ease}
+.char.on{opacity:1}
+.char.fly.on,.char.walk.on{opacity:0}
+.char.peek{transform:translate(-50%,0)}
+.charInner{height:100%;transform-origin:50% 100%}
+.charInner img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,20,.25))}
+.char.ground::after,.char.walk::after{content:"";position:absolute;left:50%;bottom:-5px;width:70%;height:14px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(rgba(40,60,20,.32),transparent 70%);z-index:-1}
+.bob{animation:cBob 2.6s ease-in-out infinite}
+@keyframes cBob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3%) scaleY(1.02)}}
+.sway{animation:cSway 3.4s ease-in-out infinite}
+@keyframes cSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.wave{animation:cWave 1.3s ease-in-out infinite}
+@keyframes cWave{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-2%)}}
+.read{animation:cRead 4.5s ease-in-out infinite}
+@keyframes cRead{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+.step{animation:cStep .55s ease-in-out infinite}
+@keyframes cStep{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5%) rotate(3deg)}}
+.charInner.hop{animation:cHop 1.2s ease-out}
+body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
+@keyframes cHop{0%,100%{transform:translateY(0)}20%{transform:translateY(-22%) scaleY(1.04)}40%{transform:translateY(0) scaleY(.94)}60%{transform:translateY(-10%)}80%{transform:translateY(0)}}
+.charInner.shake{animation:cShake .25s ease-in-out 8}
+@keyframes cShake{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+
+/* ---------- ロゴ（常に表示） ---------- */
+#logo{position:fixed;top:18px;right:24px;z-index:12;pointer-events:none;background:rgba(255,255,255,.86);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:8px 12px;box-shadow:0 6px 20px rgba(40,55,25,.12)}
+#logo img{height:62px;width:auto;display:block}
+@media (max-width:640px){#logo{top:12px;right:12px;padding:6px 8px;border-radius:12px}#logo img{height:44px}}
+
 /* ---------- ヘッダー ---------- */
 header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:flex;
   align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -217,6 +249,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   </div>
 </div>
 
+<div id="chars"></div>
+
 <div id="messages" aria-live="polite"></div>
 
 <header>
@@ -226,6 +260,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div class="dots" id="dots"></div>
   </div>
 </header>
+
+<div id="logo"><img src="images/chars/logo.png" alt="開教80周年 SHINREIKYO"></div>
 
 <button id="openForm" type="button"><span>🍃</span>いただいた感謝を投稿する</button>
 
@@ -368,16 +404,16 @@ async function initTree(){
   last = last === null ? null : +last;
   if (last !== null && last < STAGE && !params.has("stage")){
     setLabel(last);
-    fx.setStage(last, await showStage(last, treeA));
+    fx.setStage(last, await showStage(last, treeA)); chars.setStage(last);
     await wait(2600);
     setLabel(STAGE);
     const src = await showStage(STAGE, treeB);
     treeA.classList.remove("on");
-    fx.setStage(STAGE, src);
+    fx.setStage(STAGE, src); chars.setStage(STAGE);
     toast(`感謝の木が「${CONFIG.STAGE_NAMES[STAGE]}」に<br>成長しました`, 4200);
   } else {
     setLabel(STAGE);
-    fx.setStage(STAGE, await showStage(STAGE, treeA));
+    fx.setStage(STAGE, await showStage(STAGE, treeA)); chars.setStage(STAGE);
   }
   try { localStorage.setItem("kanshaStage", STAGE); } catch(e){}
 }
@@ -842,13 +878,13 @@ const fx = (() => {
   function resize(){
     const d = devicePixelRatio || 1;
     W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d,0,0,d,0,0);
-    if (stageNo >= 0) layoutSway();
+    if (stageNo >= 0){ layoutSway(); if (typeof chars !== "undefined") chars.relayout(); }
   }
   function tick(t){
     const dt = Math.min(50, t - (lastT || t)); lastT = t;
     ctx.clearRect(0, 0, W, H);
     if (scene){
-      if (!reduce && t > nextEvent){ if (nextEvent) scene.event(t); nextEvent = t + (nextEvent ? R(15000, 25000) : 5000); }
+      if (!reduce && t > nextEvent){ if (nextEvent){ scene.event(t); chars.react(); } nextEvent = t + (nextEvent ? R(15000, 25000) : 5000); }
       scene.update(dt, t); scene.draw(t);
     }
     requestAnimationFrame(tick);
@@ -860,7 +896,166 @@ const fx = (() => {
       document.getElementById("rainbow").classList.remove("show");
       resize();
     },
+    P,
     start(){ resize(); requestAnimationFrame(tick); }
+  };
+})();
+
+/* ==========================================================
+   キャラクター（知鶴・亀吉・ネズオ）
+   ========================================================== */
+const chars = (() => {
+  const layer = document.getElementById("chars");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const IMG = n => `images/chars/${n}.png`;
+  const R = (a, b) => a + Math.random() * (b - a);
+  let stageNo = -1, els = [], timers = [], flyAnim = null;
+
+  /* 段階ごとの登場のしかた
+     ground: 地面に立つ（u,v＝足もとの位置〔画像上の0〜1〕、h＝画面の高さに対する大きさ）
+     fly   : 空を飛ぶ（cross＝横切る / circle＝木のまわりを回る）
+     walk  : 草原を歩いて横切る
+     peek  : 画面の下からひょっこり顔を出す */
+  const PLAN = [
+    [ {type:"ground", img:"kame1",    u:.38, v:.90, h:.20, anim:"bob"},
+      {type:"ground", img:"chizuru3", u:.63, v:.89, h:.23, anim:"sway"} ],
+    [ {type:"ground", img:"kame2",    u:.40, v:.92, h:.19, anim:"wave"},
+      {type:"fly",    img:"chizuru1", h:.17, path:"cross"} ],
+    [ {type:"ground", img:"kame3",    u:.40, v:.93, h:.18, anim:"bob"},
+      {type:"ground", img:"nezuo",    u:.60, v:.93, h:.19, anim:"read"},
+      {type:"peek",   img:"chizuru_head", h:.17, side:"left"} ],
+    [ {type:"walk",   img:"chizuru2", v:.95, h:.20},
+      {type:"ground", img:"nezuo",    u:.60, v:.93, h:.18, anim:"read"},
+      {type:"peek",   img:"kame_head", h:.16, side:"left"} ],
+    [ {type:"ground", img:"kame3",    u:.38, v:.95, h:.19, anim:"bob"},
+      {type:"ground", img:"nezuo",    u:.63, v:.95, h:.19, anim:"read"},
+      {type:"fly",    img:"chizuru1", h:.15, path:"circle"} ],
+  ];
+
+  const mobile = () => innerWidth < 700;
+  const sizeOf = h => Math.round(innerHeight * h * (mobile() ? .78 : 1));
+
+  function make(spec){
+    const wrap = document.createElement("div"); wrap.className = "char " + spec.type;
+    const inner = document.createElement("div"); inner.className = "charInner" + (spec.anim ? " " + spec.anim : "");
+    const im = document.createElement("img"); im.src = IMG(spec.img); im.alt = "";
+    inner.appendChild(im); wrap.appendChild(inner); layer.appendChild(wrap);
+    wrap.spec = spec; wrap.inner = inner;
+    return wrap;
+  }
+
+  function place(){
+    const btnTop = mobile() ? innerHeight - 86 : innerHeight;
+    els.forEach(el => {
+      const s = el.spec, hpx = sizeOf(s.h);
+      el.style.height = hpx + "px";
+      if (s.type === "ground"){
+        let [x, y] = fx.P(s.u, s.v);
+        x = Math.max(hpx * .45, Math.min(innerWidth - hpx * .45, x));
+        y = Math.min(y, btnTop);
+        el.style.left = x + "px"; el.style.top = y + "px";
+      }
+      if (s.type === "peek"){
+        el.style.left = (s.side === "left" ? Math.max(hpx * .6, innerWidth * .1) : innerWidth * .9) + "px";
+        el.style.top = innerHeight + "px";
+      }
+    });
+  }
+
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+  /* 空を飛ぶ */
+  function fly(el){
+    const s = el.spec, hpx = sizeOf(s.h), W = innerWidth, H = innerHeight;
+    let frames;
+    if (s.path === "cross"){
+      const ltr = Math.random() < .5, y0 = H * R(.12, .28);
+      frames = Array.from({length:9}, (_, k) => {
+        const p = k / 8, x = ltr ? -hpx + p * (W + hpx * 2) : W + hpx - p * (W + hpx * 2);
+        const y = y0 + Math.sin(p * Math.PI * 2) * H * .05;
+        return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${Math.cos(p*Math.PI*2) * 6}deg) scaleX(${ltr ? 1 : -1})`, opacity:k === 0 || k === 8 ? 0 : 1};
+      });
+      el.style.left = "0px"; el.style.top = "0px";
+      flyAnim = el.animate(frames, {duration:15000, easing:"linear"});
+      flyAnim.onfinish = () => later(() => fly(el), R(4000, 9000));
+    } else {
+      const [cx, cy] = fx.P(.5, .40), rx = Math.min(W * .36, fx.P(.78, .4)[0] - cx + hpx * .3), ry = H * .22;
+      frames = Array.from({length:25}, (_, k) => {
+        const a = k / 24 * Math.PI * 2;
+        const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry + hpx * .5;
+        return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${-Math.sin(a) * 8}deg) scaleX(${Math.sin(a) > 0 ? -1 : 1}) scale(${.85 + .15 * Math.sin(a)})`, opacity:1};
+      });
+      el.style.left = "0px"; el.style.top = "0px";
+      flyAnim = el.animate(frames, {duration:20000, iterations:Infinity});
+    }
+  }
+
+  /* 草原を歩く */
+  function walk(el){
+    const s = el.spec, hpx = sizeOf(s.h), W = innerWidth;
+    let [, y] = fx.P(.5, s.v); y = Math.min(y, innerHeight - 86);
+    el.style.left = "0px"; el.style.top = y + "px";
+    el.inner.classList.add("step");
+    const a = el.animate([
+      {transform:`translateX(${W + hpx}px) translate(-50%,-100%)`, opacity:0},
+      {transform:`translateX(${W * .9}px) translate(-50%,-100%)`, opacity:1, offset:.08},
+      {transform:`translateX(${W * .1}px) translate(-50%,-100%)`, opacity:1, offset:.92},
+      {transform:`translateX(${-hpx}px) translate(-50%,-100%)`, opacity:0},
+    ], {duration:26000, easing:"linear", fill:"forwards"});
+    a.onfinish = () => later(() => walk(el), R(5000, 10000));
+  }
+
+  /* 下からひょっこり */
+  function peek(el){
+    if (mobile()){   // スマホ：投稿ボタンに隠れないよう、画面の左端から横にのぞく
+      el.style.left = "0px"; el.style.top = innerHeight * .58 + "px";
+      const b = el.animate([
+        {transform:"translate(-100%,-50%) rotate(0deg)"},
+        {transform:"translate(-28%,-50%) rotate(12deg)", offset:.2},
+        {transform:"translate(-32%,-50%) rotate(4deg)", offset:.45},
+        {transform:"translate(-28%,-50%) rotate(14deg)", offset:.7},
+        {transform:"translate(-100%,-50%) rotate(0deg)"},
+      ], {duration:5200, easing:"ease-in-out"});
+      b.onfinish = () => later(() => peek(el), R(9000, 15000));
+      return;
+    }
+    el.style.top = innerHeight + "px";
+    const a = el.animate([
+      {transform:"translate(-50%,0) rotate(0deg)"},
+      {transform:"translate(-50%,-78%) rotate(-6deg)", offset:.2},
+      {transform:"translate(-50%,-74%) rotate(6deg)", offset:.45},
+      {transform:"translate(-50%,-78%) rotate(-4deg)", offset:.7},
+      {transform:"translate(-50%,0) rotate(0deg)"},
+    ], {duration:5200, easing:"ease-in-out"});
+    a.onfinish = () => later(() => peek(el), R(9000, 15000));
+  }
+
+  return {
+    setStage(i){
+      stageNo = i;
+      timers.forEach(clearTimeout); timers = [];
+      if (flyAnim) flyAnim.cancel();
+      els.forEach(e => e.remove());
+      els = PLAN[i].map(make);
+      place();
+      later(() => els.forEach(e => e.classList.add("on")), 1500);
+      if (reduce) return;
+      els.forEach(el => {
+        if (el.spec.type === "fly") later(() => fly(el), 3000);
+        if (el.spec.type === "walk") later(() => walk(el), 4000);
+        if (el.spec.type === "peek") later(() => peek(el), 7000);
+      });
+    },
+    /* 見せ場のときのリアクション */
+    react(){
+      const cls = stageNo === 3 ? "shake" : "hop";
+      els.forEach(el => {
+        if (el.spec.type !== "ground") return;
+        el.inner.classList.remove(cls); void el.inner.offsetWidth; el.inner.classList.add(cls);
+        later(() => el.inner.classList.remove(cls), stageNo === 4 ? 3600 : 1300);
+      });
+    },
+    relayout(){ if (stageNo < 0) return; place(); }
   };
 })();
 
@@ -902,8 +1097,10 @@ function nextMessage(){
 /* 配置：画面をゆるいグリッドに分けて、重ならない場所を選ぶ */
 const SLOTS = [[.04,.18],[.68,.16],[.03,.44],[.70,.42],[.05,.68],[.69,.68]];
 const busy = new Set();
+const SLOTS_M = [[.04,.14],[.04,.29],[.04,.44]];   // スマホ：下半分はキャラクター用にあける
+const slotList = () => innerWidth < 700 ? SLOTS_M : SLOTS;
 function pickSlot(){
-  const free = SLOTS.map((_, i) => i).filter(i => !busy.has(i));
+  const free = slotList().map((_, i) => i).filter(i => !busy.has(i));
   return free.length ? free[Math.floor(Math.random()*free.length)] : null;
 }
 
@@ -927,7 +1124,7 @@ function spawn(item, forceCenter){
   let x, y;
   if (forceCenter){ x = (innerWidth - w) / 2; y = innerHeight * .42 - h / 2; }
   else {
-    const [sx, sy] = SLOTS[slot];
+    const [sx, sy] = slotList()[slot];
     x = sx * innerWidth + Math.random() * innerWidth * .06;
     y = sy * innerHeight + Math.random() * innerHeight * .05;
     busy.add(slot);
