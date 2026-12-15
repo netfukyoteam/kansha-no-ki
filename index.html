@@ -280,9 +280,6 @@ body.uiPause #messages{visibility:hidden}   /* 説明・ノート・投稿画面
 /* 紅白幕と紙吹雪（ロゴのお祝い） */
 .kohaku{position:absolute;z-index:4;left:0;right:0;top:0;height:min(14vh,110px);transform:translateY(-100%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
 .kohaku svg{display:block;width:100%;height:100%}
-.cbBanner.anniv.compact{top:calc(min(14vh,110px) + 6px);padding:10px 28px}
-.cbBanner.anniv.compact .cbTitle{font-size:clamp(24px,3.8vw,40px)}
-.cbBanner.anniv.compact .cbSub{display:none}
 .kusu{position:absolute;left:50%;z-index:3;transform:translate(-50%,-160%)}
 .kusuStr{position:absolute;left:50%;bottom:100%;width:3px;margin-left:-1.5px;background:repeating-linear-gradient(160deg,#d22f27 0 4px,#fff 4px 8px)}
 .kusuBall{position:relative;width:100%;aspect-ratio:1;transform-origin:50% 0}
@@ -2530,9 +2527,16 @@ const extras = (() => {
     },
     // 2 若葉：紅白のくす玉が下りてきて割れ、垂れ幕と紙吹雪
     layer => {
-      const D = Math.round(Math.min(innerWidth * (mobile() ? .26 : .12), innerHeight * .17, 130));   // くす玉の直径
-      const bn0 = layer.querySelector(".cbBanner"); if (bn0) bn0.classList.add("compact");   // 垂れ幕を長く見せるため、お祝いの札を小さく上へ
-      const bn = bn0, top = (bn ? bn.getBoundingClientRect().bottom : innerHeight * .26) + D * .72;   // 開いた玉が札に重ならない高さ
+      // 広い画面：札の右側、紅白幕から吊るす（札と重ならず、垂れ幕を長く出せる）／スマホ：札の下の中央
+      const bn = layer.querySelector(".cbBanner"), curtain = Math.min(innerHeight * .14, 110);
+      const bnR = bn ? bn.getBoundingClientRect().right : innerWidth * .7;
+      let D = Math.round(Math.min(innerWidth * .11, innerHeight * .19, 150)), sideX = 0;
+      // 開いた半球は左右にくす玉の直径ぶん広がるので、札の右端から離して置ける場所があるか確かめる
+      const room = (innerWidth - 14) - (bnR + 14);
+      const side = innerWidth >= 900 && room >= D * 2.2 * .8;
+      if (side){ D = Math.round(Math.min(D, room / 2.2)); sideX = Math.round(bnR + 14 + room / 2); }
+      else D = Math.round(Math.min(innerWidth * .26, innerHeight * .15, 120));   // くす玉の直径（スマホ：札の下の中央）
+      const top = (side ? curtain : (bn ? bn.getBoundingClientRect().bottom : innerHeight * .26)) + D * .72;   // 開いた玉が上に重ならない高さ
       // くす玉の半球（金一色＋細い継ぎ目だけのシンプルな柄）
       const half = side => `<svg viewBox="0 0 100 100" aria-hidden="true">
           <defs><clipPath id="kh${side}"><rect x="${side === "L" ? 0 : 50}" y="0" width="50" height="100"/></clipPath>
@@ -2545,14 +2549,14 @@ const extras = (() => {
             <circle cx="50" cy="50" r="48" fill="none" stroke="#8a6414" stroke-width="1.4"/>
           </g></svg>`;
       const k = document.createElement("div"); k.className = "kusu";
-      k.style.cssText = `top:${top}px;width:${D}px`;
+      k.style.cssText = `top:${top}px;width:${D}px` + (side ? `;left:${sideX}px` : "");
       k.innerHTML = `<div class="kusuStr" style="height:${D * .72}px"></div>
         <div class="kusuMaku"><i class="kusuBar"></i><div class="kusuCloth"><span>祝</span><span>開</span><span>教</span><span>八</span><span>十</span><span>周</span><span>年</span></div><i class="kusuBar bot"></i><i class="kusuTassel l"></i><i class="kusuTassel r"></i></div>
         <div class="kusuBall"><i class="kusuRing"></i><div class="kusuHalf L">${half("L")}</div><div class="kusuHalf R">${half("R")}</div><div class="kusuFusa"><i></i></div></div>`;
       layer.appendChild(k);
       // 垂れ幕が画面の下（投稿ボタン・ヒント）で切れないよう、文字の大きさを画面の高さに合わせる
       { const avail = innerHeight - (mobile() ? 110 : 96) - (top + D / 2) - 18 - 30 - 28;
-        const fs = Math.max(15, Math.min(32, avail / 8.9));
+        const fs = Math.max(14, Math.min(32, avail / 8.9));
         k.querySelector(".kusuCloth").style.fontSize = fs + "px"; k.querySelector(".kusuMaku").style.width = Math.max(fs * 1.9, 40) + "px"; }
       // 下りてきて、ゆらゆら → 割れる
       k.animate([{transform:"translate(-50%,-160%)", opacity:0}, {transform:"translate(-50%,6%)", opacity:1, offset:.45}, {transform:"translate(-50%,0)", opacity:1}],
