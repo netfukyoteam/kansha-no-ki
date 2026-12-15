@@ -226,7 +226,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   background:radial-gradient(circle,#fff 0 20%,rgba(255,226,120,.9) 40%,rgba(255,226,120,0) 70%);box-shadow:0 0 24px rgba(255,220,110,.9)}
 .floatText{position:fixed;z-index:7;pointer-events:none;white-space:nowrap;font-family:var(--serif);font-size:16px;letter-spacing:.12em;
   color:#5a4214;padding:6px 14px;border-radius:99px;background:rgba(255,250,228,.92);box-shadow:0 6px 16px rgba(120,90,20,.2)}
-#celebrate{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+#celebrate,#charpop{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .cbChar{position:absolute;bottom:0;transform:translate(-50%,120%);filter:drop-shadow(0 8px 10px rgba(40,60,20,.3))}
 .petal{position:absolute;top:0;text-shadow:0 0 6px rgba(255,255,255,.9)}
 .cbBanner{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;padding:16px 30px;border-radius:22px;
@@ -447,6 +447,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 
 <div id="ring"></div>
 <div id="celebrate"></div>
+<div id="charpop"></div>
 
 <div class="sideBtns">
   <button id="noteBtn" type="button">📖 わたしの感謝ノート</button>
@@ -472,7 +473,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   <div class="card helpCard">
     <h2 id="helpTitle">あそびかた</h2>
     <ul class="helpList">
-      <li><span class="hi">🍃</span><div><b>木の「しるし」にふれる</b><br>しずく・若葉・花・葉・実にふれると、その感謝の言葉が読めます。</div></li>
+      <li><span class="hi">🍃</span><div><b>木の「しるし」にふれる</b><br>しずく・若葉・葉・花・りんごにふれると、その感謝の言葉が読めます。</div></li>
       <li><span class="hi">🐢</span><div><b>キャラクターにふれる</b><br>知鶴・亀吉・ネズオが動いて、おしゃべりします。</div></li>
       <li><span class="hi">✨</span><div><b>画面を長押しする</b><br>光がたまり、指をはなすと木に感謝を送れます。長く押すほど大きな光になります。</div></li>
       <li><span class="hi">📱</span><div><b>傾ける・マウスを動かす</b><br>景色が少し動いて、奥行きが楽しめます。</div></li>
@@ -534,6 +535,8 @@ function stageIndex(){
   return Math.min(CONFIG.IMAGES.length - 1, Math.max(0, diff));
 }
 const STAGE = stageIndex();
+/* 段階ごとのカードの形：1しずく 2若葉 3深緑の葉 4花 5りんご */
+const cardKind = st => [1, 2, 4, 3, 5][st] || 1;
 /* 次の成長の予告：月末の5日間（翌月に次の段階へ進むときだけ）。確認用 ?soon=1 */
 function stageAt(d){
   const diff = (d.getFullYear() - CONFIG.START.year) * 12 + (d.getMonth() + 1 - CONFIG.START.month);
@@ -1198,7 +1201,7 @@ const chars = (() => {
         return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${Math.cos(p*Math.PI*2) * 6}deg) scaleX(${ltr ? 1 : -1})`, opacity:k === 0 || k === 8 ? 0 : 1};
       });
       el.style.left = "0px"; el.style.top = "0px";
-      flyAnim = el.animate(frames, {duration:15000, easing:"linear"});
+      flyAnim = el.animate(frames, {duration:21000, easing:"linear"});   // ゆっくり横切る
       flyAnim.onfinish = () => later(() => fly(el), R(4000, 9000));
     } else {
       const [cx, cy] = fx.P(.5, .40), rx = Math.min(W * .36, fx.P(.78, .4)[0] - cx + hpx * .3), ry = H * .22;
@@ -1223,7 +1226,7 @@ const chars = (() => {
       {transform:`translateX(${W * .9}px) translate(-50%,-100%)`, opacity:1, offset:.08},
       {transform:`translateX(${W * .1}px) translate(-50%,-100%)`, opacity:1, offset:.92},
       {transform:`translateX(${-hpx}px) translate(-50%,-100%)`, opacity:0},
-    ], {duration:26000, easing:"linear", fill:"forwards"});
+    ], {duration:34000, easing:"linear", fill:"forwards"});   // ゆっくり歩く
     a.onfinish = () => later(() => walk(el), R(5000, 10000));
   }
 
@@ -1237,7 +1240,7 @@ const chars = (() => {
         {transform:"translate(-32%,-50%) rotate(4deg)", offset:.45},
         {transform:"translate(-28%,-50%) rotate(14deg)", offset:.7},
         {transform:"translate(-100%,-50%) rotate(0deg)"},
-      ], {duration:5200, easing:"ease-in-out"});
+      ], {duration:9000, easing:"ease-in-out"});   // 長めにのぞく
       b.onfinish = () => later(() => peek(el), R(9000, 15000));
       return;
     }
@@ -1248,7 +1251,7 @@ const chars = (() => {
       {transform:"translate(-50%,-74%) rotate(6deg)", offset:.45},
       {transform:"translate(-50%,-78%) rotate(-4deg)", offset:.7},
       {transform:"translate(-50%,0) rotate(0deg)"},
-    ], {duration:5200, easing:"ease-in-out"});
+    ], {duration:9000, easing:"ease-in-out"});
     a.onfinish = () => later(() => peek(el), R(9000, 15000));
   }
 
@@ -1440,8 +1443,8 @@ const marks = (() => {
   const AREA = [
     [[.50, .58, .17, .12], [.50, .50, .26, .12]],     // 新芽：芽のまわりの空中に浮かぶ光（地面には置かない）
     [[.49, .63, .08, .09], [.49, .53, .17, .12]],     // 若葉：若木の枝先と、そのまわりの空中（地面には置かない）
-    [[.50, .36, .19, .14]],                           // 枝：つぼみと花
-    [[.50, .37, .22, .15]],                           // 葉が茂る：樹冠
+    [[.50, .36, .19, .14]],                           // 枝：光る葉
+    [[.50, .37, .22, .15]],                           // 葉が茂る：つぼみと花
     [[.50, .40, .21, .16]],                           // 実り：樹冠
   ];
   function rand(seed){   // 番号ごとに毎回同じ位置になる乱数（mulberry32）
@@ -1506,7 +1509,7 @@ const marks = (() => {
         ctx.fillStyle = "#9fd35a"; ctx.strokeStyle = "#5f8f2c"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * .8, s, 0); ctx.quadraticCurveTo(0, s * .8, -s, 0); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-s * .8, 0); ctx.lineTo(s * .8, 0); ctx.stroke();
-      } else if (stage === 2){     // つぼみと花（半分はつぼみ、半分は咲いた花）
+      } else if (stage === 3){     // つぼみと花（半分はつぼみ、半分は咲いた花）
         ctx.rotate(Math.sin(t / 1200 + p.ph) * .15);
         if (p.sz < 1.05){
           ctx.fillStyle = "#6fa845"; ctx.beginPath(); ctx.ellipse(0, s * .35, s * .45, s * .3, 0, 0, TAU); ctx.fill();
@@ -1518,7 +1521,7 @@ const marks = (() => {
           for (let k = 0; k < 5; k++){ ctx.rotate(TAU / 5); ctx.beginPath(); ctx.ellipse(0, -s * .55, s * .4, s * .55, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
           ctx.fillStyle = "#f6c84a"; ctx.beginPath(); ctx.arc(0, 0, s * .25, 0, TAU); ctx.fill();
         }
-      } else if (stage === 3){     // 光る葉
+      } else if (stage === 2){     // 光る葉
         ctx.rotate(p.rot + Math.sin(t / 900 + p.ph) * .25);
         ctx.scale(1.25, 1.25);
         { const gs = glowSprite("255,245,170"), gr = s * 2.2 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
@@ -1588,7 +1591,7 @@ const detail = document.getElementById("detail");
 function openDetail(i){
   const item = messageForMark(i); if (!item) return;
   if (typeof extras !== "undefined") extras.fromMark();
-  const kind = curStage + 1, box = document.getElementById("detailCard");
+  const kind = cardKind(curStage), box = document.getElementById("detailCard");
   box.innerHTML = "";
   const el = document.createElement("div"); el.className = "msg shaped k" + kind + (item.mine ? " mine" : "");
   const ci = document.createElement("div"); ci.className = "ci"; el.appendChild(ci);
@@ -1675,7 +1678,7 @@ function spawn(item, forceCenter){
   let slot = forceCenter ? null : pickSlot();
   if (!forceCenter && slot === null) return;
   const el = document.createElement("div");
-  const kind = curStage + 1;
+  const kind = cardKind(curStage);
   el.className = "msg shaped k" + kind + (item.mine ? " mine" : "");
   const ci = document.createElement("div"); ci.className = "ci"; el.appendChild(ci);
   const body = document.createElement("span");
@@ -2213,7 +2216,7 @@ const extras = (() => {
     banner.querySelector(".cbTitle").textContent = title || ""; banner.querySelector(".cbSub").textContent = sub || "";
     if (title) layer.appendChild(banner);   // ひみつのお祝いは文字なし
     if (title) banner.animate([{opacity:0, transform:"translate(-50%,-20px) scale(.9)"}, {opacity:1, transform:"translate(-50%,0) scale(1)", offset:.12},
-      {opacity:1, transform:"translate(-50%,0)", offset:.88}, {opacity:0, transform:"translate(-50%,-10px)"}], {duration:6000, fill:"forwards"});
+      {opacity:1, transform:"translate(-50%,0)", offset:.88}, {opacity:0, transform:"translate(-50%,-10px)"}], {duration:8000, fill:"forwards"});
     const h = Math.round(innerHeight * (mobile() ? .16 : .22));
     const cast = ["kame2", "chizuru1", "nezuo"];
     if (withCast) cast.forEach((n, i) => {
@@ -2224,7 +2227,7 @@ const extras = (() => {
       const jump = [];
       for (let k = 0; k <= 6; k++) jump.push({transform:`translate(-50%,${k % 2 ? -28 : 0}%) rotate(${k % 2 ? (i - 1) * 8 : 0}deg)`, opacity:1, offset:.15 + k * .1});
       c.animate([{transform:"translate(-50%,120%)", opacity:0}, ...jump, {transform:"translate(-50%,0)", opacity:1, offset:.9}, {transform:"translate(-50%,120%)", opacity:0}],
-        {duration:6000, delay:i * 150, easing:"ease-in-out", fill:"forwards"});
+        {duration:8500, delay:i * 150, easing:"ease-in-out", fill:"forwards"});
     });
     // 光の花吹雪
     if (withCast) for (let k = 0; k < (mobile() ? 40 : 70); k++){
@@ -2239,8 +2242,8 @@ const extras = (() => {
         {duration:R(3800, 6000), delay:R(0, 1800), easing:"linear", fill:"forwards"});
     }
     treeGlow();
-    setTimeout(() => { charsLayer.style.opacity = "1"; }, 6600);
-    setTimeout(() => { layer.innerHTML = ""; celebrating = false; }, 8200);
+    setTimeout(() => { charsLayer.style.opacity = "1"; }, 9000);
+    setTimeout(() => { layer.innerHTML = ""; celebrating = false; }, 10200);
   }
   function secret(){ celebrate(); }
 
@@ -2293,7 +2296,7 @@ const extras = (() => {
     const n = list.length, ti = TITLES.find(t => n >= t[0]);
     document.getElementById("noteTitle").textContent = ti ? `${ti[2]} ${ti[1]}` : "わたしの感謝ノート";
     const icons = document.getElementById("noteIcons"); icons.textContent = "";
-    const marksRow = ["🌱", "🌿", "🌸", "🍃", "🍎"];
+    const marksRow = ["🌱", "🌿", "🍃", "🌸", "🍎"];
     for (let k = 0; k < Math.min(n, 30); k++){ const s = document.createElement("span"); s.textContent = marksRow[k % 5]; icons.appendChild(s); }
     if (!n){
       const e = document.createElement("div"); e.className = "noteEmpty";
@@ -2335,12 +2338,12 @@ const extras = (() => {
       const h = Math.round(innerHeight * (mobile() ? .16 : .2)); c.style.height = h + "px"; c.style.left = "50%";
       layer.appendChild(c);
       const a = c.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,-6%)", offset:.15}, {transform:"translate(-50%,0)", offset:.2},
-        {transform:"translate(-50%,0)", offset:.85}, {transform:"translate(-50%,120%)"}], {duration:4200, easing:"ease-out", fill:"forwards"});
+        {transform:"translate(-50%,0)", offset:.88}, {transform:"translate(-50%,120%)"}], {duration:7500, easing:"ease-out", fill:"forwards"});
       setTimeout(() => {
         const r = c.getBoundingClientRect();
         const say = document.createElement("div"); say.className = "say"; say.textContent = line; document.body.appendChild(say);
         say.style.left = (r.left + r.width / 2) + "px"; say.style.top = (r.top - 6) + "px";
-        say.animate([{opacity:0}, {opacity:1, offset:.1}, {opacity:1, offset:.85}, {opacity:0}], {duration:3000, fill:"forwards"}).onfinish = () => say.remove();
+        say.animate([{opacity:0}, {opacity:1, offset:.08}, {opacity:1, offset:.9}, {opacity:0}], {duration:5800, fill:"forwards"}).onfinish = () => say.remove();
         burst(r.left + r.width / 2, r.top + r.height * .3, 10, 70);
       }, 700);
       a.onfinish = () => c.remove();
@@ -2381,24 +2384,24 @@ const extras = (() => {
 
   /* ---------- キャラクターがひとこと言いに来る（共通） ---------- */
   function charPop(img, line){
-    const layer = document.getElementById("celebrate");
+    const layer = document.getElementById("charpop");
     const c = document.createElement("img"); c.className = "cbChar"; c.src = `images/chars/${img}.png`; c.alt = "";
     const h = Math.round(innerHeight * (mobile() ? .16 : .2)); c.style.height = h + "px"; c.style.left = "50%";
     layer.appendChild(c);
     const a = c.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,-6%)", offset:.15}, {transform:"translate(-50%,0)", offset:.2},
-      {transform:"translate(-50%,0)", offset:.85}, {transform:"translate(-50%,120%)"}], {duration:4400, easing:"ease-out", fill:"forwards"});
+      {transform:"translate(-50%,0)", offset:.88}, {transform:"translate(-50%,120%)"}], {duration:7500, easing:"ease-out", fill:"forwards"});
     setTimeout(() => {
       const r = c.getBoundingClientRect();
       const say = document.createElement("div"); say.className = "say"; say.textContent = line; document.body.appendChild(say);
       say.style.left = Math.max(say.offsetWidth / 2 + 8, Math.min(innerWidth - say.offsetWidth / 2 - 8, r.left + r.width / 2)) + "px"; say.style.top = (r.top - 6) + "px";
-      say.animate([{opacity:0}, {opacity:1, offset:.1}, {opacity:1, offset:.85}, {opacity:0}], {duration:3200, fill:"forwards"}).onfinish = () => say.remove();
+      say.animate([{opacity:0}, {opacity:1, offset:.08}, {opacity:1, offset:.9}, {opacity:0}], {duration:5800, fill:"forwards"}).onfinish = () => say.remove();
       burst(r.left + r.width / 2, r.top + r.height * .3, 10, 70);
     }, 700);
     a.onfinish = () => c.remove();
   }
 
   /* ---------- 来訪スタンプ（来た日ごとに1つ。この端末に保存） ---------- */
-  const STAMP_ICONS = ["🌱", "🌿", "🌸", "🍃", "🍎"];
+  const STAMP_ICONS = ["🌱", "🌿", "🍃", "🌸", "🍎"];
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function visits(){ try { return JSON.parse(localStorage.getItem("kanshaVisits") || "[]"); } catch(e){ return []; } }
   const VISIT_LINES = {3:["kame2", "3日目のおとずれ、うれしいな！"], 7:["chizuru1", "7日も来てくれたんだね、ありがとう！"],
@@ -2450,7 +2453,7 @@ const extras = (() => {
     if (celebrating){ setTimeout(() => showFruit(ripe), 3000); return; }
     const p = ripe[0], more = ripe.length - 1;
     celebrate("あなたの感謝が、木に実りました", more ? `ほかにも${more}件の感謝が実っています` : "皆さまの木に、あなたの言葉が加わりました", "fruit", {cast:false});
-    const layer = document.getElementById("celebrate"), kind = curStage + 1;
+    const layer = document.getElementById("celebrate"), kind = cardKind(curStage);
     const wrap = document.createElement("div"); wrap.className = "fruitCard";
     const el = document.createElement("div"); el.className = "msg shaped mine k" + kind;
     const ci = document.createElement("div"); ci.className = "ci"; el.appendChild(ci);
@@ -2462,7 +2465,7 @@ const extras = (() => {
       {opacity:1, offset:.85}, {opacity:0, transform:"translate(-50%,-56%)"}], {duration:6600, fill:"forwards"});
     const [tx, ty] = treeTarget();
     setTimeout(() => { burst(tx, ty, 26, 150, ["✦", "✧", "🍃", "✦"]); treeGlow(); }, 900);
-    setTimeout(() => charPop(pick(["kame2", "chizuru3", "nezuo"]), "あなたの感謝、ちゃんと実ったよ！"), 6800);
+    setTimeout(() => charPop(pick(["kame2", "chizuru3", "nezuo"]), "あなたの感謝、ちゃんと実ったよ！"), 8800);
   }
 
   /* ---------- 次の成長の予告 ---------- */
@@ -2478,7 +2481,7 @@ const extras = (() => {
     startSoon();
     const line = visit();
     const fruit = checkFruits();
-    if (line) setTimeout(() => charPop(line[0], line[1]), fruit ? 16000 : 4200);
+    if (line) setTimeout(() => charPop(line[0], line[1]), fruit ? 19000 : 4200);
   }
 
   return {
