@@ -311,8 +311,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
   background:radial-gradient(circle,rgba(255,250,225,.95) 0 14%,rgba(255,220,120,.7) 24%,rgba(255,226,140,.25) 42%,rgba(255,226,140,0) 60%),
     repeating-conic-gradient(rgba(255,236,170,.32) 0 5deg,rgba(255,236,170,0) 5deg 15deg);
   -webkit-mask:radial-gradient(circle,#000 30%,transparent 62%);mask:radial-gradient(circle,#000 30%,transparent 62%)}
-.orizuru{position:absolute;left:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
-.fan{position:absolute;left:50%;top:29%;width:min(52vw,400px);transform-origin:50% 100%;filter:drop-shadow(0 8px 14px rgba(120,80,10,.3))}
+.orizuru{position:absolute;left:0;filter:drop-shadow(0 5px 5px rgba(0,0,0,.22))}
+.orizuru svg{display:block;width:100%;overflow:visible}
+.orizuru .wingFront,.orizuru .wingBack{transform-box:view-box;transform-origin:52px 42px;animation:craneFlap var(--flap,.6s) ease-in-out infinite alternate}
+.orizuru .wingBack{animation-direction:alternate-reverse}
+@keyframes craneFlap{from{transform:scaleY(1)}to{transform:scaleY(.45) skewX(-8deg)}}
+.fan{position:absolute;left:50%;top:41%;transform:translateX(-50%);width:min(62vw,440px);filter:drop-shadow(0 8px 14px rgba(120,80,10,.35))}
 .fan svg{display:block;width:100%}
 .big80{position:absolute;left:50%;top:55%;font-family:var(--serif);font-weight:600;font-size:min(42vh,46vw);line-height:1;letter-spacing:.02em;
   background:linear-gradient(180deg,#fff6c8,#f2c24a 55%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -2435,16 +2439,28 @@ const extras = (() => {
       sun.animate([{transform:"translate(-50%,55%) scale(.8)", opacity:0}, {transform:"translate(-50%,20%) scale(1)", opacity:1, offset:.3},
         {transform:"translate(-50%,15%) scale(1.05)", opacity:1, offset:.85}, {transform:"translate(-50%,15%) scale(1.1)", opacity:0}], {duration:7500, easing:"ease-out", fill:"forwards"});
     },
-    // 2 若葉：紅白の折り鶴が空を舞う
+    // 2 若葉：紅白の折り鶴が空を舞う（首・頭・尾・両翼のある折り鶴。翼で羽ばたく）
     layer => {
+      const crane = red => {
+        const c = red ? ["#d22f27", "#a91f19", "#e9615a", "#8e1a15"] : ["#ffffff", "#dcdcdc", "#f3f3f3", "#b9b9b9"];
+        return `<svg viewBox="0 0 100 70"><g stroke="${c[3]}" stroke-width=".6" stroke-linejoin="round">
+          <g class="wingBack"><polygon points="50,42 40,6 56,40" fill="${c[1]}"/><polygon points="50,42 40,6 46,41" fill="${c[3]}" opacity=".35"/></g>
+          <polygon points="34,50 14,18 40,46" fill="${c[0]}"/><polygon points="34,50 14,18 37,49" fill="${c[1]}"/>
+          <polygon points="14,18 5,27 17,23" fill="${c[1]}"/>
+          <polygon points="66,50 90,20 62,46" fill="${c[0]}"/><polygon points="66,50 90,20 64,49" fill="${c[1]}"/>
+          <polygon points="34,50 50,40 66,50 50,60" fill="${c[0]}"/><polygon points="34,50 50,60 50,40" fill="${c[1]}"/>
+          <g class="wingFront"><polygon points="50,42 74,4 64,44" fill="${c[2]}"/><polygon points="50,42 74,4 58,43" fill="${c[0]}"/></g>
+        </g></svg>`;
+      };
       for (let k = 0; k < (mobile() ? 7 : 12); k++){
         const c = document.createElement("div"); c.className = "orizuru"; const red = k % 2 === 0;
-        c.innerHTML = `<svg viewBox="0 0 60 40" width="${R(38, 64)}"><polygon points="0,22 24,18 30,2 34,18 60,10 36,24 30,38 26,24" fill="${red ? "#d22f27" : "#ffffff"}" stroke="${red ? "#9e1f1a" : "#c9c9c9"}" stroke-width="1"/></svg>`;
-        c.style.top = (innerHeight * R(.3, .7)) + "px"; layer.appendChild(c);
+        c.innerHTML = crane(red); c.style.width = R(54, 84) + "px";
+        c.style.top = (innerHeight * R(.28, .7)) + "px"; layer.appendChild(c);
+        c.style.setProperty("--flap", R(.45, .7) + "s");
         const ltr = k % 3 !== 0, W = innerWidth;
-        c.animate(Array.from({length:9}, (_, j) => { const t = j / 8; const x = ltr ? -80 + t * (W + 160) : W + 80 - t * (W + 160);
-          return {transform:`translate(${x}px,${Math.sin(t * 6.28 + k) * 30}px) scaleX(${ltr ? 1 : -1}) scaleY(${j % 2 ? .75 : 1})`}; }),
-          {duration:R(6000, 8500), delay:R(300, 2200), easing:"linear", fill:"both"});
+        c.animate(Array.from({length:9}, (_, j) => { const t = j / 8; const x = ltr ? -100 + t * (W + 200) : W + 100 - t * (W + 200);
+          return {transform:`translate(${x}px,${Math.sin(t * 6.28 + k) * 30}px) scaleX(${ltr ? -1 : 1}) rotate(${Math.cos(t * 6.28 + k) * 6}deg)`}; }),
+          {duration:R(7000, 9500), delay:R(300, 2200), easing:"linear", fill:"both"});
       }
     },
     // 3 枝が伸びる：金の花火と紙吹雪
@@ -2452,15 +2468,37 @@ const extras = (() => {
       confetti(layer);
       for (let i = 0; i < (mobile() ? 6 : 9); i++) setTimeout(() => burst(R(.12, .88) * innerWidth, R(.22, .55) * innerHeight, mobile() ? 16 : 24, R(100, 160), ["✦", "✧", "●", "✦"]), 500 + i * 420);
     },
-    // 4 葉が生い茂る：金の扇が開き、紅白の花びらが舞う
+    // 4 葉が生い茂る：金の扇（扇子）が開き、紅白の花びらが舞う
     layer => {
+      const N = 18, A0 = 198, A1 = 342, cx = 120, cy = 118, r1 = 44, r2 = 112;   // 要（かなめ）の位置と、紙の内側・外側の半径
+      const pt = (a, r) => `${(cx + Math.cos(a * Math.PI / 180) * r).toFixed(1)} ${(cy + Math.sin(a * Math.PI / 180) * r).toFixed(1)}`;
+      const mid = (A0 + A1) / 2;
+      let pleats = "";
+      for (let k = 0; k < N; k++){
+        const a = A0 + (A1 - A0) * k / N, b2 = A0 + (A1 - A0) * (k + 1) / N, m = (a + b2) / 2;
+        // 1枚の折り面を、山側（明るい）と谷側（暗い）の2つに分けて折り目を見せる
+        pleats += `<g class="pleat" data-rot="${(mid - m).toFixed(1)}">
+          <line x1="${cx}" y1="${cy}" x2="${pt(m, r1 + 2).split(" ")[0]}" y2="${pt(m, r1 + 2).split(" ")[1]}" stroke="#7a4a22" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M${pt(a, r1)} L${pt(a, r2)} A${r2} ${r2} 0 0 1 ${pt(m, r2)} L${pt(m, r1)} A${r1} ${r1} 0 0 0 ${pt(a, r1)}Z" fill="url(#fanLight)"/>
+          <path d="M${pt(m, r1)} L${pt(m, r2)} A${r2} ${r2} 0 0 1 ${pt(b2, r2)} L${pt(b2, r1)} A${r1} ${r1} 0 0 0 ${pt(m, r1)}Z" fill="url(#fanDark)"/>
+          <path d="M${pt(a, r2 - 10)} A${r2 - 10} ${r2 - 10} 0 0 1 ${pt(b2, r2 - 10)} L${pt(b2, r2)} A${r2} ${r2} 0 0 0 ${pt(a, r2)}Z" fill="${k % 2 ? "#c8302a" : "#ffffff"}" opacity=".95"/>
+        </g>`;
+      }
+      const guard = a => `<line x1="${cx}" y1="${cy}" x2="${pt(a, r2 + 2).split(" ")[0]}" y2="${pt(a, r2 + 2).split(" ")[1]}" stroke="#6b3d18" stroke-width="5" stroke-linecap="round"/>`;
       const fan = document.createElement("div"); fan.className = "fan";
-      let ribs = ""; for (let k = 0; k < 12; k++){ const a0 = Math.PI + k * Math.PI / 12, a1 = a0 + Math.PI / 12;
-        ribs += `<path d="M100 100 L${100 + Math.cos(a0) * 96} ${100 + Math.sin(a0) * 96} A96 96 0 0 1 ${100 + Math.cos(a1) * 96} ${100 + Math.sin(a1) * 96} Z" fill="${k % 2 ? "#e9c25a" : "#d6a637"}" stroke="#a87a1e" stroke-width=".8"/>`; }
-      fan.innerHTML = `<svg viewBox="0 0 200 104">${ribs}<circle cx="100" cy="100" r="6" fill="#8a5a12"/></svg>`;
+      fan.innerHTML = `<svg viewBox="0 0 240 128"><defs>
+          <linearGradient id="fanLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset="1" stop-color="#e9c25a"/></linearGradient>
+          <linearGradient id="fanDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b54a"/><stop offset="1" stop-color="#b8862a"/></linearGradient></defs>
+        <g class="pleats">${pleats}</g>
+        <g class="guardL" data-rot="${(mid - A0).toFixed(1)}">${guard(A0)}</g><g class="guardR" data-rot="${(mid - A1).toFixed(1)}">${guard(A1)}</g>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#3a2a14" stroke="#e9c25a" stroke-width="1.5"/></svg>`;
       layer.appendChild(fan);
-      fan.animate([{transform:"translateX(-50%) scaleX(0)", opacity:0}, {transform:"translateX(-50%) scaleX(1)", opacity:1, offset:.18},
-        {transform:"translateX(-50%) scaleX(1)", opacity:1, offset:.85}, {transform:"translateX(-50%) scaleX(1)", opacity:0}], {duration:7500, easing:"ease-out", fill:"forwards"});
+      fan.animate([{opacity:0}, {opacity:1, offset:.06}, {opacity:1, offset:.88}, {opacity:0}], {duration:8000, fill:"forwards"});
+      // 閉じた扇から、骨が1本ずつ広がって開く
+      fan.querySelectorAll("[data-rot]").forEach((g, i) => {
+        g.style.transformOrigin = `${cx}px ${cy}px`; g.style.transformBox = "view-box";
+        g.animate([{transform:`rotate(${g.dataset.rot}deg)`}, {transform:"rotate(0deg)"}], {duration:1300, delay:400, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both"});
+      });
       for (let k = 0; k < (mobile() ? 40 : 70); k++){
         const f = document.createElement("span"); f.className = "petal"; f.textContent = pick(["❀", "✿"]);
         f.style.left = R(0, 100) + "%"; f.style.color = pick(["#d22f27", "#ffffff", "#f2b5b0"]); f.style.fontSize = R(14, 24) + "px"; layer.appendChild(f);
