@@ -268,7 +268,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (max-width:640px){.cbBanner.anniv{padding:14px 18px;white-space:normal;width:86vw}}
 
 /* 紅白幕と紙吹雪（ロゴのお祝い） */
-.kohaku{position:absolute;left:0;right:0;top:0;height:min(14vh,110px);transform:translateY(-100%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+.kohaku{position:absolute;z-index:4;left:0;right:0;top:0;height:min(14vh,110px);transform:translateY(-100%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
 .kohaku svg{display:block;width:100%;height:100%}
 .confetti{position:absolute;top:0;border-radius:2px;opacity:0;box-shadow:0 0 2px rgba(0,0,0,.15)}
 
@@ -290,6 +290,33 @@ input,textarea{-webkit-user-select:text;user-select:text}
   background:#fff4cf;box-shadow:inset 0 0 0 2px #e2b33c}
 .fruitCard{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);opacity:0}
 .fruitCard .msg{position:relative;opacity:1;max-width:min(440px,84vw);font-size:clamp(15px,2vw,18px)}
+
+/* 段階ごとの隠しコマンド・ロゴのお祝い */
+#celebrate .cbBanner{z-index:3}
+@media (max-width:640px){#celebrate .cbChar,#charpop .cbChar,#celebrate .march{bottom:74px}}   /* スマホ：投稿ボタンの上に並ぶ */
+.lightDrop{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 30%,rgba(255,236,170,.9) 50%,rgba(255,236,170,0) 72%)}
+.ride,.march{position:absolute;left:0;top:0}
+.march{top:auto;bottom:0}
+.rideImg{display:block;filter:drop-shadow(0 8px 10px rgba(40,60,20,.3))}
+.rideTop{position:absolute;left:50%;top:0;transform:translate(-50%,-62%)}
+.mbird{position:absolute;left:0}
+.mbird svg{animation:flap .35s ease-in-out infinite alternate}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
+.appleDrop{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50% 50% 46% 46%;
+  background:radial-gradient(circle at 35% 35%,#ffc2b8 0 12%,#e8463a 40%,#a8231b 100%);box-shadow:0 0 8px rgba(255,220,140,.8)}
+.appleDrop::before{content:"";position:absolute;left:12px;top:-7px;width:3px;height:9px;background:#6b4a2a;border-radius:2px}
+.appleDrop::after{content:"";position:absolute;left:15px;top:-8px;width:11px;height:6px;background:#5e9e3a;border-radius:0 100% 0 100%}
+.sunrise{position:absolute;left:50%;bottom:0;width:min(120vw,1400px);aspect-ratio:1;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(255,250,225,.95) 0 14%,rgba(255,220,120,.7) 24%,rgba(255,226,140,.25) 42%,rgba(255,226,140,0) 60%),
+    repeating-conic-gradient(rgba(255,236,170,.32) 0 5deg,rgba(255,236,170,0) 5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 62%);mask:radial-gradient(circle,#000 30%,transparent 62%)}
+.orizuru{position:absolute;left:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+.fan{position:absolute;left:50%;top:29%;width:min(52vw,400px);transform-origin:50% 100%;filter:drop-shadow(0 8px 14px rgba(120,80,10,.3))}
+.fan svg{display:block;width:100%}
+.big80{position:absolute;left:50%;top:55%;font-family:var(--serif);font-weight:600;font-size:min(42vh,46vw);line-height:1;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff6c8,#f2c24a 55%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,214,110,.9))}
 
 /* ---------- ヘッダー ---------- */
 header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:flex;
@@ -1126,6 +1153,24 @@ const fx = (() => {
 })();
 
 /* ==========================================================
+   キャラクター一覧
+   きじえもん（キジ）・さくら（犬）は images/chars/kijiemon.png・sakura.png を置くと自動で登場
+   ========================================================== */
+const CAST = [
+  {key:"kame",     img:"kame2",    fly:false},
+  {key:"chizuru",  img:"chizuru1", fly:true},
+  {key:"nezuo",    img:"nezuo",    fly:false},
+  {key:"kijiemon", img:"kijiemon", fly:true,  optional:true},
+  {key:"sakura",   img:"sakura",   fly:false, optional:true},
+];
+const castReady = new Set(CAST.filter(c => !c.optional).map(c => c.key));
+const castCheck = Promise.all(CAST.filter(c => c.optional).map(c => new Promise(res => {
+  const im = new Image(); im.onload = () => { castReady.add(c.key); res(); }; im.onerror = () => res();
+  im.src = `images/chars/${c.img}.png`; setTimeout(res, 4000);
+})));
+const castList = () => CAST.filter(c => castReady.has(c.key));
+
+/* ==========================================================
    キャラクター（知鶴・亀吉・ネズオ）
    ========================================================== */
 const chars = (() => {
@@ -1133,7 +1178,7 @@ const chars = (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const IMG = n => `images/chars/${n}.png`;
   const R = (a, b) => a + Math.random() * (b - a);
-  let stageNo = -1, els = [], timers = [], flyAnim = null;
+  let stageNo = -1, els = [], timers = [], flyAnims = [];
 
   /* 段階ごとの登場のしかた
      ground: 地面に立つ（u,v＝足もとの位置〔画像上の0〜1〕、h＝画面の高さに対する大きさ）
@@ -1142,18 +1187,25 @@ const chars = (() => {
      peek  : 画面の下からひょっこり顔を出す */
   const PLAN = [
     [ {type:"ground", img:"kame1",    u:.38, v:.90, h:.20, anim:"bob"},
-      {type:"ground", img:"chizuru3", u:.63, v:.89, h:.23, anim:"sway"} ],
+      {type:"ground", img:"chizuru3", u:.63, v:.89, h:.23, anim:"sway"},
+      {type:"ground", img:"sakura",   u:.24, v:.92, h:.17, anim:"wave", need:"sakura"} ],
     [ {type:"ground", img:"kame2",    u:.40, v:.92, h:.19, anim:"wave"},
-      {type:"fly",    img:"chizuru1", h:.17, path:"cross"} ],
+      {type:"fly",    img:"chizuru1", h:.17, path:"cross"},
+      {type:"fly",    img:"kijiemon", h:.15, path:"cross", need:"kijiemon"},
+      {type:"walk",   img:"sakura",   v:.95, h:.17, need:"sakura"} ],
     [ {type:"ground", img:"kame3",    u:.40, v:.93, h:.18, anim:"bob"},
       {type:"ground", img:"nezuo",    u:.60, v:.93, h:.19, anim:"read"},
-      {type:"peek",   img:"chizuru_head", h:.17, side:"left"} ],
+      {type:"peek",   img:"chizuru_head", h:.17, side:"left"},
+      {type:"ground", img:"kijiemon", u:.78, v:.93, h:.18, anim:"sway", need:"kijiemon"} ],
     [ {type:"walk",   img:"chizuru2", v:.95, h:.20},
       {type:"ground", img:"nezuo",    u:.60, v:.93, h:.18, anim:"read"},
-      {type:"peek",   img:"kame_head", h:.16, side:"left"} ],
+      {type:"peek",   img:"kame_head", h:.16, side:"left"},
+      {type:"ground", img:"sakura",   u:.76, v:.94, h:.17, anim:"wave", need:"sakura"} ],
     [ {type:"ground", img:"kame3",    u:.38, v:.95, h:.19, anim:"bob"},
       {type:"ground", img:"nezuo",    u:.63, v:.95, h:.19, anim:"read"},
-      {type:"fly",    img:"chizuru1", h:.15, path:"circle"} ],
+      {type:"fly",    img:"chizuru1", h:.15, path:"circle"},
+      {type:"ground", img:"sakura",   u:.22, v:.95, h:.17, anim:"wave", need:"sakura"},
+      {type:"fly",    img:"kijiemon", h:.14, path:"cross", need:"kijiemon"} ],
   ];
 
   const mobile = () => innerWidth < 700;
@@ -1201,8 +1253,8 @@ const chars = (() => {
         return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${Math.cos(p*Math.PI*2) * 6}deg) scaleX(${ltr ? 1 : -1})`, opacity:k === 0 || k === 8 ? 0 : 1};
       });
       el.style.left = "0px"; el.style.top = "0px";
-      flyAnim = el.animate(frames, {duration:21000, easing:"linear"});   // ゆっくり横切る
-      flyAnim.onfinish = () => later(() => fly(el), R(4000, 9000));
+      const fa = el.animate(frames, {duration:21000, easing:"linear"}); flyAnims.push(fa);   // ゆっくり横切る
+      fa.onfinish = () => later(() => fly(el), R(4000, 9000));
     } else {
       const [cx, cy] = fx.P(.5, .40), rx = Math.min(W * .36, fx.P(.78, .4)[0] - cx + hpx * .3), ry = H * .22;
       frames = Array.from({length:25}, (_, k) => {
@@ -1211,7 +1263,7 @@ const chars = (() => {
         return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${-Math.sin(a) * 8}deg) scaleX(${Math.sin(a) > 0 ? -1 : 1}) scale(${.85 + .15 * Math.sin(a)})`, opacity:1};
       });
       el.style.left = "0px"; el.style.top = "0px";
-      flyAnim = el.animate(frames, {duration:20000, iterations:Infinity});
+      flyAnims.push(el.animate(frames, {duration:20000, iterations:Infinity}));
     }
   }
 
@@ -1260,25 +1312,35 @@ const chars = (() => {
   const LINES = [
     { // 1 新芽
       kame:    ["芽が出たよ！", "感謝のお水をあげようね", "小さな芽、がんばれ！"],
-      chizuru: ["朝の光が気持ちいいね", "感謝の木、大きくなあれ♪", "みんなで見守ろうね"] },
+      chizuru: ["朝の光が気持ちいいね", "感謝の木、大きくなあれ♪", "みんなで見守ろうね"],
+      sakura:  ["ワン！芽が出たね！", "そっと見守ろうね", "朝のおさんぽ、気持ちいいな"],
+      kijiemon:["けーん！よい朝だね！", "芽が元気に育っているね", "みんなで見守ろう"] },
     { // 2 若葉
       kame:    ["若葉が出てきたね！", "風が気持ちいいね", "感謝の気持ち、届いてるよ！"],
-      chizuru: ["空から見るとよく分かるよ", "みんなの感謝を運んでいくね！", "感謝の光、きらきらしてるね"] },
+      chizuru: ["空から見るとよく分かるよ", "みんなの感謝を運んでいくね！", "感謝の光、きらきらしてるね"],
+      sakura:  ["若葉のにおいがするよ！", "風といっしょに走ろう！", "感謝の気持ち、うれしいな"],
+      kijiemon:["風に乗るのは気持ちいいね", "空から若葉がよく見えるよ", "感謝を遠くまで届けよう"] },
     { // 3 枝が伸びる
       kame:    ["つぼみがふくらんできた！", "一歩ずつ、ゆっくり育とうね", "みんなの感謝で大きくなるよ"],
       chizuru: ["ひょっこり！", "もうすぐ花が咲きそうだね", "感謝の心、大切にしようね"],
-      nezuo:   ["ふむふむ、感謝が増えているね", "どれ、もう少し読んでみよう", "よい言葉だね"] },
+      nezuo:   ["ふむふむ、感謝が増えているね", "どれ、もう少し読んでみよう", "よい言葉だね"],
+      sakura:  ["枝がのびてきたね！", "いっしょにおさんぽしよう", "感謝っていいね"],
+      kijiemon:["枝にとまって、ひと休み", "みんなの感謝で枝がのびたね", "けーん！いい眺めだよ"] },
     { // 4 葉が生い茂る
       kame:    ["のぞいちゃった！", "葉っぱの音が聞こえるね", "いつも感謝だね！"],
       chizuru: ["葉っぱがいっぱい！", "木かげでひと休みしようか", "感謝の光、きらきらしてるね"],
-      nezuo:   ["感謝は心の栄養だよ", "木もみんなの言葉を聞いているね", "ありがたいことだね"] },
+      nezuo:   ["感謝は心の栄養だよ", "木もみんなの言葉を聞いているね", "ありがたいことだね"],
+      sakura:  ["お花がいっぱい！", "木かげで休もうかな", "しっぽがゆれちゃう！"],
+      kijiemon:["花がきれいに咲いたね", "感謝の花だね", "みんなの心が咲いているよ"] },
     { // 5 実り
       kame:    ["実がなったよ！", "みんなの感謝が実を結んだね", "いつも感謝だね！"],
       chizuru: ["きれいな心が実を結ぶよ", "虹が見えるかもね", "感謝の木、大きくなったね！"],
-      nezuo:   ["実りのときだね", "感謝は心の栄養だよ", "ありがたいことだね"] },
+      nezuo:   ["実りのときだね", "感謝は心の栄養だよ", "ありがたいことだね"],
+      sakura:  ["りんご、おいしそう！", "みんなの感謝が実ったね！", "ワン！うれしいな"],
+      kijiemon:["実りの空を飛ぶのは最高だね", "感謝が実を結んだね", "けーん！おめでとう！"] },
   ];
-  const turn = {kame:0, chizuru:0, nezuo:0};
-  const who = img => img.startsWith("kame") ? "kame" : img.startsWith("chizuru") ? "chizuru" : "nezuo";
+  const turn = {kame:0, chizuru:0, nezuo:0, kijiemon:0, sakura:0};
+  const who = img => img.startsWith("kame") ? "kame" : img.startsWith("chizuru") ? "chizuru" : img.startsWith("kiji") ? "kijiemon" : img.startsWith("sakura") ? "sakura" : "nezuo";
   let sayEl = null, sayTimer = 0;
   function say(text, x, y){
     if (sayEl) sayEl.remove();
@@ -1336,16 +1398,17 @@ const chars = (() => {
 
   return {
     setStage(i){
-      stageNo = i; turn.kame = turn.chizuru = turn.nezuo = 0;
+      stageNo = i; Object.keys(turn).forEach(k => turn[k] = 0);
       timers.forEach(clearTimeout); timers = [];
-      if (flyAnim) flyAnim.cancel();
+      flyAnims.forEach(a => a.cancel()); flyAnims = [];
       els.forEach(e => e.remove());
-      els = PLAN[i].map(make);
+      els = PLAN[i].filter(sp => !sp.need || castReady.has(sp.need)).map(make);   // 画像がある仲間だけ登場
+      let flyNo = 0; els.forEach(e => { if (e.spec.type === "fly") e.flyDelay = (flyNo++) * 6000; });
       place();
       later(() => els.forEach(e => e.classList.add("on")), 1500);
       if (reduce) return;
       els.forEach(el => {
-        if (el.spec.type === "fly") later(() => fly(el), 3000);
+        if (el.spec.type === "fly") later(() => fly(el), 3000 + (el.flyDelay || 0));
         if (el.spec.type === "walk") later(() => walk(el), 4000);
         if (el.spec.type === "peek") later(() => peek(el), 7000);
       });
@@ -2217,15 +2280,14 @@ const extras = (() => {
     if (title) layer.appendChild(banner);   // ひみつのお祝いは文字なし
     if (title) banner.animate([{opacity:0, transform:"translate(-50%,-20px) scale(.9)"}, {opacity:1, transform:"translate(-50%,0) scale(1)", offset:.12},
       {opacity:1, transform:"translate(-50%,0)", offset:.88}, {opacity:0, transform:"translate(-50%,-10px)"}], {duration:8000, fill:"forwards"});
-    const h = Math.round(innerHeight * (mobile() ? .16 : .22));
-    const cast = ["kame2", "chizuru1", "nezuo"];
+    const cast = castList().map(c => c.img), h = castH(cast.length);
     if (withCast) cast.forEach((n, i) => {
       const c = document.createElement("img"); c.className = "cbChar"; c.src = `images/chars/${n}.png`; c.alt = "";
       c.style.height = h + "px";
-      c.style.left = (50 + (i - 1) * (mobile() ? 30 : 16)) + "%";
+      c.style.left = slotX(i, cast.length) + "%";
       layer.appendChild(c);
       const jump = [];
-      for (let k = 0; k <= 6; k++) jump.push({transform:`translate(-50%,${k % 2 ? -28 : 0}%) rotate(${k % 2 ? (i - 1) * 8 : 0}deg)`, opacity:1, offset:.15 + k * .1});
+      for (let k = 0; k <= 6; k++) jump.push({transform:`translate(-50%,${k % 2 ? -28 : 0}%) rotate(${k % 2 ? (i - (cast.length - 1) / 2) * 6 : 0}deg)`, opacity:1, offset:.15 + k * .1});
       c.animate([{transform:"translate(-50%,120%)", opacity:0}, ...jump, {transform:"translate(-50%,0)", opacity:1, offset:.9}, {transform:"translate(-50%,120%)", opacity:0}],
         {duration:8500, delay:i * 150, easing:"ease-in-out", fill:"forwards"});
     });
@@ -2245,17 +2307,192 @@ const extras = (() => {
     setTimeout(() => { charsLayer.style.opacity = "1"; }, 9000);
     setTimeout(() => { layer.innerHTML = ""; celebrating = false; }, 10200);
   }
-  function secret(){ celebrate(); }
+  /* ---------- 3〜5人どの人数でも並べられる位置と大きさ ---------- */
+  function castH(n){
+    const base = innerHeight * (mobile() ? .16 : .22);
+    return Math.round(Math.min(base, innerWidth * .86 / (Math.max(n, 1) * .95)));
+  }
+  function slotX(i, n){
+    if (n <= 1) return 50;
+    const step = Math.min(mobile() ? 26 : 16, 76 / (n - 1));
+    return 50 + (i - (n - 1) / 2) * step;
+  }
+  function makeImg(img, h, cls = "cbChar"){
+    const c = document.createElement("img"); c.className = cls; c.src = `images/chars/${img}.png`; c.alt = ""; c.style.height = h + "px"; return c;
+  }
+  // 演出の始まりと終わり（いつものキャラクターを一時的に隠す）
+  function showStart(){ if (celebrating) return null; celebrating = true;
+    charsLayer.style.transition = "opacity .6s"; charsLayer.style.opacity = "0";
+    const layer = document.getElementById("celebrate"); layer.innerHTML = ""; return layer; }
+  function showEnd(ms){ setTimeout(() => { charsLayer.style.opacity = "1"; }, ms - 1200);
+    setTimeout(() => { document.getElementById("celebrate").innerHTML = ""; celebrating = false; }, ms); }
+  // 放物線で飛ぶ動き（x0,y0 から 速さ vx,vy、重力 g）のキーフレーム
+  function arc(x0, y0, vx, vy, g, steps = 10, T = 1){
+    return Array.from({length:steps + 1}, (_, k) => { const t = k / steps * T;
+      return {transform:`translate(${x0 + vx * t}px,${y0 + vy * t + g * t * t / 2}px) translate(-50%,-50%)`, opacity:k === steps ? 0 : 1}; });
+  }
 
-  /* ---------- ロゴを押すと「祝 開教80周年」のお祝い ---------- */
+  /* ---------- 隠しコマンド：段階ごとに違う遊び方 ---------- */
+  const SECRETS = [
+    // 1 新芽：みんなで芽を見守ると、芽から光の噴水
+    () => {
+      const layer = showStart(); if (!layer) return;
+      const cast = castList(), h = castH(cast.length);
+      cast.forEach((c, i) => {
+        const el = makeImg(c.img, h); el.style.left = slotX(i, cast.length) + "%"; layer.appendChild(el);
+        el.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,0)", offset:.12},
+          {transform:"translate(-50%,-4%) rotate(-3deg)", offset:.35}, {transform:"translate(-50%,0) rotate(3deg)", offset:.6},
+          {transform:"translate(-50%,0)", offset:.88}, {transform:"translate(-50%,120%)"}], {duration:9000, delay:i * 120, easing:"ease-in-out", fill:"forwards"});
+      });
+      const [sx, sy] = treeTarget();
+      for (let k = 0; k < (mobile() ? 40 : 70); k++){
+        const d = document.createElement("span"); d.className = "lightDrop"; layer.appendChild(d);
+        d.animate(arc(sx, sy, R(-160, 160), -R(260, 520), 620, 12, 1.4), {duration:R(1800, 2600), delay:1500 + R(0, 4500), easing:"linear", fill:"both"});
+      }
+      showEnd(10000);
+    },
+    // 2 若葉：知鶴が亀吉を乗せて空をひと回り（飛べる仲間はうしろから、ほかの仲間は地面で応援）
+    () => {
+      const layer = showStart(); if (!layer) return;
+      const W = innerWidth, H = innerHeight, h = castH(3) * .9;
+      const ride = document.createElement("div"); ride.className = "ride";
+      const cz = makeImg("chizuru1", h, "rideImg"), km = makeImg("kame1", h * .5, "rideImg rideTop");
+      ride.appendChild(cz); ride.appendChild(km); layer.appendChild(ride);
+      const [cx, cy] = treeTarget();
+      const loop = (dx, dy) => Array.from({length:17}, (_, k) => { const t = k / 16, a = Math.PI * (1 - t * 2);
+        const x = cx + Math.cos(a) * W * .38 + dx, y = cy - H * .12 + Math.sin(a) * H * .14 + dy;
+        return {transform:`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${Math.sin(t * Math.PI * 2) * 8}deg)`, opacity:k === 0 || k === 16 ? 0 : 1}; });
+      ride.animate(loop(0, 0), {duration:8000, easing:"ease-in-out", fill:"forwards"});
+      castList().filter(c => c.fly && c.key !== "chizuru").forEach((c, i) => {   // 飛べる仲間（きじえもん）はうしろから
+        const f = makeImg(c.img, h * .8, "rideImg"); const wrap = document.createElement("div"); wrap.className = "ride"; wrap.appendChild(f); layer.appendChild(wrap);
+        wrap.animate(loop(-60 * (i + 1), 30 * (i + 1)), {duration:8000, delay:500 * (i + 1), easing:"ease-in-out", fill:"forwards"});
+      });
+      const ground = castList().filter(c => !c.fly && c.key !== "kame"), gh = castH(Math.max(ground.length, 2));
+      ground.forEach((c, i) => {   // 地面の仲間は手をふって応援
+        const el = makeImg(c.img, gh); el.style.left = (ground.length === 1 ? 78 : 18 + i * 64 / (ground.length - 1)) + "%"; layer.appendChild(el);
+        el.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,0)", offset:.1}, {transform:"translate(-50%,-14%) rotate(-6deg)", offset:.3},
+          {transform:"translate(-50%,0) rotate(6deg)", offset:.5}, {transform:"translate(-50%,-14%) rotate(-6deg)", offset:.7}, {transform:"translate(-50%,0)", offset:.88},
+          {transform:"translate(-50%,120%)"}], {duration:9000, easing:"ease-in-out", fill:"forwards"});
+      });
+      for (let k = 0; k < (mobile() ? 24 : 40); k++){   // 若葉が風に乗って渦を巻く
+        const l = document.createElement("span"); l.className = "petal"; l.textContent = "🍃"; l.style.fontSize = R(14, 22) + "px"; layer.appendChild(l);
+        const r0 = R(40, 160), a0 = R(0, 6.28);
+        l.animate(Array.from({length:13}, (_, j) => { const t = j / 12, a = a0 + t * 8, r = r0 + t * 120;
+          return {transform:`translate(${cx + Math.cos(a) * r - W * .3 + t * W * .6}px,${cy + Math.sin(a) * r * .5 - t * 60}px) rotate(${t * 540}deg)`, opacity:j === 0 || j === 12 ? 0 : .95}; }),
+          {duration:R(4500, 6500), delay:R(0, 2500), fill:"both"});
+      }
+      showEnd(10000);
+    },
+    // 3 枝が伸びる：みんなで草原を行進、小鳥があとについて飛ぶ
+    () => {
+      const layer = showStart(); if (!layer) return;
+      const cast = castList(), h = castH(3) * .85, W = innerWidth;
+      cast.forEach((c, i) => {
+        const wrap = document.createElement("div"); wrap.className = "march"; const el = makeImg(c.img, h, "rideImg step"); wrap.appendChild(el); layer.appendChild(wrap);
+        wrap.animate([{transform:`translateX(${-h}px)`}, {transform:`translateX(${W + h}px)`}], {duration:11000, delay:i * 900, easing:"linear", fill:"both"});
+      });
+      for (let k = 0; k < 6; k++){
+        const b = document.createElement("div"); b.className = "mbird";
+        b.innerHTML = `<svg viewBox="0 0 40 20" width="${R(22, 34)}"><path d="M2 12 Q10 2 20 10 Q30 2 38 12" fill="none" stroke="#3a4450" stroke-width="3" stroke-linecap="round"/></svg>`;
+        b.style.top = (innerHeight * R(.45, .62)) + "px"; layer.appendChild(b);
+        b.animate([{transform:`translateX(${-80 - k * 40}px)`}, {transform:`translateX(${W + 80}px)`}], {duration:10000, delay:1800 + k * 500, easing:"linear", fill:"both"});
+      }
+      showEnd(cast.length * 900 + 12000);
+    },
+    // 4 葉が生い茂る：みんなで跳ねて花吹雪
+    () => celebrate(),
+    // 5 実り：りんごが落ちてきて、みんなで受け止める
+    () => {
+      const layer = showStart(); if (!layer) return;
+      const cast = castList(), h = castH(cast.length), H = innerHeight;
+      const chars = cast.map((c, i) => { const el = makeImg(c.img, h); el.style.left = slotX(i, cast.length) + "%"; layer.appendChild(el);
+        el.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,0)"}], {duration:700, fill:"forwards"}); return el; });
+      const [, ty] = treeTarget();
+      for (let k = 0; k < cast.length * 3; k++){
+        const i = k % cast.length, x = innerWidth * slotX(i, cast.length) / 100 + R(-14, 14), t0 = 1200 + k * 520;
+        const ap = document.createElement("span"); ap.className = "appleDrop"; layer.appendChild(ap);
+        const y0 = ty + R(-40, 40), y1 = H - h * .95;
+        ap.animate([{transform:`translate(${x}px,${y0}px) translate(-50%,-50%) scale(.4)`, opacity:0}, {transform:`translate(${x}px,${y0}px) translate(-50%,-50%) scale(1)`, opacity:1, offset:.15},
+          {transform:`translate(${x}px,${y1}px) translate(-50%,-50%) rotate(200deg)`, opacity:1, offset:.92}, {transform:`translate(${x}px,${y1 + 10}px) translate(-50%,-50%) scale(.6)`, opacity:0}],
+          {duration:1100, delay:t0, easing:"cubic-bezier(.5,0,1,.6)", fill:"both"});
+        setTimeout(() => {   // 受け止めた瞬間にぴょん
+          chars[i].animate([{transform:"translate(-50%,0)"}, {transform:"translate(-50%,-18%) scale(1.05)"}, {transform:"translate(-50%,0)"}], {duration:450, easing:"ease-out"});
+          burst(x, y1, 6, 40, ["✦", "🍎"]);
+        }, t0 + 1050);
+      }
+      setTimeout(() => chars.forEach(el => el.animate([{transform:"translate(-50%,0)"}, {transform:"translate(-50%,120%)"}], {duration:700, fill:"forwards"})), cast.length * 3 * 520 + 2600);
+      showEnd(cast.length * 3 * 520 + 3800);
+    },
+  ];
+  function secret(){ (SECRETS[curStage] || SECRETS[3])(); }
+
+  /* ---------- ロゴを押すと「祝 開教80周年」（紅白幕と文字は共通、一緒に出る演出は段階ごと） ---------- */
   const logoEl = document.getElementById("logo");
+  const ANNIV_EXTRAS = [
+    // 1 新芽：金色の朝日が昇り、光の筋が広がる
+    layer => {
+      const sun = document.createElement("div"); sun.className = "sunrise"; layer.appendChild(sun);
+      sun.animate([{transform:"translate(-50%,55%) scale(.8)", opacity:0}, {transform:"translate(-50%,20%) scale(1)", opacity:1, offset:.3},
+        {transform:"translate(-50%,15%) scale(1.05)", opacity:1, offset:.85}, {transform:"translate(-50%,15%) scale(1.1)", opacity:0}], {duration:7500, easing:"ease-out", fill:"forwards"});
+    },
+    // 2 若葉：紅白の折り鶴が空を舞う
+    layer => {
+      for (let k = 0; k < (mobile() ? 7 : 12); k++){
+        const c = document.createElement("div"); c.className = "orizuru"; const red = k % 2 === 0;
+        c.innerHTML = `<svg viewBox="0 0 60 40" width="${R(38, 64)}"><polygon points="0,22 24,18 30,2 34,18 60,10 36,24 30,38 26,24" fill="${red ? "#d22f27" : "#ffffff"}" stroke="${red ? "#9e1f1a" : "#c9c9c9"}" stroke-width="1"/></svg>`;
+        c.style.top = (innerHeight * R(.3, .7)) + "px"; layer.appendChild(c);
+        const ltr = k % 3 !== 0, W = innerWidth;
+        c.animate(Array.from({length:9}, (_, j) => { const t = j / 8; const x = ltr ? -80 + t * (W + 160) : W + 80 - t * (W + 160);
+          return {transform:`translate(${x}px,${Math.sin(t * 6.28 + k) * 30}px) scaleX(${ltr ? 1 : -1}) scaleY(${j % 2 ? .75 : 1})`}; }),
+          {duration:R(6000, 8500), delay:R(300, 2200), easing:"linear", fill:"both"});
+      }
+    },
+    // 3 枝が伸びる：金の花火と紙吹雪
+    layer => {
+      confetti(layer);
+      for (let i = 0; i < (mobile() ? 6 : 9); i++) setTimeout(() => burst(R(.12, .88) * innerWidth, R(.22, .55) * innerHeight, mobile() ? 16 : 24, R(100, 160), ["✦", "✧", "●", "✦"]), 500 + i * 420);
+    },
+    // 4 葉が生い茂る：金の扇が開き、紅白の花びらが舞う
+    layer => {
+      const fan = document.createElement("div"); fan.className = "fan";
+      let ribs = ""; for (let k = 0; k < 12; k++){ const a0 = Math.PI + k * Math.PI / 12, a1 = a0 + Math.PI / 12;
+        ribs += `<path d="M100 100 L${100 + Math.cos(a0) * 96} ${100 + Math.sin(a0) * 96} A96 96 0 0 1 ${100 + Math.cos(a1) * 96} ${100 + Math.sin(a1) * 96} Z" fill="${k % 2 ? "#e9c25a" : "#d6a637"}" stroke="#a87a1e" stroke-width=".8"/>`; }
+      fan.innerHTML = `<svg viewBox="0 0 200 104">${ribs}<circle cx="100" cy="100" r="6" fill="#8a5a12"/></svg>`;
+      layer.appendChild(fan);
+      fan.animate([{transform:"translateX(-50%) scaleX(0)", opacity:0}, {transform:"translateX(-50%) scaleX(1)", opacity:1, offset:.18},
+        {transform:"translateX(-50%) scaleX(1)", opacity:1, offset:.85}, {transform:"translateX(-50%) scaleX(1)", opacity:0}], {duration:7500, easing:"ease-out", fill:"forwards"});
+      for (let k = 0; k < (mobile() ? 40 : 70); k++){
+        const f = document.createElement("span"); f.className = "petal"; f.textContent = pick(["❀", "✿"]);
+        f.style.left = R(0, 100) + "%"; f.style.color = pick(["#d22f27", "#ffffff", "#f2b5b0"]); f.style.fontSize = R(14, 24) + "px"; layer.appendChild(f);
+        f.animate([{transform:"translate(0,-10vh) rotate(0deg)", opacity:0}, {opacity:1, offset:.1}, {transform:`translate(${R(-80, 80)}px,110vh) rotate(${R(-360, 360)}deg)`, opacity:.9}],
+          {duration:R(4500, 6500), delay:R(400, 2200), easing:"linear", fill:"both"});
+      }
+    },
+    // 5 実り：光の文字で大きな「80」、最後に連続花火
+    layer => {
+      const big = document.createElement("div"); big.className = "big80"; big.textContent = "80"; layer.appendChild(big);
+      big.animate([{transform:"translate(-50%,-50%) scale(.6)", opacity:0}, {transform:"translate(-50%,-50%) scale(1)", opacity:1, offset:.2},
+        {transform:"translate(-50%,-50%) scale(1.03)", opacity:1, offset:.75}, {transform:"translate(-50%,-50%) scale(1.2)", opacity:0}], {duration:7000, easing:"ease-out", fill:"forwards"});
+      for (let i = 0; i < (mobile() ? 10 : 16); i++) setTimeout(() => burst(R(.1, .9) * innerWidth, R(.18, .6) * innerHeight, mobile() ? 14 : 22, R(90, 150), ["✦", "✧", "●"]), 4200 + i * 180);
+    },
+  ];
+  function confetti(layer){
+    for (let i = 0; i < (mobile() ? 50 : 90); i++){
+      const c = document.createElement("span"); c.className = "confetti";
+      c.style.left = R(0, 100) + "%"; c.style.background = pick(["#e2b33c", "#f2d27a", "#d22f27", "#ffffff", "#c9a227"]);
+      c.style.width = R(6, 11) + "px"; c.style.height = R(10, 18) + "px"; layer.appendChild(c);
+      c.animate([{transform:"translate(0,-8vh) rotate(0deg) rotateY(0deg)", opacity:0}, {opacity:1, offset:.08},
+        {transform:`translate(${R(-120, 120)}px,108vh) rotate(${R(-540, 540)}deg) rotateY(${R(720, 1440)}deg)`, opacity:1}],
+        {duration:R(4200, 6500), delay:R(400, 2200), easing:"cubic-bezier(.3,.1,.6,1)", fill:"forwards"});
+    }
+  }
   function anniversary(){
     if (celebrating) return;
     logoEl.animate([{transform:"scale(1) rotate(0)"}, {transform:"scale(1.35) rotate(-8deg)", offset:.3},
       {transform:"scale(1.25) rotate(8deg)", offset:.6}, {transform:"scale(1) rotate(0)"}], {duration:1200, easing:"ease-in-out"});
     celebrate("祝 開教80周年", "これまでの歩みに、心からの感謝をこめて", "anniv", {cast:false});
     const layer = document.getElementById("celebrate");
-    // 紅白幕が上から下りてくる
+    // 紅白幕が上から下りてくる（全段階共通）
     const k = document.createElement("div"); k.className = "kohaku";
     k.innerHTML = `<svg viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><defs>
       <pattern id="khStripe" width="120" height="110" patternUnits="userSpaceOnUse"><rect width="60" height="110" fill="#d22f27"/><rect x="60" width="60" height="110" fill="#ffffff"/></pattern>
@@ -2263,22 +2500,8 @@ const extras = (() => {
       <rect width="1200" height="110" fill="url(#khStripe)" clip-path="url(#khDrape)"/><rect width="1200" height="10" fill="#b8860b"/></svg>`;
     layer.appendChild(k);
     k.animate([{transform:"translateY(-100%)"}, {transform:"translateY(0)", offset:.12}, {transform:"translateY(0)", offset:.88}, {transform:"translateY(-100%)"}],
-      {duration:7000, easing:"ease-in-out", fill:"forwards"});
-    // 金・紅・白の紙吹雪（ひらひら回る小さな紙）
-    for (let i = 0; i < (mobile() ? 50 : 90); i++){
-      const c = document.createElement("span"); c.className = "confetti";
-      c.style.left = R(0, 100) + "%"; c.style.background = pick(["#e2b33c", "#f2d27a", "#d22f27", "#ffffff", "#c9a227"]);
-      c.style.width = R(6, 11) + "px"; c.style.height = R(10, 18) + "px";
-      layer.appendChild(c);
-      c.animate([{transform:`translate(0,-8vh) rotate(0deg) rotateY(0deg)`, opacity:0}, {opacity:1, offset:.08},
-        {transform:`translate(${R(-120, 120)}px,108vh) rotate(${R(-540, 540)}deg) rotateY(${R(720, 1440)}deg)`, opacity:1}],
-        {duration:R(4200, 6500), delay:R(400, 2200), easing:"cubic-bezier(.3,.1,.6,1)", fill:"forwards"});
-    }
-    // 金の花火
-    for (let i = 0; i < (mobile() ? 6 : 9); i++){
-      setTimeout(() => burst(R(.12, .88) * innerWidth, R(.22, .55) * innerHeight, mobile() ? 16 : 24, R(100, 160),
-        ["✦", "✧", "●", "✦"]), 500 + i * 420);
-    }
+      {duration:8000, easing:"ease-in-out", fill:"forwards"});
+    (ANNIV_EXTRAS[curStage] || ANNIV_EXTRAS[2])(layer);
   }
   logoEl.addEventListener("click", e => { e.stopPropagation(); anniversary(); });   // 文字は出さず、みんな集合と花吹雪だけ
 
@@ -2486,6 +2709,7 @@ const extras = (() => {
 
   return {
     onArrive, checkFruits, renderStamps,
+    _secret: () => secret(), _anniv: () => anniversary(),   // 確認用
     startTips,
     tick(){},          // キャラクターにふれたときは数えない
     fromMark(){},      // 感謝の言葉を読んだときも数えない
@@ -2498,6 +2722,7 @@ let extrasReady = false;
 (async function main(){
   [STAGE, Math.max(0, STAGE - 1)].forEach(i => { const im = new Image(); im.src = CONFIG.IMAGES[i]; });   // オープニング中に画像を先読み
   await opening.done;            // オープニング中は本体の演出を止めておく（軽くするため）
+  await castCheck;               // きじえもん・さくらの画像があるか確認（あれば登場）
   fx.start(); marks.start();
   await initTree();
   await fetchApproved();
