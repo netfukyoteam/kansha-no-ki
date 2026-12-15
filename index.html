@@ -440,7 +440,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <li><span class="hi">✨</span><div><b>画面を長押しする</b><br>光がたまり、指をはなすと木に感謝を送れます。長く押すほど大きな光になります。</div></li>
       <li><span class="hi">📱</span><div><b>傾ける・マウスを動かす</b><br>景色が少し動いて、奥行きが楽しめます。</div></li>
       <li><span class="hi">📖</span><div><b>わたしの感謝ノート</b><br>届けた言葉を見返せます。投稿を重ねると、ノートの名前が変わります。</div></li>
-      <li><span class="hi">🎉</span><div><b>ひみつ</b><br>いろいろ遊んでいると、ときどき何かが起きるかも…？</div></li>
+      <li><span class="hi">🎉</span><div><b>ひみつ</b><br>長押しで感謝を送ったり投稿したりしていると、ときどき何かが起きるかも…？</div></li>
     </ul>
     <div class="actions"><button type="button" class="btnMain" id="helpClose">はじめる</button></div>
   </div>
@@ -1826,8 +1826,7 @@ const opening = (() => {
       branches.push({x, y, cx, cy, x2, y2, w0:w, w1:w * .66, depth, start, baked:false});
       if (depth >= maxDepth - 3){   // 枝先と枝の途中に葉の茂み
         const n = depth >= maxDepth ? 2 : 1;
-        for (let k = 0; k < n; k++) leaves.push({x:x2 + R(-.5, .5) * len, y:y2 + R(-.6, .5) * len, r:R(16, 28) * sc * (depth === maxDepth - 3 ? 1.3 : 1),
-          kind:Math.floor(R(0, 3)), start:start + .45 + R(0, .35), baked:false});
+        for (let k = 0; k < n; k++) leaves.push({x:x2 + R(-.3, .3) * len, y:y2 + R(-.4, .3) * len});   // 樹冠の広がりを決める点
       }
       if (depth >= maxDepth) return;
       const n = depth === 0 ? 3 : (Math.random() < .35 ? 3 : 2);
@@ -1839,6 +1838,7 @@ const opening = (() => {
       }
     };
     grow(seedX, seedY, -Math.PI / 2 + R(-.04, .04), Math.min(H * .115, W * .2), 16 * sc + 4, 0);
+    buildCanopy();
     // 四方から集まる感謝の光（数を減らす）
     lights = Array.from({length:reduce ? 24 : mobile ? 45 : 80}, () => {
       const a = R(0, TAU), r = Math.hypot(W, H) * R(.55, .8);
@@ -1865,6 +1865,42 @@ const opening = (() => {
       c.moveTo(b.x - b.w0 * 1.3, b.y + 2); c.quadraticCurveTo(b.x - b.w0 * .4, b.y - b.w0 * .6, b.x - b.w0 * .45, b.y - b.w0 * 2.2);
       c.lineTo(b.x + b.w0 * .45, b.y - b.w0 * 2.2); c.quadraticCurveTo(b.x + b.w0 * .4, b.y - b.w0 * .6, b.x + b.w0 * 1.3, b.y + 2); c.fill();
     }
+  }
+  /* 樹冠：粒を重ねるのではなく、大きくやわらかな茂みを1枚の絵として作り、ふわっと広げる */
+  let canopy = null;
+  function buildCanopy(){
+    const xs = leaves.map(l => l.x), ys = leaves.map(l => l.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const w = (x1 - x0) * 1.15 + 40, h = (y1 - y0) * 1.25 + 50, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - 6;
+    const c = document.createElement("canvas"), pad = 1.35;
+    c.width = Math.ceil(w * pad); c.height = Math.ceil(h * pad);
+    const x = c.getContext("2d"), ox = c.width / 2, oy = c.height / 2;
+    const blob = (bx, by, rx, ry, col, a) => {
+      const g = x.createRadialGradient(bx, by, 0, bx, by, Math.max(rx, ry));
+      g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.8, `rgba(${col},${a * .95})`); g.addColorStop(1, `rgba(${col},0)`);
+      x.save(); x.translate(bx, by); x.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); x.translate(-bx, -by);
+      x.fillStyle = g; x.beginPath(); x.arc(bx, by, Math.max(rx, ry), 0, Math.PI * 2); x.fill(); x.restore();
+    };
+    // 下側は濃い緑、上へいくほど明るい若葉色（水彩のように重ねる）
+    blob(ox, oy + h * .08, w * .55, h * .5, "70,128,52", .95);
+    blob(ox - w * .22, oy + h * .05, w * .32, h * .36, "82,142,58", .9);
+    blob(ox + w * .24, oy + h * .04, w * .32, h * .36, "82,142,58", .9);
+    blob(ox, oy - h * .1, w * .42, h * .38, "104,164,68", .9);
+    blob(ox - w * .14, oy - h * .2, w * .26, h * .24, "128,184,82", .85);
+    blob(ox + w * .16, oy - h * .18, w * .26, h * .24, "128,184,82", .85);
+    blob(ox - w * .05, oy - h * .28, w * .2, h * .16, "158,206,104", .75);
+    // 上側の輪郭に、ゆるやかな丸い起伏（木の茂みらしいシルエット）
+    for (let i = 0; i < 7; i++){
+      const a = Math.PI * (1.08 + i * .14), col = i % 2 ? "96,156,64" : "112,170,74";
+      blob(ox + Math.cos(a) * w * .36, oy + h * .02 + Math.sin(a) * h * .36, w * .17, h * .17, col, .92);
+    }
+    // 光が当たるやわらかなハイライト
+    const hl = x.createRadialGradient(ox - w * .12, oy - h * .3, 0, ox - w * .12, oy - h * .3, w * .35);
+    hl.addColorStop(0, "rgba(255,255,220,.35)"); hl.addColorStop(1, "rgba(255,255,220,0)");
+    x.fillStyle = hl; x.fillRect(0, 0, c.width, c.height);
+    canopy = {cv:c, cx, cy, w:c.width, h:c.height,
+      sparks:Array.from({length:12}, () => { const a = R(0, Math.PI * 2), r = Math.sqrt(Math.random()) * .4;
+        return {x:cx + Math.cos(a) * w * r, y:cy + Math.sin(a) * h * r * .8, ph:R(0, 6)}; })};
   }
   function drawLeaf(c, l, p){
     const r = l.r * (p < 1 ? (1 + Math.sin(p * Math.PI) * .25) * p : 1);
@@ -1902,19 +1938,19 @@ const opening = (() => {
       if (p >= 1){ drawBranch(treeCtx, b, 1); b.baked = true; return; }
       drawBranch(ctx, b, p);
     });
-    leaves.forEach(l => {
-      if (l.baked) return;
-      const p = Math.min(1, (t - l.start) / .45); if (p <= 0) return;
-      if (p >= 1){ drawLeaf(treeCtx, l, 1); l.baked = true; return; }
-    });
     ctx.drawImage(treeCv, 0, 0, W, H);
-    leaves.forEach(l => { if (!l.baked){ const p = Math.min(1, (t - l.start) / .45); if (p > 0) drawLeaf(ctx, l, p); } });
-    // 葉の上にきらめく感謝の光
-    leaves.forEach((l, i) => {
-      if (!l.baked || i % 3) return;
-      ctx.globalAlpha = .35 + .45 * Math.max(0, Math.sin(t * 4 + i));
-      ctx.drawImage(tipSprite, l.x - 6, l.y - l.r * .6 - 6, 12, 12);
-    });
+    // 樹冠がふわっと広がる（2.6〜4.0秒）
+    const cp = ease((t - 2.6) / 1.4);
+    if (canopy && cp > 0){
+      const k = .55 + .45 * cp, w = canopy.w * k, h = canopy.h * k;
+      ctx.globalAlpha = Math.min(1, cp * 1.3);
+      ctx.drawImage(canopy.cv, canopy.cx - w / 2, canopy.cy - h / 2 + (1 - cp) * 18, w, h);
+      // 茂みの中で光る感謝の光
+      if (cp >= .8) canopy.sparks.forEach(sp => {
+        ctx.globalAlpha = Math.max(0, Math.sin(t * 3 + sp.ph)) * .9;
+        ctx.drawImage(tipSprite, sp.x - 7, sp.y - 7, 14, 14);
+      });
+    }
     ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
@@ -2076,10 +2112,11 @@ const extras = (() => {
   })();
 
   /* ---------- ⑤ 隠しコマンド：みんな集合のお祝い ---------- */
-  let count = 0, next = Math.round(R(5, 8)), pendingFromMark = false, celebrating = false;
+  // 隠しコマンドは「長押しで感謝を送る」と「投稿」のときだけ数える
+  let count = 0, next = Math.round(R(3, 6)), pendingFromMark = false, celebrating = false;
   function tick(n = 1){
     count += n;
-    if (count >= next){ count = 0; next = Math.round(R(6, 10)); return true; }
+    if (count >= next){ count = 0; next = Math.round(R(4, 7)); return true; }
     return false;
   }
   function celebrate(title, sub){
@@ -2089,9 +2126,9 @@ const extras = (() => {
     layer.innerHTML = "";
     const banner = document.createElement("div"); banner.className = "cbBanner";
     banner.innerHTML = `<div class="cbTitle"></div><div class="cbSub"></div>`;
-    banner.querySelector(".cbTitle").textContent = title; banner.querySelector(".cbSub").textContent = sub;
-    layer.appendChild(banner);
-    banner.animate([{opacity:0, transform:"translate(-50%,-20px) scale(.9)"}, {opacity:1, transform:"translate(-50%,0) scale(1)", offset:.12},
+    banner.querySelector(".cbTitle").textContent = title || ""; banner.querySelector(".cbSub").textContent = sub || "";
+    if (title) layer.appendChild(banner);   // ひみつのお祝いは文字なし
+    if (title) banner.animate([{opacity:0, transform:"translate(-50%,-20px) scale(.9)"}, {opacity:1, transform:"translate(-50%,0) scale(1)", offset:.12},
       {opacity:1, transform:"translate(-50%,0)", offset:.88}, {opacity:0, transform:"translate(-50%,-10px)"}], {duration:6000, fill:"forwards"});
     const h = Math.round(innerHeight * (mobile() ? .16 : .22));
     const cast = ["kame2", "chizuru1", "nezuo"];
@@ -2121,9 +2158,7 @@ const extras = (() => {
     setTimeout(() => { charsLayer.style.opacity = "1"; }, 6600);
     setTimeout(() => { layer.innerHTML = ""; celebrating = false; }, 8200);
   }
-  function secret(){
-    celebrate("✦ ひみつのお祝い ✦", pick(["みんなの感謝に、ありがとう！", "感謝の木が、よろこんでいるよ！", "見つけてくれて、ありがとう！"]));
-  }
+  function secret(){ celebrate(); }   // 文字は出さず、みんな集合と花吹雪だけ
 
   /* ---------- ⑥-1 わたしの感謝ノート ---------- */
   const note = document.getElementById("note");
@@ -2172,6 +2207,7 @@ const extras = (() => {
     const n = myPosts().length;
     const ms = MILESTONES[n] || (n > 10 && n % 10 === 0 ? [`${n}回目の感謝`, "いつも感謝をありがとう！"] : null);
     if (ms){ setTimeout(() => celebrate("✦ " + ms[0] + " ✦", ms[1] + "　ノートで見返せます"), 5200); return; }
+    if (tick(1)){ setTimeout(secret, 5200); return; }   // ときどき、ひみつのお祝い
     setTimeout(() => {
       const [img, line] = pick(THANKS);
       const layer = document.getElementById("celebrate");
@@ -2223,9 +2259,9 @@ const extras = (() => {
 
   return {
     startTips,
-    tick(){ if (tick(1)) setTimeout(secret, 600); },
-    fromMark(){ pendingFromMark = true; },
-    afterDetail(){ if (pendingFromMark){ pendingFromMark = false; if (tick(1)) setTimeout(secret, 400); } },
+    tick(){},          // キャラクターにふれたときは数えない
+    fromMark(){},      // 感謝の言葉を読んだときも数えない
+    afterDetail(){},
     afterPost,
   };
 })();
