@@ -46,6 +46,7 @@ body.s5 .treeInner{animation:zoomIn 30s ease-in-out infinite alternate, breathe 
 .swayBox{position:absolute;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 2.5s ease;
   transform-origin:50% 160%}
 .swayBox.on{opacity:1}
+.swayBox,.charInner,.treeInner{will-change:transform}
 .swayBox img{position:absolute;max-width:none}
 body.s2 .swayBox{transform-origin:50% 100%}
 body.s3 .swayBox{animation:swayS 6s ease-in-out infinite}
@@ -60,39 +61,39 @@ body.gust .swayBox{animation:swayGust 1.4s ease-in-out infinite}
 #dawn{background:linear-gradient(to bottom,rgba(235,246,255,.5),rgba(245,250,255,.35) 45%,rgba(255,255,255,.55) 68%,rgba(240,250,245,.25) 85%,rgba(255,255,255,0))}
 body.s1 #dawn{opacity:1;animation:mist 20s ease-in-out infinite alternate}
 @keyframes mist{0%{opacity:.95}100%{opacity:.15}}
-#sprout{mix-blend-mode:screen;
+#sprout{
   background:radial-gradient(ellipse 11% 15% at 50% 70%,rgba(245,255,250,.75),rgba(245,255,250,0) 70%)}
 body.s1 #sprout{animation:pulse 4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
 
-/* 3〜4 雲の影が地面を横切る */
-#clouds{mix-blend-mode:multiply;
-  background:radial-gradient(ellipse 22% 9% at 20% 85%,rgba(40,70,40,.45),transparent 70%),
-             radial-gradient(ellipse 18% 7% at 65% 80%,rgba(40,70,40,.4),transparent 70%),
-             radial-gradient(ellipse 14% 6% at 95% 90%,rgba(40,70,40,.35),transparent 70%);
-  background-size:200% 100%}
-body.s3 #clouds{opacity:.9;animation:clouds 45s linear infinite}
-body.s4 #clouds{opacity:.5;animation:clouds 60s linear infinite}
-@keyframes clouds{from{background-position:0 0}to{background-position:-200% 0}}
+/* 3〜4 雲の影が地面を横切る（色の重ね合わせを使わず、横移動だけで軽く） */
+#clouds{inset:0 auto 0 0;width:200%;
+  background:radial-gradient(ellipse 11% 9% at 20% 85%,rgba(40,70,40,.22),transparent 70%),
+             radial-gradient(ellipse 9% 7% at 65% 80%,rgba(40,70,40,.2),transparent 70%),
+             radial-gradient(ellipse 7% 6% at 95% 90%,rgba(40,70,40,.18),transparent 70%);
+  background-size:50% 100%;background-repeat:repeat-x}
+body.s3 #clouds{opacity:1;animation:clouds 45s linear infinite}
+body.s4 #clouds{opacity:.6;animation:clouds 60s linear infinite}
+@keyframes clouds{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* 4〜5 光の筋 */
-#rays{inset:-30%;mix-blend-mode:screen;
-  background:repeating-conic-gradient(from 200deg at 75% -10%,rgba(255,250,210,0) 0deg,rgba(255,250,210,.22) 4deg,rgba(255,250,210,0) 9deg)}
+#rays{inset:-30%;
+  background:repeating-conic-gradient(from 200deg at 75% -10%,rgba(255,252,225,0) 0deg,rgba(255,252,225,.16) 4deg,rgba(255,252,225,0) 9deg)}
 body.s4 #rays{opacity:1;animation:rays 14s ease-in-out infinite alternate}
 body.s5 #rays{opacity:.45;animation:rays 20s ease-in-out infinite alternate}
 @keyframes rays{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 
 /* 5 実り：実のまわりの光と、夕焼け色への変化 */
-#glow{mix-blend-mode:soft-light;
-  background:radial-gradient(ellipse 30% 40% at 50% 40%,rgba(255,210,110,.95),rgba(255,210,110,0) 70%)}
+#glow{
+  background:radial-gradient(ellipse 30% 40% at 50% 40%,rgba(255,225,140,.35),rgba(255,225,140,0) 70%)}
 body.s5 #glow{animation:glowP 5s ease-in-out infinite}
 @keyframes glowP{0%,100%{opacity:.3}50%{opacity:.85}}
-#warm{mix-blend-mode:soft-light;background:linear-gradient(to bottom,rgba(255,140,60,.9),rgba(255,190,90,.6))}
+#warm{background:linear-gradient(to bottom,rgba(255,190,110,.18),rgba(255,210,140,.1))}
 body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
 @keyframes warm{0%{opacity:0}100%{opacity:.6}}
 
 /* 5 実り：虹 */
-#rainbow{mix-blend-mode:screen;transition:opacity 3.5s ease;
+#rainbow{transition:opacity 3.5s ease;
   background:radial-gradient(circle 62vmax at 50% 108%,transparent 78%,rgba(255,60,60,.5) 80%,rgba(255,160,40,.5) 82%,
     rgba(255,240,80,.5) 84%,rgba(80,220,90,.45) 86%,rgba(70,150,255,.45) 88%,rgba(140,90,230,.42) 90%,transparent 92%)}
 #rainbow.show{opacity:1}
@@ -184,8 +185,8 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 @keyframes cShake{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 
 /* ---------- ロゴ（常に表示） ---------- */
-#logo{position:fixed;top:18px;right:24px;z-index:12;pointer-events:none;background:rgba(255,255,255,.86);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:8px 12px;box-shadow:0 6px 20px rgba(40,55,25,.12)}
+#logo{position:fixed;top:18px;right:24px;z-index:12;pointer-events:none;background:rgba(255,255,255,.95);
+  border-radius:16px;padding:8px 12px;box-shadow:0 6px 20px rgba(40,55,25,.12)}
 #logo img{height:62px;width:auto;display:block}
 @media (max-width:640px){#logo{top:12px;right:12px;padding:6px 8px;border-radius:12px}#logo img{height:44px}}
 
@@ -259,8 +260,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* ---------- ヘッダー ---------- */
 header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:flex;
   align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
-.brand{pointer-events:auto;background:rgba(255,253,246,.72);backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);padding:10px 18px;border-radius:16px}
+.brand{pointer-events:auto;background:rgba(255,253,246,.88);padding:10px 18px;border-radius:16px}
 .brand h1{font-family:var(--serif);font-weight:600;font-size:clamp(20px,2.6vw,28px);letter-spacing:.2em}
 .brand p{font-size:13px;color:#5d6852;margin-top:2px;letter-spacing:.06em}
 .dots{display:flex;gap:6px;margin-top:6px}
@@ -333,7 +333,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   <filter id="fGrass" x="-5%" y="-5%" width="110%" height="110%">
     <feTurbulence type="fractalNoise" baseFrequency="0.004 0.05" numOctaves="2" seed="4" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="B">
-      <animate attributeName="scale" values="-9;9;-9" dur="3.2s" repeatCount="indefinite"/>
+      <animate attributeName="scale" values="-5;5;-5" dur="5s" repeatCount="indefinite"/>
     </feDisplacementMap>
   </filter>
   <filter id="fLeaf" x="-5%" y="-5%" width="110%" height="110%">
@@ -585,6 +585,16 @@ async function initTree(){
 /* ==========================================================
    演出（段階ごとに別の場面をつくる）
    ========================================================== */
+/* 色ごとの光の玉を一度だけ作って使い回す（演出・しるしの両方で使う） */
+const glowCache = new Map();
+function glowSprite(color){
+  let c = glowCache.get(color); if (c) return c;
+  c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, `rgba(${color},1)`); g.addColorStop(1, `rgba(${color},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); glowCache.set(color, c); return c;
+}
+
 const fx = (() => {
   const cv = document.getElementById("fx"), ctx = cv.getContext("2d");
   const inner = document.querySelector(".treeInner");
@@ -620,7 +630,7 @@ const fx = (() => {
     Object.assign(el.style, {left:g.ox + u0*g.dw + "px", top:g.oy + v0*g.dh + "px",
       width:(u1-u0)*g.dw + "px", height:(v1-v0)*g.dh + "px",
       maskImage:c.mask, webkitMaskImage:c.mask});
-    if (!isMobile()) el.style.filter = c.filter;
+    // 画像のゆがみ加工（SVGフィルター）は重いので使わない。傾きの揺れだけにする
     const im = document.createElement("img"); im.src = swaySrc; im.alt = "";
     Object.assign(im.style, {width:g.dw + "px", height:g.dh + "px", left:-u0*g.dw + "px", top:-v0*g.dh + "px"});
     el.appendChild(im);
@@ -630,9 +640,9 @@ const fx = (() => {
 
   /* ---------- 描画の部品 ---------- */
   function glowDot(x, y, r, color, a){
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    if (a <= 0 || r <= 0) return;
+    const pa = ctx.globalAlpha; ctx.globalAlpha = pa * Math.min(1, a);
+    ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = pa;
   }
   function star(x, y, r, a, color = "255,250,225"){
     ctx.save(); ctx.translate(x, y); ctx.globalAlpha = Math.max(0, Math.min(1, a));
@@ -707,7 +717,7 @@ const fx = (() => {
     ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
     // 羽ばたき：真上から見た翅の開き（0.12〜1）
     const open = .12 + .88 * Math.pow(Math.abs(Math.cos(flap)), .8);
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = size*.3; ctx.shadowOffsetY = size*.25;
+    ctx.save();
     ctx.save(); ctx.scale(open, 1); wing(size, type); ctx.restore();
     ctx.save(); ctx.scale(-open, 1); wing(size, type); ctx.restore();
     ctx.restore();
@@ -843,12 +853,12 @@ const fx = (() => {
     /* 2 若葉：春風 */
     {
       init(){
-        this.wind = Array.from({length:Math.round(7*K()) + 1}, () => this.gust(true));
+        this.wind = Array.from({length:Math.round(4*K()) + 1}, () => this.gust(true));   // 風の筋は少なめに
         this.leaves = Array.from({length:Math.round(22*K())}, () => this.lf(true));
         this.flies = [];
       },
-      gust(init){ return {x:init ? R(-.3,1.2) : R(-.6,-.3), y:R(.08,.9), len:R(.15,.32), sp:R(.00028,.00045), amp:R(8,22), ph:R(0,TAU)}; },
-      lf(init){ return {x:init ? R(0,1) : R(-.15,-.03), y:R(.15,.85), sp:R(.00012,.00026), rot:R(0,TAU), vr:R(-.004,.004), ph:R(0,TAU), size:R(5,9), hue:R(80,110)}; },
+      gust(init){ return {x:init ? R(-.3,1.2) : R(-.8,-.3), y:R(.1,.85), len:R(.18,.3), sp:R(.00010,.00016), amp:R(5,12), ph:R(0,TAU)}; },   // ゆるやかな春風
+      lf(init){ return {x:init ? R(0,1) : R(-.15,-.03), y:R(.15,.85), sp:R(.00006,.00012), rot:R(0,TAU), vr:R(-.002,.002), ph:R(0,TAU), size:R(5,9), hue:R(80,110)}; },
       update(dt, t){
         this.wind.forEach((w, i) => { w.x += w.sp * dt; if (w.x - w.len > 1.1) this.wind[i] = this.gust(false); });
         this.leaves.forEach((l, i) => {
@@ -864,11 +874,11 @@ const fx = (() => {
         this.wind.forEach(w => {
           const x0 = (w.x - w.len) * Wd, x1 = w.x * Wd, yb = w.y * Hd;
           const g = ctx.createLinearGradient(x0, 0, x1, 0);
-          g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.7, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+          g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.7, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(255,255,255,0)");
           ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath();
           for (let k = 0; k <= 24; k++){
             const x = x0 + (x1 - x0) * k / 24;
-            const y = yb + Math.sin(x / 90 + w.ph + t / 700) * w.amp;
+            const y = yb + Math.sin(x / 120 + w.ph + t / 1400) * w.amp;
             k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
           }
           ctx.stroke();
@@ -1040,7 +1050,7 @@ const fx = (() => {
   ];
 
   function resize(){
-    const d = devicePixelRatio || 1;
+    const d = Math.min(devicePixelRatio || 1, 1.5);   // 解像度の上限（軽くするため）
     W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d,0,0,d,0,0);
     if (stageNo >= 0){ layoutSway(); if (typeof chars !== "undefined") chars.relayout(); }
   }
@@ -1134,7 +1144,7 @@ const chars = (() => {
     const s = el.spec, hpx = sizeOf(s.h), W = innerWidth, H = innerHeight;
     let frames;
     if (s.path === "cross"){
-      const ltr = Math.random() < .5, y0 = H * R(.12, .28);
+      const ltr = stageNo === 1 ? true : Math.random() < .5, y0 = H * R(.12, .28);   // 若葉：風と同じ左→右へ
       frames = Array.from({length:9}, (_, k) => {
         const p = k / 8, x = ltr ? -hpx + p * (W + hpx * 2) : W + hpx - p * (W + hpx * 2);
         const y = y0 + Math.sin(p * Math.PI * 2) * H * .05;
@@ -1172,8 +1182,8 @@ const chars = (() => {
 
   /* 下からひょっこり */
   function peek(el){
-    if (mobile()){   // スマホ：投稿ボタンに隠れないよう、画面の左端から横にのぞく
-      el.style.left = "0px"; el.style.top = innerHeight * .58 + "px";
+    {   // 画面の左端から横にのぞく（左下のボタンや投稿ボタンと重ならない高さ）
+      el.style.left = "0px"; el.style.top = innerHeight * (mobile() ? .58 : .62) + "px";
       const b = el.animate([
         {transform:"translate(-100%,-50%) rotate(0deg)"},
         {transform:"translate(-28%,-50%) rotate(12deg)", offset:.2},
@@ -1322,9 +1332,9 @@ function cardSVG(k, w, h){
       <ellipse cx="${cx - w*.07}" cy="${-4}" rx="${Math.max(4, w*.025)}" ry="9" fill="#fff" opacity=".9" transform="rotate(20 ${cx - w*.07} -4)"/>
       <ellipse cx="${w*.12}" cy="${h*.28}" rx="${w*.05}" ry="${h*.12}" fill="#fff" opacity=".8" transform="rotate(-25 ${w*.12} ${h*.28})"/>`;
   } else if (k === 2 || k === 4){   // 若葉／大きな深緑の葉
-    const e = Math.min(h * .55, 42), L = -16, Rr = w + 20;
+    const e = h * .5 + 10, L = -26, Rr = w + 30;   // 文字の四隅まで葉が包む大きさ
     const c = k === 2 ? ["#f6fce9", "#dcefbd", "#79a947", "#6a9a3a"] : ["#3f7f48", "#2b5c33", "#1e4526", "#5b3d22"];
-    const leafD = `M${L} ${h/2} C${w*.16} ${-e} ${w*.80} ${-e} ${Rr} ${h/2} C${w*.80} ${h + e} ${w*.16} ${h + e} ${L} ${h/2} Z`;
+    const leafD = `M${L} ${h/2} C${w*.05} ${-e} ${w*.95} ${-e} ${Rr} ${h/2} C${w*.95} ${h + e} ${w*.05} ${h + e} ${L} ${h/2} Z`;
     let veins = "";
     for (let i = 1; i <= 4; i++){
       const x = w * (.12 + i * .17);
@@ -1403,7 +1413,7 @@ const marks = (() => {
     return {dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6};
   }
   function resize(){
-    const d = devicePixelRatio || 1; W = inner.offsetWidth; H = inner.offsetHeight;
+    const d = Math.min(devicePixelRatio || 1, 1.5); W = inner.offsetWidth; H = inner.offsetHeight;
     cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
   }
   // 件数 → 見えるしるしの数（はじめは1件＝1つ、多くなるとゆるやかに増える）
@@ -1451,7 +1461,6 @@ const marks = (() => {
         ctx.beginPath(); ctx.moveTo(-s * .8, 0); ctx.lineTo(s * .8, 0); ctx.stroke();
       } else if (stage === 2){     // つぼみと花（半分はつぼみ、半分は咲いた花）
         ctx.rotate(Math.sin(t / 1200 + p.ph) * .15);
-        ctx.shadowColor = "rgba(120,40,70,.35)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
         if (p.sz < 1.05){
           ctx.fillStyle = "#6fa845"; ctx.beginPath(); ctx.ellipse(0, s * .35, s * .45, s * .3, 0, 0, TAU); ctx.fill();
           ctx.fillStyle = "#f490b0"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1;
@@ -1460,21 +1469,21 @@ const marks = (() => {
           ctx.rotate(p.rot);
           ctx.fillStyle = "#ffd6e2"; ctx.strokeStyle = "#e07a9c"; ctx.lineWidth = 1;
           for (let k = 0; k < 5; k++){ ctx.rotate(TAU / 5); ctx.beginPath(); ctx.ellipse(0, -s * .55, s * .4, s * .55, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
-          ctx.shadowBlur = 0; ctx.fillStyle = "#f6c84a"; ctx.beginPath(); ctx.arc(0, 0, s * .25, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#f6c84a"; ctx.beginPath(); ctx.arc(0, 0, s * .25, 0, TAU); ctx.fill();
         }
       } else if (stage === 3){     // 光る葉
         ctx.rotate(p.rot + Math.sin(t / 900 + p.ph) * .25);
         ctx.scale(1.25, 1.25);
-        ctx.shadowColor = "rgba(255,245,170,1)"; ctx.shadowBlur = 12 * tw;
+        { const gs = glowSprite("255,245,170"), gr = s * 2.2 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
         ctx.fillStyle = `rgba(255,236,120,${.85 * tw + .15})`; ctx.strokeStyle = "rgba(255,255,230,.95)"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * .8, s, 0); ctx.quadraticCurveTo(0, s * .8, -s, 0); ctx.fill(); ctx.stroke();
       } else {                     // 金色の実
         const r = s * .9;
-        ctx.shadowColor = "rgba(255,230,140,1)"; ctx.shadowBlur = 14 * tw;
+        { const gs = glowSprite("255,230,140"), gr = r * 2.6 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
         const gr = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r);
         gr.addColorStop(0, "#fff6c8"); gr.addColorStop(.5, "#f7cc4a"); gr.addColorStop(1, "#d99a1e");
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
-        ctx.shadowBlur = 0; ctx.fillStyle = "#5e9e3a";
+        ctx.fillStyle = "#5e9e3a";
         ctx.beginPath(); ctx.ellipse(r * .35, -r * .95, r * .45, r * .2, -.5, 0, TAU); ctx.fill();
       }
       ctx.restore();
@@ -1611,7 +1620,7 @@ function pickSlot(){
 
 function spawn(item, forceCenter){
   if (!item) return;
-  const slot = forceCenter ? null : pickSlot();
+  let slot = forceCenter ? null : pickSlot();
   if (!forceCenter && slot === null) return;
   const el = document.createElement("div");
   const kind = curStage + 1;
@@ -1629,18 +1638,37 @@ function spawn(item, forceCenter){
 
   const w = el.offsetWidth, h = el.offsetHeight;
   ci.insertBefore(cardSVG(kind, ci.offsetWidth, ci.offsetHeight), ci.firstChild);
-  let x, y;
-  if (forceCenter){ x = (innerWidth - w) / 2; y = innerHeight * .42 - h / 2; }
-  else {
-    const [sx, sy] = slotList()[slot];
-    x = sx * innerWidth + Math.random() * innerWidth * .06;
-    y = sy * innerHeight + Math.random() * innerHeight * .05;
-    busy.add(slot);
+  const leafOut = h * .25 + 10;   // 葉の形がカードの上下にはみ出す分
+  const extraTop = [0, 30, leafOut, 50, leafOut, 22][kind];
+  const extraBottom = (kind === 2 || kind === 4) ? leafOut : 0;
+  const side = (kind === 2 || kind === 4) ? 30 : 6;
+  // 置き場所（候補の枠）から、画面内に収まる位置と、形を含めた外枠を計算
+  const placeAt = i => {
+    let x, y;
+    if (i === null){ x = (innerWidth - w) / 2; y = innerHeight * .42 - h / 2; }
+    else {
+      const [sx, sy] = slotList()[i];
+      x = sx * innerWidth + Math.random() * innerWidth * .06;
+      y = sy * innerHeight + Math.random() * innerHeight * .05;
+    }
+    x = Math.max(10, Math.min(innerWidth - w - 10, x));
+    y = Math.max(118 + extraTop, Math.min(innerHeight - h - 100 - extraBottom, y));
+    return {x, y, box:{l:x - side, t:y - extraTop, r:x + w + side, b:y + h + extraBottom}};
+  };
+  const hits = b => [...layer.children].some(o => o !== el && o._box && !(b.r < o._box.l || b.l > o._box.r || b.b < o._box.t || b.t > o._box.b));
+  let pos = placeAt(slot);
+  if (!forceCenter && hits(pos.box)){   // ほかのカードと重なるなら、空いている別の場所を探す
+    let found = false;
+    for (const i of slotList().map((_, k) => k)){
+      if (i === slot || busy.has(i)) continue;
+      const p = placeAt(i);
+      if (!hits(p.box)){ pos = p; slot = i; found = true; break; }
+    }
+    if (!found){ el.remove(); return; }   // どこも重なるときは、今回は出さない
   }
-  el.style.left = Math.max(10, Math.min(innerWidth - w - 10, x)) + "px";
-  const extraTop = [0, 30, Math.min(h * .55, 42) * .8, 50, Math.min(h * .55, 42) * .8, 22][kind];
-  const extraBottom = (kind === 2 || kind === 4) ? Math.min(h * .55, 42) * .8 : 0;
-  el.style.top  = Math.max(118 + extraTop, Math.min(innerHeight - h - 100 - extraBottom, y)) + "px";
+  if (slot !== null) busy.add(slot);
+  el._box = pos.box;
+  el.style.left = pos.x + "px"; el.style.top = pos.y + "px";
 
   // ディゾルブ：ぼかし＋透明度で浮かび上がり、同じように溶けて消える
   const show = forceCenter ? CONFIG.SHOW_MS + 2500 : CONFIG.SHOW_MS;
@@ -2104,7 +2132,9 @@ const extras = (() => {
   if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") addEventListener("deviceorientation", onTilt);
   (function loopPar(){
     if (!reduce){
-      par.x += (par.tx - par.x) * .06; par.y += (par.ty - par.y) * .06;
+      const dx = (par.tx - par.x) * .06, dy = (par.ty - par.y) * .06;
+      if (Math.abs(dx) + Math.abs(dy) < .0005){ requestAnimationFrame(loopPar); return; }   // 動きがないときは何もしない
+      par.x += dx; par.y += dy;
       wrap.style.transform = `translate(${-par.x * 12}px,${-par.y * 8}px)`;
       charsLayer.style.transform = `translate(${-par.x * 20}px,${-par.y * 12}px)`;
     }
