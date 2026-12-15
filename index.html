@@ -131,9 +131,9 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .msg.k2 .ci{padding:18px 50px 16px;color:#2f4a1d}
 .msg.k3 .ci{padding:22px 26px 18px 30px;color:#5a2f40;animation:bloom 5s ease-in-out infinite;transform-origin:50% 100%}
 .msg.k4 .ci{padding:18px 50px 16px;color:#fff}
-.msg.k5 .ci{padding:18px 30px 16px;color:#5a3a14}
+.msg.k5 .ci{padding:22px 32px 18px;color:#5a1f1a}
 .msg.k1 .name{color:#5f7d94}.msg.k2 .name{color:#5c7a3c}.msg.k3 .name{color:#a06078}
-.msg.k4 .name{color:rgba(255,255,255,.8)}.msg.k5 .name{color:#8a6230}
+.msg.k4 .name{color:rgba(255,255,255,.8)}.msg.k5 .name{color:#a0483e}
 @keyframes bloom{0%,100%{transform:rotate(-1deg) scale(1)}50%{transform:rotate(1deg) scale(1.015)}}
 #tok{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
@@ -185,7 +185,7 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 @keyframes cShake{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 
 /* ---------- ロゴ（常に表示） ---------- */
-#logo{position:fixed;top:18px;right:24px;z-index:12;pointer-events:none;background:rgba(255,255,255,.95);
+#logo{position:fixed;top:18px;right:24px;z-index:12;pointer-events:auto;cursor:pointer;transition:transform .2s;background:rgba(255,255,255,.95);
   border-radius:16px;padding:8px 12px;box-shadow:0 6px 20px rgba(40,55,25,.12)}
 #logo img{height:62px;width:auto;display:block}
 @media (max-width:640px){#logo{top:12px;right:12px;padding:6px 8px;border-radius:12px}#logo img{height:44px}}
@@ -256,6 +256,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
   .sideBtns button{padding:7px 12px;font-size:12px}
   .cbBanner{top:18%;padding:12px 18px}
 }
+
+#logo:hover{transform:scale(1.06)}
+.cbBanner.anniv{top:16%;padding:22px 40px;border:3px solid #d4a43a;background:linear-gradient(#fffaf0,#fff3dc);
+  box-shadow:0 16px 46px rgba(150,100,20,.3)}
+.cbBanner.anniv .cbTitle{font-size:clamp(30px,5.4vw,56px);letter-spacing:.22em;color:#b3261e;font-weight:600;
+  text-shadow:0 2px 0 #fff,0 0 18px rgba(255,215,120,.8)}
+.cbBanner.anniv .cbSub{font-size:clamp(13px,1.8vw,17px);color:#7a5a20;margin-top:10px}
+@media (max-width:640px){.cbBanner.anniv{padding:14px 18px;white-space:normal;width:86vw}}
 
 /* ---------- ヘッダー ---------- */
 header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:flex;
@@ -440,6 +448,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <li><span class="hi">✨</span><div><b>画面を長押しする</b><br>光がたまり、指をはなすと木に感謝を送れます。長く押すほど大きな光になります。</div></li>
       <li><span class="hi">📱</span><div><b>傾ける・マウスを動かす</b><br>景色が少し動いて、奥行きが楽しめます。</div></li>
       <li><span class="hi">📖</span><div><b>わたしの感謝ノート</b><br>届けた言葉を見返せます。投稿を重ねると、ノートの名前が変わります。</div></li>
+      <li><span class="hi">🎊</span><div><b>右上のロゴにふれる</b><br>「祝 開教80周年」のお祝いが始まります。</div></li>
       <li><span class="hi">🎉</span><div><b>ひみつ</b><br>長押しで感謝を送ったり投稿したりしていると、ときどき何かが起きるかも…？</div></li>
     </ul>
     <div class="actions"><button type="button" class="btnMain" id="helpClose">はじめる</button></div>
@@ -1368,13 +1377,13 @@ function cardSVG(k, w, h){
       <path d="${petals}" fill="url(#${id})" fill-opacity=".97" stroke="#e48aa8" stroke-width="1.8"/>
       <g transform="translate(${w * .92} -24)"><ellipse cx="0" cy="0" rx="6" ry="8" fill="#f7a9c0" stroke="#e48aa8"/><path d="M-6 3 q6 6 12 0" fill="#7bb04f"/></g>
       ${flower(14, 12, 22, "#ffd3df")}`;
-  } else {               // 実り：果実
-    const r = Math.min(h / 2, 46);
-    html = `<defs><radialGradient id="${id}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffaee"/><stop offset=".6" stop-color="#ffe8bb"/><stop offset="1" stop-color="#f3ad55"/></radialGradient></defs>
-      <rect x="0" y="0" width="${w}" height="${h}" rx="${r}" ry="${r}" fill="url(#${id})" fill-opacity=".98" stroke="#c9862a" stroke-width="2"/>
-      <path d="M${cx} 2 q1 -12 6 -18" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M${cx + 4} -8 q16 -18 34 -6 q-18 14 -34 6 Z" fill="#6fae45" stroke="#4d8a2c" stroke-width="1.2"/>
-      <ellipse cx="${w*.13}" cy="${h*.27}" rx="${w*.045}" ry="${h*.13}" fill="#fff" opacity=".75" transform="rotate(-30 ${w*.13} ${h*.27})"/>`;
+  } else {               // 実り：りんご（上にくぼみ、ヘタと葉、つや）
+    const d = `M${cx} 8 C${cx + w*.14} -12 ${w*.88} -14 ${w + 10} ${h*.3} C${w + 22} ${h*.86} ${w*.92} ${h + 18} ${cx + w*.2} ${h + 10} Q${cx} ${h + 16} ${cx - w*.2} ${h + 10} C${w*.08} ${h + 18} -22 ${h*.86} -10 ${h*.3} C${w*.12} -14 ${cx - w*.14} -12 ${cx} 8 Z`;   // 下側をふっくらさせて四隅の文字まで包む
+    html = `<defs><radialGradient id="${id}" cx=".42" cy=".42" r=".75"><stop offset="0" stop-color="#fffaf6"/><stop offset=".62" stop-color="#ffe9e4"/><stop offset="1" stop-color="#ee8478"/></radialGradient></defs>
+      <path d="${d}" fill="url(#${id})" fill-opacity=".98" stroke="#c8372d" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M${cx} 9 q-1 -14 4 -22" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M${cx + 3} -8 q16 -16 32 -4 q-17 12 -32 4 Z" fill="#6fae45" stroke="#4d8a2c" stroke-width="1.2"/>
+      <ellipse cx="${w*.14}" cy="${h*.26}" rx="${w*.04}" ry="${h*.12}" fill="#fff" opacity=".8" transform="rotate(-28 ${w*.14} ${h*.26})"/>`;
   }
   svg.innerHTML = html;
   return svg;
@@ -1477,14 +1486,19 @@ const marks = (() => {
         { const gs = glowSprite("255,245,170"), gr = s * 2.2 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
         ctx.fillStyle = `rgba(255,236,120,${.85 * tw + .15})`; ctx.strokeStyle = "rgba(255,255,230,.95)"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * .8, s, 0); ctx.quadraticCurveTo(0, s * .8, -s, 0); ctx.fill(); ctx.stroke();
-      } else {                     // 金色の実
-        const r = s * .9;
-        { const gs = glowSprite("255,230,140"), gr = r * 2.6 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
-        const gr = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r);
-        gr.addColorStop(0, "#fff6c8"); gr.addColorStop(.5, "#f7cc4a"); gr.addColorStop(1, "#d99a1e");
-        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
-        ctx.fillStyle = "#5e9e3a";
-        ctx.beginPath(); ctx.ellipse(r * .35, -r * .95, r * .45, r * .2, -.5, 0, TAU); ctx.fill();
+      } else {                     // 光るりんご（金色の光をまとった赤いりんご）
+        const r = s * .85;
+        { const gs = glowSprite("255,226,130"), gr = r * 2.7 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
+        const gr = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r * 1.05);
+        gr.addColorStop(0, "#ffc2b8"); gr.addColorStop(.45, "#e8463a"); gr.addColorStop(1, "#a8231b");
+        ctx.fillStyle = gr; ctx.beginPath();
+        ctx.moveTo(0, -r * .62); ctx.bezierCurveTo(r * .6, -r * 1.05, r * 1.15, -r * .3, r * .85, r * .45);
+        ctx.bezierCurveTo(r * .62, r * 1.02, r * .2, r * .98, 0, r * .86); ctx.bezierCurveTo(-r * .2, r * .98, -r * .62, r * 1.02, -r * .85, r * .45);
+        ctx.bezierCurveTo(-r * 1.15, -r * .3, -r * .6, -r * 1.05, 0, -r * .62); ctx.fill();
+        ctx.strokeStyle = "#6b4a2a"; ctx.lineWidth = Math.max(1, r * .14);
+        ctx.beginPath(); ctx.moveTo(0, -r * .6); ctx.lineTo(r * .08, -r * 1.05); ctx.stroke();
+        ctx.fillStyle = "#5e9e3a"; ctx.beginPath(); ctx.ellipse(r * .38, -r * .95, r * .38, r * .17, -.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.ellipse(-r * .38, -r * .2, r * .12, r * .26, -.5, 0, TAU); ctx.fill();
       }
       ctx.restore();
     });
@@ -1639,9 +1653,9 @@ function spawn(item, forceCenter){
   const w = el.offsetWidth, h = el.offsetHeight;
   ci.insertBefore(cardSVG(kind, ci.offsetWidth, ci.offsetHeight), ci.firstChild);
   const leafOut = h * .25 + 10;   // 葉の形がカードの上下にはみ出す分
-  const extraTop = [0, 30, leafOut, 50, leafOut, 22][kind];
-  const extraBottom = (kind === 2 || kind === 4) ? leafOut : 0;
-  const side = (kind === 2 || kind === 4) ? 30 : 6;
+  const extraTop = [0, 30, leafOut, 50, leafOut, 24][kind];
+  const extraBottom = (kind === 2 || kind === 4) ? leafOut : kind === 5 ? 18 : 0;
+  const side = (kind === 2 || kind === 4) ? 30 : kind === 5 ? 16 : 6;
   // 置き場所（候補の枠）から、画面内に収まる位置と、形を含めた外枠を計算
   const placeAt = i => {
     let x, y;
@@ -2149,12 +2163,12 @@ const extras = (() => {
     if (count >= next){ count = 0; next = Math.round(R(4, 7)); return true; }
     return false;
   }
-  function celebrate(title, sub){
+  function celebrate(title, sub, cls){
     if (celebrating) return; celebrating = true;
     const layer = document.getElementById("celebrate");
     charsLayer.style.transition = "opacity .6s"; charsLayer.style.opacity = "0";   // いつものキャラクターは一時的に隠す
     layer.innerHTML = "";
-    const banner = document.createElement("div"); banner.className = "cbBanner";
+    const banner = document.createElement("div"); banner.className = "cbBanner" + (cls ? " " + cls : "");
     banner.innerHTML = `<div class="cbTitle"></div><div class="cbSub"></div>`;
     banner.querySelector(".cbTitle").textContent = title || ""; banner.querySelector(".cbSub").textContent = sub || "";
     if (title) layer.appendChild(banner);   // ひみつのお祝いは文字なし
@@ -2188,7 +2202,22 @@ const extras = (() => {
     setTimeout(() => { charsLayer.style.opacity = "1"; }, 6600);
     setTimeout(() => { layer.innerHTML = ""; celebrating = false; }, 8200);
   }
-  function secret(){ celebrate(); }   // 文字は出さず、みんな集合と花吹雪だけ
+  function secret(){ celebrate(); }
+
+  /* ---------- ロゴを押すと「祝 開教80周年」のお祝い ---------- */
+  const logoEl = document.getElementById("logo");
+  function anniversary(){
+    if (celebrating) return;
+    logoEl.animate([{transform:"scale(1) rotate(0)"}, {transform:"scale(1.35) rotate(-8deg)", offset:.3},
+      {transform:"scale(1.25) rotate(8deg)", offset:.6}, {transform:"scale(1) rotate(0)"}], {duration:1200, easing:"ease-in-out"});
+    celebrate("祝 開教80周年", "これまでの歩みに、心からの感謝をこめて", "anniv");
+    // 金と紅白の花火
+    for (let k = 0; k < (mobile() ? 6 : 9); k++){
+      setTimeout(() => burst(R(.12, .88) * innerWidth, R(.12, .5) * innerHeight, mobile() ? 16 : 22, R(90, 150),
+        ["✦", "✧", "❀", "●", "✿"]), 300 + k * 420);
+    }
+  }
+  logoEl.addEventListener("click", e => { e.stopPropagation(); anniversary(); });   // 文字は出さず、みんな集合と花吹雪だけ
 
   /* ---------- ⑥-1 わたしの感謝ノート ---------- */
   const note = document.getElementById("note");
@@ -2270,6 +2299,7 @@ const extras = (() => {
     "画面を長押しすると、木に感謝を送れます",
     mobile() ? "スマホを傾けると、景色が動きます" : "マウスを動かすと、景色が動きます",
     "「わたしの感謝ノート」で、届けた言葉を見返せます",
+    "右上のロゴにふれると、開教80周年のお祝いが始まります",
     "？ あそびかた で、遊び方を確認できます",
   ];
   let tipNo = 0, lastAct = performance.now();
