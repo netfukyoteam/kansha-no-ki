@@ -539,7 +539,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <ul class="helpList">
       <li><span class="hi">🌳</span><div><b>皆さまの感謝で育つ木</b><br>感謝が集まるほど、木に「しるし」が増え、木もだんだん大きく育っていきます。</div></li>
       <li><span class="hi">🍃</span><div><b>木の「しるし」にふれる</b><br>木のまわりに増えていく「しるし」にふれると、その感謝の言葉が読めます。木が育つと、しるしの姿も変わります。</div></li>
-      <li><span class="hi">🕊️</span><div><b>感謝を投稿する</b><br>いただいた感謝を投稿すると、あなたの「しるし」がすぐに木に加わります（皆さまへの表示は、確認のあとになります）。</div></li>
+      <li><span class="hi">🕊️</span><div><b>感謝を投稿する</b><br>いただいた感謝を投稿すると、あなたの「しるし」がすぐに木に加わります。</div></li>
       <li><span class="hi">🐢</span><div><b>キャラクターにふれる</b><br>木のまわりにいるキャラクターにふれると、動いておしゃべりします。木が育つと、出会える仲間も変わるかも…？</div></li>
       <li><span class="hi">✨</span><div><b>画面を長押しする</b><br>光がたまり、指をはなすと木に感謝を送れます。長く押すほど大きな光になります。</div></li>
       <li><span class="hi">📱</span><div><b>傾ける・マウスを動かす</b><br>景色が少し動いて、奥行きが楽しめます。</div></li>
@@ -1883,9 +1883,11 @@ function loop(){
    サーバー（Google Apps Script）との通信
    ========================================================== */
 let approvedTotal = 0;
+let approvedMine = new Set();   // 自分の投稿のうち承認済みのもの（配信される一覧はランダムな一部なので、別に問い合わせる）
+function approvedIds(){ const ids = new Set(approved.map(a => a.id)); approvedMine.forEach(id => ids.add(id)); return ids; }
 /* しるしの数＝承認済みの件数＋自分のまだ承認されていない投稿 */
 function totalCount(){
-  const ids = new Set(approved.map(a => a.id));
+  const ids = approvedIds();
   return approvedTotal + myPosts().filter(p => !ids.has(p.id)).length;
 }
 async function fetchApproved(){
@@ -1894,9 +1896,11 @@ async function fetchApproved(){
     approvedTotal = +(params.get("demoCount") || 48);   // 見本用（?demoCount=200 などで増えた様子を確認できます）
   } else {
     try {
-      const r = await fetch(CONFIG.API_URL + "?t=" + Date.now());
+      const mine = myPosts().map(p => p.id).filter(id => !approvedMine.has(id)).slice(-30);   // まだ承認を確かめていない自分の投稿
+      const r = await fetch(CONFIG.API_URL + "?t=" + Date.now() + (mine.length ? "&mine=" + encodeURIComponent(mine.join(",")) : ""));
       const j = await r.json();
       if (Array.isArray(j.items)){ approved = j.items; approvedTotal = typeof j.total === "number" ? j.total : j.items.length; }
+      if (Array.isArray(j.mine)) j.mine.forEach(id => approvedMine.add(String(id)));
     } catch(e){ /* 通信失敗時は前回の一覧のまま */ }
   }
   marks.update(totalCount());
@@ -2842,7 +2846,7 @@ const extras = (() => {
   let fruitShown = false;
   function checkFruits(){
     if (fruitShown) return false;
-    const ids = new Set(approved.map(a => a.id)), done = new Set(notified());
+    const ids = approvedIds(), done = new Set(notified());
     const ripe = myPosts().filter(p => ids.has(p.id) && !done.has(p.id)).sort((a, b) => b.ts - a.ts);
     if (!ripe.length) return false;
     fruitShown = true;
