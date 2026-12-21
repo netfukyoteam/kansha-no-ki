@@ -110,10 +110,10 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
 
 /* ---------- 感謝の言葉 ---------- */
 #messages{position:fixed;inset:0;z-index:3;pointer-events:none}
-.msg{position:absolute;max-width:min(330px,74vw);padding:14px 18px 12px;border-radius:16px;
+.msg{position:absolute;max-width:min(360px,74vw);color:#263022;padding:14px 18px 12px;border-radius:16px;
   background:var(--paper);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   box-shadow:0 10px 30px rgba(40,55,25,.18);font-family:var(--serif);
-  font-size:clamp(14px,1.7vw,17px);line-height:1.8;letter-spacing:.04em;
+  font-size:clamp(15px,1.75vw,19px);line-height:1.8;letter-spacing:.04em;
   opacity:0;will-change:opacity,filter,transform;word-break:break-word}
 .msg{border:1px solid var(--line,rgba(255,255,255,.6))}
 body.s1{--paper:rgba(246,252,250,.9);--line:rgba(150,200,190,.55)}
@@ -122,7 +122,7 @@ body.s3{--paper:rgba(238,247,255,.88);--line:rgba(140,190,235,.6)}
 body.s4{--paper:rgba(232,244,230,.9);--line:rgba(90,140,90,.55)}
 body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .msg .name{display:block;margin-top:4px;text-align:right;font-family:var(--sans);
-  font-size:.78em;color:#6b7560;letter-spacing:.08em}
+  font-size:.84em;color:#4f5a46;letter-spacing:.08em}
 .msg.mine{background:rgba(255,248,225,.92);box-shadow:0 0 0 2px rgba(216,165,58,.55),0 12px 34px rgba(160,120,30,.25)}
 .msg.mine::before{content:"あなたの感謝";position:absolute;top:-10px;left:14px;padding:1px 10px;border-radius:99px;
   background:var(--gold);color:#fff;font-family:var(--sans);font-size:11px;letter-spacing:.1em;z-index:3}
@@ -155,7 +155,16 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 #hint{position:fixed;left:50%;bottom:96px;z-index:6;transform:translateX(-50%);opacity:0;pointer-events:none;white-space:nowrap;
   padding:8px 16px;border-radius:99px;background:rgba(255,253,246,.92);font-size:13px;color:#4c5642;letter-spacing:.06em;
   box-shadow:0 6px 18px rgba(40,55,25,.18)}
-@media (max-width:640px){#hint{bottom:86px;font-size:12px}}
+#hint{left:24px;top:124px;bottom:auto;transform:none}   /* 見出しの下に出して、キャラクターやボタンと重ならないように */
+@media (max-width:640px){#hint{left:50%;transform:translateX(-50%);bottom:auto;top:206px;font-size:12px;white-space:normal;width:max-content;max-width:88vw;text-align:center}}
+.tapHint{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-50%)}
+.tapHint i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid rgba(255,226,120,.95);
+  box-shadow:0 0 12px rgba(255,226,120,.9);animation:tapRing 1.4s ease-out infinite}
+.tapHint b{position:absolute;left:14px;top:10px;font-size:30px;animation:tapFinger 1.4s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.tapHint span{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap;padding:4px 12px;border-radius:99px;
+  background:rgba(255,253,246,.95);font-size:13px;color:#3d4634;letter-spacing:.06em;box-shadow:0 4px 12px rgba(40,55,25,.2)}
+@keyframes tapRing{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes tapFinger{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-6px)}}
 
 /* ---------- キャラクター ---------- */
 #chars{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -171,6 +180,7 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .say{position:fixed;z-index:7;transform:translate(-50%,-100%);padding:8px 14px;border-radius:16px;background:#fffdf6;
   color:#3d4634;font-family:var(--sans);font-size:clamp(13px,1.5vw,15px);letter-spacing:.06em;white-space:nowrap;pointer-events:none;
   box-shadow:0 6px 18px rgba(40,55,25,.22);border:2px solid #f1d78a}
+.say small{display:block;font-size:11px;color:#8a7a3a;letter-spacing:.12em;margin-bottom:1px}
 .say::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:8px solid transparent;
   border-top-color:#fffdf6;border-bottom:0}
 .spark{position:fixed;z-index:7;pointer-events:none;font-size:16px;line-height:1;transform:translate(-50%,-50%)}
@@ -197,6 +207,10 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
   border-radius:16px;padding:8px 12px;box-shadow:0 6px 20px rgba(40,55,25,.12)}
 #logo img{height:62px;width:auto;display:block}
 @media (max-width:640px){#logo{top:12px;right:12px;padding:6px 8px;border-radius:12px}#logo img{height:44px}}
+#logo.glow{animation:logoGlow 1.6s ease-out 4}
+@keyframes logoGlow{0%{box-shadow:0 0 0 0 rgba(240,190,60,.85)}100%{box-shadow:0 0 0 18px rgba(240,190,60,0)}}
+#logoTip{position:fixed;z-index:25;padding:5px 12px;border-radius:99px;background:rgba(255,253,246,.96);color:#7a5a12;font-size:12px;letter-spacing:.08em;
+  box-shadow:0 4px 12px rgba(40,55,25,.2);pointer-events:none;white-space:nowrap}
 
 
 /* ---------- オープニング ---------- */
@@ -204,14 +218,15 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
   background:linear-gradient(to bottom,#bfe2fa 0%,#dff1fc 38%,#f8fbf3 68%,#e6f3d6 100%);transition:opacity 1.2s ease}
 #opening.hide{opacity:0;pointer-events:none}
 #opening canvas{position:absolute;inset:0;width:100%;height:100%}
-#opening .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#fffdf0,#fff7d6 40%,rgba(255,250,230,0) 75%);opacity:0}
+#opening .opReal{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:50% 60%;opacity:0;z-index:2}
+#opening .flash{z-index:3;position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#fffdf0,#fff7d6 40%,rgba(255,250,230,0) 75%);opacity:0}
 .opCopy{position:absolute;left:0;right:0;top:12%;text-align:center;color:#2f5530;font-family:var(--serif);pointer-events:none}
 .opLead{font-size:clamp(14px,2vw,19px);letter-spacing:.35em;opacity:0;color:#3f6a3c;text-shadow:0 0 12px rgba(255,255,255,.95)}
 .opTitle{margin-top:18px;font-size:clamp(44px,8vw,92px);font-weight:600;letter-spacing:.32em;text-indent:.32em;
   text-shadow:0 0 18px rgba(255,255,255,1),0 0 34px rgba(255,236,160,.85),0 2px 2px rgba(255,255,255,.9)}
 .opTitle span{display:inline-block;opacity:0}
 .opSub{margin-top:14px;font-size:clamp(13px,1.8vw,17px);letter-spacing:.3em;opacity:0;color:#4a6b45;text-shadow:0 0 10px rgba(255,255,255,.95)}
-.opLogo{position:absolute;right:24px;top:20px;left:auto;transform:translateX(-50%);opacity:0;background:rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(60,90,50,.15);
+.opLogo{position:absolute;z-index:4;right:24px;top:20px;left:auto;transform:translateX(-50%);opacity:0;background:rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(60,90,50,.15);
   border-radius:14px;padding:8px 14px}
 .opLogo img{height:clamp(40px,7vh,64px);display:block}
 #opSkip{position:absolute;right:22px;bottom:22px;border:1px solid rgba(70,100,60,.35);background:rgba(255,255,255,.6);
@@ -236,6 +251,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
   color:#5a4214;padding:6px 14px;border-radius:99px;background:rgba(255,250,228,.92);box-shadow:0 6px 16px rgba(120,90,20,.2)}
 #celebrate,#charpop{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .cbChar{position:absolute;bottom:0;transform:translate(-50%,120%);filter:drop-shadow(0 8px 10px rgba(40,60,20,.3))}
+.joyGlow{position:fixed;left:50%;top:45%;width:min(90vw,720px);aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(circle,rgba(255,246,200,.75),rgba(255,236,150,.25) 45%,rgba(255,236,150,0) 70%)}
+.joyBit{position:fixed;left:0;top:0;z-index:6;pointer-events:none;text-shadow:0 0 6px rgba(255,255,255,.9)}
+.joyBit.leaf{border-radius:0 80% 0 80%;box-shadow:0 0 4px rgba(255,255,255,.6)}
 .petal{position:absolute;top:0;text-shadow:0 0 6px rgba(255,255,255,.9)}
 .cbBanner{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;padding:16px 30px;border-radius:22px;
   background:rgba(255,252,240,.95);box-shadow:0 14px 40px rgba(120,90,20,.25);border:2px solid #f1d78a;opacity:0;white-space:nowrap}
@@ -258,6 +277,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .introSay::before{content:"";position:absolute;left:-12px;bottom:22px;border:10px solid transparent;border-right-color:#cfe0b4;border-left:0}
 .introSay b{display:block;font-size:13px;color:#7a8a5a;letter-spacing:.08em;margin-bottom:2px}
 .introDots{display:flex;justify-content:center;gap:8px;margin:4px 0 12px}
+@media (max-width:640px){
+  .introStage{flex-direction:column;align-items:center;gap:12px;min-height:0}
+  .introStage img{width:96px}
+  .introSay{width:100%;margin-bottom:0;min-height:7em}
+  .introSay::before{left:50%;top:-12px;bottom:auto;transform:translateX(-50%);border:10px solid transparent;border-bottom-color:#cfe0b4;border-top:0}
+}
 .introDots i{width:8px;height:8px;border-radius:50%;background:#d8e2c6}
 .introDots i.on{background:#7fb069}
 .noteCard,.helpCard{max-height:86vh;display:flex;flex-direction:column}
@@ -275,7 +300,9 @@ body.uiPause #messages{visibility:hidden}   /* 説明・ノート・投稿画面
 .helpList .hi{font-size:22px;line-height:1.3;flex:0 0 28px;text-align:center}
 .helpList b{color:#2f3a2c}
 @media (max-width:640px){
-  .sideBtns{left:auto;right:12px;bottom:auto;top:76px;flex-direction:column;align-items:flex-end;gap:6px}
+  .sideBtns{left:auto;right:12px;bottom:auto;top:132px;flex-direction:row;align-items:center;gap:6px}
+  .brand{max-width:calc(100vw - 112px);padding:8px 12px}
+  .brand .tagline{font-size:12px;line-height:1.5}
   .sideBtns button{padding:7px 12px;font-size:12px}
   .cbBanner{top:18%;padding:12px 18px}
 }
@@ -384,17 +411,23 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
 .brand{pointer-events:auto;background:rgba(255,253,246,.88);padding:10px 18px;border-radius:16px}
 .brand h1{font-family:var(--serif);font-weight:600;font-size:clamp(20px,2.6vw,28px);letter-spacing:.2em}
-.brand p{font-size:13px;color:#5d6852;margin-top:2px;letter-spacing:.06em}
-.dots{display:flex;gap:6px;margin-top:6px}
+.brand .tagline{font-family:var(--serif);font-size:clamp(13px,1.2vw,15px);color:#33402c;margin-top:4px;letter-spacing:.06em;line-height:1.6}
+.brand .tagline b{color:#a5222a;font-weight:600;margin-right:2px}
+.stageRow{display:flex;align-items:center;gap:10px;margin-top:6px}
+#stageLabel{font-size:12px;color:#5d6852;letter-spacing:.08em}
+.dots{display:flex;gap:6px}
 .dots i{width:9px;height:9px;border-radius:50%;background:#d4dac8}
 .dots i.done{background:var(--accent)}
 .dots i.now{background:var(--gold);box-shadow:0 0 0 3px rgba(216,165,58,.3)}
 
 /* ---------- 投稿ボタン ---------- */
 #openForm{position:fixed;right:24px;bottom:24px;z-index:5;border:0;cursor:pointer;
-  padding:16px 26px;border-radius:99px;background:linear-gradient(135deg,#8fae55,#5f8a3a);
-  color:#fff;font-family:var(--sans);font-size:16px;letter-spacing:.12em;
-  box-shadow:0 10px 28px rgba(70,100,30,.35);transition:transform .2s;white-space:nowrap}
+  padding:18px 32px;border-radius:99px;background:linear-gradient(135deg,#5f9a2e,#3f6f1f);border:2px solid rgba(255,255,255,.9);
+  color:#fff;font-family:var(--sans);font-size:17px;font-weight:600;letter-spacing:.12em;text-shadow:0 1px 2px rgba(0,0,0,.25);
+  box-shadow:0 10px 28px rgba(50,80,20,.45);transition:transform .2s;white-space:nowrap}
+#openForm.invite{animation:invite 3.2s ease-in-out infinite}
+@keyframes invite{0%,70%,100%{box-shadow:0 10px 28px rgba(50,80,20,.45),0 0 0 0 rgba(255,226,120,0)}
+  80%{box-shadow:0 10px 28px rgba(50,80,20,.45),0 0 0 10px rgba(255,226,120,.55)}90%{box-shadow:0 10px 28px rgba(50,80,20,.45),0 0 0 20px rgba(255,226,120,0)}}
 #openForm:hover{transform:translateY(-2px)}
 #openForm span{margin-right:6px}
 
@@ -428,7 +461,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 
 @media (max-width:640px){
   header{padding:12px}
-  #openForm{right:50%;transform:translateX(50%);bottom:18px}
+  #openForm{right:50%;transform:translateX(50%);bottom:18px;padding:16px 26px;font-size:16px}
   #openForm:hover{transform:translateX(50%)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -497,8 +530,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 <header>
   <div class="brand">
     <h1>感謝の木</h1>
-    <p id="stageLabel">&nbsp;</p>
-    <div class="dots" id="dots"></div>
+    <p class="tagline"><b>開教80周年</b>　教祖様・教母様への感謝を、みんなで一本の木に</p>
+    <div class="stageRow"><div class="dots" id="dots"></div><span id="stageLabel">&nbsp;</span></div>
     <div id="soon">✨ もうすぐ木が育ちそう…</div>
   </div>
 </header>
@@ -701,7 +734,7 @@ let curStage = 0;
 function setLabel(i){
   const y = now.getFullYear(), m = now.getMonth() + 1;
   curStage = i;
-  document.getElementById("stageLabel").textContent = `皆さまの感謝で育つ木 ・ ${CONFIG.STAGE_NAMES[i]}`;
+  document.getElementById("stageLabel").textContent = `いまの木：${CONFIG.STAGE_NAMES[i]}`;
   document.body.className = "s" + (i + 1);
   const dots = document.getElementById("dots"); dots.innerHTML = "";
   CONFIG.IMAGES.forEach((_, k) => {
@@ -1419,9 +1452,12 @@ const chars = (() => {
   const turn = {kame:0, chizuru:0, nezuo:0, kijiemon:0, sakura:0};
   const who = img => img.startsWith("kame") ? "kame" : img.startsWith("chizuru") ? "chizuru" : img.startsWith("kiji") ? "kijiemon" : img.startsWith("sakura") ? "sakura" : "nezuo";
   let sayEl = null, sayTimer = 0;
-  function say(text, x, y){
+  const NAMES = {kame:"亀吉", chizuru:"知鶴", nezuo:"ネズオ", kijiemon:"きじえもん", sakura:"さくら"};
+  function say(text, x, y, k){
     if (sayEl) sayEl.remove();
-    sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.textContent = text;
+    sayEl = document.createElement("div"); sayEl.className = "say";
+    if (k && NAMES[k]){ const nm = document.createElement("small"); nm.textContent = NAMES[k]; sayEl.appendChild(nm); }   // だれが話しているか分かるように名前を添える
+    sayEl.appendChild(document.createTextNode(text));
     document.body.appendChild(sayEl);
     const w = sayEl.offsetWidth;
     sayEl.style.left = Math.max(w / 2 + 8, Math.min(innerWidth - w / 2 - 8, x)) + "px";
@@ -1458,18 +1494,18 @@ const chars = (() => {
       el.inner.animate([{transform:"translateY(0) scaleX(1)"}, {transform:"translateY(-30%) scaleX(-1)", offset:.35},
         {transform:"translateY(-30%) scaleX(1)", offset:.55}, {transform:"translateY(0) scaleY(.92)", offset:.8}, {transform:"translateY(0)"}],
         {duration:900, easing:"ease-out"});
-      say(line, r.left + r.width / 2, r.top - r.height * .1);
+      say(line, r.left + r.width / 2, r.top - r.height * .1, k);
     } else if (t === "fly"){
       // 空中でくるりと宙返り
       el.inner.animate([{transform:"rotate(0) scale(1)"}, {transform:"rotate(-180deg) scale(1.15)", offset:.5}, {transform:"rotate(-360deg) scale(1)"}],
         {duration:900, easing:"ease-in-out"});
-      say(line, e.clientX, r.top - 6);
+      say(line, e.clientX, r.top - 6, k);
     } else {
       // 顔をのぞかせているときは、うれしそうに揺れる
       el.inner.animate([{transform:"rotate(0) scale(1)"}, {transform:"rotate(-10deg) scale(1.12)", offset:.25},
         {transform:"rotate(10deg) scale(1.12)", offset:.5}, {transform:"rotate(-6deg) scale(1.06)", offset:.75}, {transform:"rotate(0) scale(1)"}],
         {duration:900, easing:"ease-in-out"});
-      say(line, r.left + r.width / 2, r.top - 6);
+      say(line, r.left + r.width / 2, r.top - 6, k);
     }
   }
 
@@ -1738,7 +1774,13 @@ const marks = (() => {
       });
       return best;
     },
-    setHover(i){ hover = i; }
+    setHover(i){ hover = i; },
+    // i 番目の「しるし」の画面上の位置（ふれてみてね の案内用）
+    pos(i){
+      const p = list[i]; if (!p) return null;
+      const rect = cv.getBoundingClientRect(), k = rect.width / (cv.offsetWidth || 1), g = geom();
+      return {x: rect.left + (g.ox + p.u * g.dw) * k, y: rect.top + (g.oy + p.v * g.dh) * k};
+    }
   };
 })();
 
@@ -1789,8 +1831,9 @@ function showHint(){
   let shown = false; try { shown = !!localStorage.getItem("kanshaHint"); } catch(e){}
   if (shown || !marks.count()) return;
   const h = document.getElementById("hint");
-  h.animate([{opacity:0, transform:"translate(-50%,8px)"}, {opacity:1, transform:"translate(-50%,0)", offset:.12},
-    {opacity:1, transform:"translate(-50%,0)", offset:.88}, {opacity:0, transform:"translate(-50%,-6px)"}], {duration:7000, fill:"forwards"});
+  const hx = innerWidth <= 640 ? "-50%" : "0px";   // スマホは中央、パソコンは左寄せ
+  h.animate([{opacity:0, transform:`translate(${hx},8px)`}, {opacity:1, transform:`translate(${hx},0)`, offset:.12},
+    {opacity:1, transform:`translate(${hx},0)`, offset:.88}, {opacity:0, transform:`translate(${hx},-6px)`}], {duration:7000, fill:"forwards"});
   try { localStorage.setItem("kanshaHint", "1"); } catch(e){}
 }
 
@@ -1983,6 +2026,7 @@ document.getElementById("form").addEventListener("submit", async e => {
 
   // 本人の画面にはすぐ表示する
   toast("ありがとうございます。<br>あなたの感謝が木に届きました。", 2600);
+  treeJoy();
   setTimeout(() => spawn({...post, mine:true}, true), 2400);
   priority.push({...post, mine:true});
   setTimeout(() => marks.update(totalCount()), 1200);   // 自分のしるしが木に加わる
@@ -2219,17 +2263,50 @@ const opening = (() => {
     anim(root.querySelector(".opLogo"), [{opacity:0, transform:"translateY(-8px)"}, {opacity:1, transform:"none"}], 4.2, 1);
     setTimeout(close, reduce ? 3500 : 6400);
   }
-  function close(){
+  function close(){   // 育った木が、そのまま本画面の木（絵）に変わる
     if (ended) return; ended = true;
-    root.querySelector(".flash").animate([{opacity:0}, {opacity:.95, offset:.4}, {opacity:0}], {duration:1300, easing:"ease-in-out"});
-    setTimeout(() => { root.classList.add("hide"); finish(); }, 450);
-    setTimeout(() => root.remove(), 1800);
+    const real = document.createElement("img"); real.className = "opReal"; real.src = CONFIG.IMAGES[STAGE]; real.alt = "";
+    root.appendChild(real);
+    root.querySelector(".flash").animate([{opacity:0}, {opacity:.8, offset:.35}, {opacity:0}], {duration:1400, easing:"ease-in-out"});
+    root.querySelector(".opCopy").animate([{opacity:1}, {opacity:0}], {duration:700, fill:"forwards"});
+    real.animate([{opacity:0, filter:"blur(8px) brightness(1.2)"}, {opacity:1, filter:"none"}], {duration:1400, delay:200, easing:"ease-out", fill:"forwards"});
+    setTimeout(() => finish(), 1300);                       // 本画面の木が下で描き始める
+    setTimeout(() => root.classList.add("hide"), 3600);     // 本画面の木が出そろってから、そっと消える
+    setTimeout(() => root.remove(), 5000);
   }
   root.addEventListener("click", close);
   addEventListener("resize", () => { if (!ended) setup(); });
   setup(); requestAnimationFrame(frame); timeline();
   return {done};
 })();
+
+/* ---------- 投稿すると、木がふわっと揺れて光り、その段階の葉や花びらが舞う ---------- */
+function treeJoy(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const wrap = document.getElementById("treeWrap"), W = innerWidth, H = innerHeight;
+  const R = (a, b) => a + Math.random() * (b - a);
+  wrap.animate([{transform:"scale(1)", filter:"brightness(1)"}, {transform:"scale(1.025) rotate(.4deg)", filter:"brightness(1.18) saturate(1.1)", offset:.25},
+    {transform:"scale(1.01) rotate(-.4deg)", filter:"brightness(1.1)", offset:.55}, {transform:"scale(1)", filter:"brightness(1)"}], {duration:2200, easing:"ease-in-out"});
+  const glow = document.createElement("div"); glow.className = "joyGlow"; document.body.appendChild(glow);
+  glow.animate([{opacity:0, transform:"translate(-50%,-50%) scale(.6)"}, {opacity:1, transform:"translate(-50%,-50%) scale(1)", offset:.3}, {opacity:0, transform:"translate(-50%,-50%) scale(1.25)"}],
+    {duration:2400, easing:"ease-out"}).onfinish = () => glow.remove();
+  // 段階ごとに舞うもの：光の粒／若葉／葉／花びら／金のきらめきと葉
+  const KIND = [["✦", "✧"], ["leaf"], ["leaf"], ["❀", "✿"], ["✦", "leaf"]][STAGE] || ["✦"];
+  const COLS = [["#f6c84a", "#fff1b0"], ["#9fd35a", "#c8ea8a"], ["#6faa3c", "#9fd35a"], ["#ff9fb8", "#ffd1dc", "#ffffff"], ["#f6c84a", "#d93a2f", "#8fc04a"]][STAGE] || ["#f6c84a"];
+  const n = innerWidth < 700 ? 18 : 30;
+  for (let i = 0; i < n; i++){
+    const k = KIND[i % KIND.length], el = document.createElement("span"); el.className = "joyBit";
+    const col = COLS[i % COLS.length];
+    if (k === "leaf"){ el.classList.add("leaf"); el.style.background = col; el.style.width = R(10, 16) + "px"; el.style.height = R(6, 9) + "px"; }
+    else { el.textContent = k; el.style.color = col; el.style.fontSize = R(12, 20) + "px"; }
+    document.body.appendChild(el);
+    const x0 = W * .5 + R(-.16, .16) * W, y0 = H * R(.32, .5), a = R(-Math.PI * .95, -Math.PI * .05), d = R(80, 220);
+    const x1 = x0 + Math.cos(a) * d, y1 = y0 + Math.sin(a) * d, x2 = x1 + R(-60, 60), y2 = y1 + R(120, 260);
+    el.animate([{transform:`translate(${x0}px,${y0}px) rotate(0) scale(.4)`, opacity:0},
+      {transform:`translate(${x1}px,${y1}px) rotate(${R(90, 240)}deg) scale(1)`, opacity:1, offset:.35},
+      {transform:`translate(${x2}px,${y2}px) rotate(${R(300, 600)}deg) scale(.9)`, opacity:0}], {duration:R(2200, 3200), delay:R(0, 400), easing:"cubic-bezier(.2,.7,.4,1)", fill:"both"}).onfinish = () => el.remove();
+  }
+}
 
 /* ==========================================================
    ④ 長押しで感謝を送る ／ 傾けると景色が動く
@@ -2871,12 +2948,13 @@ const extras = (() => {
   ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => lastAct = performance.now()));
   function showTip(text){
     const h = document.getElementById("hint"); h.textContent = text;
-    h.animate([{opacity:0, transform:"translate(-50%,8px)"}, {opacity:1, transform:"translate(-50%,0)", offset:.1},
-      {opacity:1, transform:"translate(-50%,0)", offset:.88}, {opacity:0, transform:"translate(-50%,-6px)"}], {duration:6000, fill:"forwards"});
+    const hx = innerWidth <= 640 ? "-50%" : "0px";
+    h.animate([{opacity:0, transform:`translate(${hx},8px)`}, {opacity:1, transform:`translate(${hx},0)`, offset:.1},
+      {opacity:1, transform:`translate(${hx},0)`, offset:.88}, {opacity:0, transform:`translate(${hx},-6px)`}], {duration:6000, fill:"forwards"});
   }
   function startTips(){
     setTimeout(function next(){
-      const open = document.querySelector("#modal.open, #detail.open, #note.open, #help.open");
+      const open = document.querySelector("#modal.open, #detail.open, #note.open, #help.open, #intro.open");
       if (!open && document.visibilityState === "visible"){ const list = TIPS(); showTip(list[tipNo++ % list.length]); }
       setTimeout(next, performance.now() - lastAct < 8000 ? 30000 : 16000);   // 操作していないときは少し多めに
     }, 2500);
@@ -3012,8 +3090,47 @@ const extras = (() => {
     return new Promise(res => { introDone = res; setTimeout(openIntro, 700); });
   }
 
+  /* 投稿したことのない人には、投稿ボタンをときどき光らせる */
+  function invitePost(){
+    const b = document.getElementById("openForm");
+    if (myPosts().length === 0) b.classList.add("invite");
+    b.addEventListener("click", () => b.classList.remove("invite"), {once:true});
+  }
+  /* まだ「しるし」にふれたことのない人に、1つを指さして「ふれてみてね」 */
+  let tapEl = null;
+  function tapHint(){
+    let done = false; try { done = !!localStorage.getItem("kanshaTapped"); } catch(e){}
+    if (done || marks.count() === 0) return;
+    const cx = innerWidth / 2, cy = innerHeight * .45;
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < marks.count(); i++){ const p = marks.pos(i); if (!p) continue;
+      if (p.y < 160 || p.y > innerHeight - 160) continue;
+      const d = Math.hypot(p.x - cx, p.y - cy); if (d < bd){ bd = d; best = i; } }
+    const p = marks.pos(best); if (!p) return;
+    tapEl = document.createElement("div"); tapEl.className = "tapHint";
+    tapEl.innerHTML = "<i></i><b>👆</b><span>ふれてみてね</span>";
+    tapEl.style.left = p.x + "px"; tapEl.style.top = p.y + "px"; document.body.appendChild(tapEl);
+    tapEl.animate([{opacity:0}, {opacity:1}], {duration:500, fill:"forwards"});
+    setTimeout(endTap, 9000);
+  }
+  function endTap(){ if (!tapEl) return; const t = tapEl; tapEl = null; t.animate([{opacity:1}, {opacity:0}], {duration:400, fill:"forwards"}).onfinish = () => t.remove(); }
+  /* ロゴが押せると気づかせる：1日1回、光の輪と「ふれてみてね」 */
+  function logoGlow(){
+    const day = new Date().toDateString(); let last = ""; try { last = localStorage.getItem("kanshaLogoDay") || ""; } catch(e){}
+    if (last === day) return;
+    try { localStorage.setItem("kanshaLogoDay", day); } catch(e){}
+    const lg = document.getElementById("logo"); lg.classList.add("glow");
+    const r = lg.getBoundingClientRect(), tip = document.createElement("div"); tip.id = "logoTip"; tip.textContent = "ふれるとお祝い！";
+    document.body.appendChild(tip); tip.style.top = (r.bottom + 6) + "px"; tip.style.right = (innerWidth - r.right) + "px";
+    tip.animate([{opacity:0, transform:"translateY(-4px)"}, {opacity:1, transform:"none", offset:.1}, {opacity:1, offset:.85}, {opacity:0}], {duration:6400, fill:"forwards"}).onfinish = () => tip.remove();
+    setTimeout(() => lg.classList.remove("glow"), 6500);
+  }
+
   async function onArrive(){
     await firstIntro();
+    invitePost();
+    setTimeout(tapHint, 2500);
+    setTimeout(logoGlow, 8000);
     startSoon();
     const line = visit();
     const fruit = checkFruits();
@@ -3025,7 +3142,7 @@ const extras = (() => {
     _secret: () => secret(), _anniv: () => anniversary(),   // 確認用
     startTips,
     tick(){},          // キャラクターにふれたときは数えない
-    fromMark(){},      // 感謝の言葉を読んだときも数えない
+    fromMark(){ try { localStorage.setItem("kanshaTapped", "1"); } catch(e){} endTap(); },   // 言葉を読んだら「ふれてみてね」はもう出さない（ひみつの回数には数えない）
     afterDetail(){},
     afterPost,
   };
