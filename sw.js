@@ -2,7 +2,7 @@
 // ・ページ本体（index.html）は「まずネットから最新を取り、つながらない時だけ保存版」
 // ・画像は「保存版をすぐ表示し、裏で最新に更新」
 // ・投稿の送受信（Google Apps Script）には一切触れない
-const VERSION = "kansha-v1";
+const VERSION = "kansha-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./images/stage1.jpg", "./images/stage2.jpg", "./images/stage3.jpg", "./images/stage4.jpg", "./images/stage5.jpg",
   "./images/chars/logo.png", "./images/icons/icon-192.png"];
