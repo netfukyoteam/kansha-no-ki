@@ -1344,6 +1344,7 @@ const chars = (() => {
     const inner = document.createElement("div"); inner.className = "charInner" + (spec.anim ? " " + spec.anim : "");
     const im = document.createElement("img"); im.src = IMG(spec.img); im.alt = ""; im.draggable = false;
     im.addEventListener("click", e => { e.stopPropagation(); tap(wrap, e); });
+    if (spec.type === "ground") im.addEventListener("load", () => { if (els.includes(wrap)) place(); }, {once:true});   // 幅が分かってから、ボタンを避けて置き直す
     inner.appendChild(im); wrap.appendChild(inner); layer.appendChild(wrap);
     wrap.spec = spec; wrap.inner = inner;
     return wrap;
@@ -1354,6 +1355,11 @@ const chars = (() => {
     // スマホは画面が細いので、地面の仲間を左右に等間隔で並べる（重ならないように）
     const grounds = els.filter(e => e.spec.type === "ground").sort((a, b) => a.spec.u - b.spec.u);
     const slotX = new Map(grounds.map((e, k) => [e, innerWidth * (grounds.length === 1 ? .5 : .12 + .76 * k / (grounds.length - 1))]));
+    // 画面下のボタン（感謝ノート・あそびかた・投稿する）にかぶらないように
+    const obs = [...document.querySelectorAll("#openForm, .sideBtns")].map(e => e.getBoundingClientRect())
+      .filter(r => r.width && r.top > innerHeight * .5).map(r => ({l:r.left - 22, r:r.right + 22, t:r.top - 6, b:r.bottom}));   // 揺れても届かないよう左右は広めに
+    const placed = [];
+    const hit = (a, b) => !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
     els.forEach(el => {
       const s = el.spec, hpx = sizeOf(s.h);
       el.style.height = hpx + "px";
@@ -1362,6 +1368,17 @@ const chars = (() => {
         if (mobile()) x = slotX.get(el);
         x = Math.max(hpx * .45, Math.min(innerWidth - hpx * .45, x));
         y = Math.min(y, btnTop);
+        const w = el.offsetWidth || hpx * .8;
+        const sink = hpx * .15;   // 足もとの影や揺れのぶん、絵は少し下にはみ出す
+        const box = (x, y) => ({l:x - w / 2, r:x + w / 2, t:y - hpx, b:y + sink});
+        for (const o of obs){
+          if (!hit(box(x, y), o)) continue;
+          // まず横にずらす（ボタンの内側へ）。ずらすとほかの仲間とぶつかる・画面外に出るときは、ボタンの上に立たせる
+          const nx = (o.l + o.r) / 2 < innerWidth / 2 ? o.r + w / 2 : o.l - w / 2;
+          const ok = !mobile() && nx - w / 2 >= 0 && nx + w / 2 <= innerWidth && !placed.some(p => hit(box(nx, y), p)) && !obs.some(q => hit(box(nx, y), q));
+          if (ok) x = nx; else y = Math.min(y, o.t - sink);
+        }
+        placed.push(box(x, y));
         el.style.left = x + "px"; el.style.top = y + "px";
       }
       if (s.type === "peek"){
@@ -1413,6 +1430,7 @@ const chars = (() => {
   function walk(el){
     const s = el.spec, hpx = sizeOf(s.h), W = innerWidth;
     let [, y] = fx.P(.5, s.v); y = Math.min(y, innerHeight - 86);
+    document.querySelectorAll("#openForm, .sideBtns").forEach(b => { const r = b.getBoundingClientRect(); if (r.width && r.top > innerHeight * .5) y = Math.min(y, r.top - 6 - hpx * .15); });   // ボタンの上を歩く
     el.style.left = "0px"; el.style.top = y + "px";
     el.inner.classList.add("step");
     const a = el.animate([
