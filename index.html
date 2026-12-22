@@ -733,7 +733,7 @@ async function showStage(i, el){
 let curStage = 0;
 function setLabel(i){
   const y = now.getFullYear(), m = now.getMonth() + 1;
-  curStage = i;
+  curStage = i; setCharSet(i);   // 仲間の絵も、その段階の成長した姿に
   document.getElementById("stageLabel").textContent = `いまの木：${CONFIG.STAGE_NAMES[i]}`;
   document.body.className = "s" + (i + 1);
   const dots = document.getElementById("dots"); dots.innerHTML = "";
@@ -1262,30 +1262,42 @@ const fx = (() => {
 })();
 
 /* ==========================================================
-   キャラクター一覧
-   きじえもん（キジ）・さくら（犬）は images/chars/kijiemon.png・sakura.png を置くと自動で登場
+   キャラクター一覧（知鶴・亀吉・キジえもん・さくら）
+   仲間は木といっしょに成長する：段階ごとに images/chars/<組>/ の絵を使う
+     s1＝新芽（ひな・赤ちゃん）／ s23＝若葉・枝が伸びる（子ども）／ s4＝葉が茂る（少年少女）／ s5＝実り（大人）
+   各組に chizuru1〜3・kame1〜3・kiji1〜3・sakura1〜3（ポーズ違い）と、のぞき顔 chizuru_head・kame_head を置く
    ========================================================== */
+const CHAR_SETS = ["s1", "s23", "s23", "s4", "s5"];
+let CHAR_SET = "s1";
+function setCharSet(i){ CHAR_SET = CHAR_SETS[i] || "s1"; }
+/* 段階ごとの「飛んでいる姿」（ひなは飛べないので、羽ばたく姿） */
+const FLY_POSE = {s1:{chizuru:"chizuru3", kiji:"kiji3"}, s23:{chizuru:"chizuru2", kiji:"kiji3"}, s4:{chizuru:"chizuru1", kiji:"kiji1"}, s5:{chizuru:"chizuru1", kiji:"kiji1"}};
+function charSrc(n){
+  if (n === "chizuruFly") n = FLY_POSE[CHAR_SET].chizuru;
+  if (n === "kijiFly") n = FLY_POSE[CHAR_SET].kiji;
+  if (n === "kijiemon") n = "kiji1";
+  if (n === "sakura") n = "sakura1";
+  if (n === "nezuo") return "images/chars/nezuo.png";   // ネズオは成長しない（ゲスト出演）
+  return `images/chars/${CHAR_SET}/${n}.png`;
+}
 const CAST = [
-  {key:"kame",     img:"kame2",    fly:false},
-  {key:"chizuru",  img:"chizuru1", fly:true},
-  {key:"nezuo",    img:"nezuo",    fly:false},
-  {key:"kijiemon", img:"kijiemon", fly:true,  optional:true},
-  {key:"sakura",   img:"sakura",   fly:false, optional:true},
+  {key:"kame",     img:"kame2",      fly:false},
+  {key:"chizuru",  img:"chizuruFly", fly:true},
+  {key:"kijiemon", img:"kijiFly",    fly:true},
+  {key:"sakura",   img:"sakura1",    fly:false},
 ];
-const castReady = new Set(CAST.filter(c => !c.optional).map(c => c.key));
-const castCheck = Promise.all(CAST.filter(c => c.optional).map(c => new Promise(res => {
-  const im = new Image(); im.onload = () => { castReady.add(c.key); res(); }; im.onerror = () => res();
-  im.src = `images/chars/${c.img}.png`; setTimeout(res, 4000);
-})));
-const castList = () => CAST.filter(c => castReady.has(c.key));
+const castReady = new Set(CAST.map(c => c.key));
+const castCheck = Promise.resolve();
+/* 新芽のころは、みんな生まれたばかり（飛ばない） */
+const castList = () => CAST.map(c => ({...c, fly: c.fly && CHAR_SET !== "s1", img: CHAR_SET === "s1" && c.fly ? c.key === "chizuru" ? "chizuru2" : "kiji2" : c.img}));
 
 /* ==========================================================
-   キャラクター（知鶴・亀吉・ネズオ）
+   キャラクター（知鶴・亀吉・キジえもん・さくら）
    ========================================================== */
 const chars = (() => {
   const layer = document.getElementById("chars");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const IMG = n => `images/chars/${n}.png`;
+  const IMG = n => charSrc(n);
   const R = (a, b) => a + Math.random() * (b - a);
   let stageNo = -1, els = [], timers = [], flyAnims = [];
 
@@ -1295,26 +1307,33 @@ const chars = (() => {
      walk  : 草原を歩いて横切る
      peek  : 画面の下からひょっこり顔を出す */
   const PLAN = [
-    [ {type:"ground", img:"kame1",    u:.38, v:.90, h:.20, anim:"bob"},
-      {type:"ground", img:"chizuru3", u:.63, v:.89, h:.23, anim:"sway"},
-      {type:"ground", img:"sakura",   u:.24, v:.92, h:.17, anim:"wave", need:"sakura"} ],
-    [ {type:"ground", img:"kame2",    u:.40, v:.92, h:.19, anim:"wave"},
-      {type:"fly",    img:"chizuru1", h:.17, path:"cross"},
-      {type:"fly",    img:"kijiemon", h:.15, path:"cross", need:"kijiemon"},
-      {type:"walk",   img:"sakura",   v:.95, h:.17, need:"sakura"} ],
-    [ {type:"ground", img:"kame3",    u:.40, v:.93, h:.18, anim:"bob"},
-      {type:"ground", img:"nezuo",    u:.60, v:.93, h:.19, anim:"read"},
+    // 1 新芽：みんな生まれたばかり。芽のまわりで、ちょこんと見守る
+    [ {type:"ground", img:"kame1",    u:.37, v:.90, h:.15, anim:"bob"},
+      {type:"ground", img:"chizuru2", u:.62, v:.89, h:.16, anim:"sway"},
+      {type:"ground", img:"sakura1",  u:.23, v:.92, h:.14, anim:"wave"},
+      {type:"ground", img:"kiji1",    u:.77, v:.92, h:.14, anim:"bob"} ],
+    // 2 若葉：少し大きくなって、知鶴は風に乗って初めて飛ぶ
+    [ {type:"ground", img:"kame1",    u:.40, v:.92, h:.17, anim:"wave"},
+      {type:"fly",    img:"chizuruFly", h:.17, path:"cross", face:"F"},
+      {type:"ground", img:"kiji1",    u:.74, v:.93, h:.17, anim:"sway"},
+      {type:"walk",   img:"sakura3",  v:.95, h:.17} ],
+    // 3 枝が伸びる：知鶴は左からのぞき、みんなで枝の伸びを見守る
+    [ {type:"ground", img:"kame2",    u:.36, v:.93, h:.17, anim:"bob"},
+      {type:"ground", img:"nezuo",    u:.50, v:.93, h:.18, anim:"read"},   // ネズオはゲスト出演（枝が伸びる・実り）
+      {type:"ground", img:"sakura1",  u:.64, v:.93, h:.17, anim:"wave"},   // ネズオはゲスト出演（枝が伸びる・実り）
       {type:"peek",   img:"chizuru_head", h:.17, side:"left", show:1.06},   // 顔全体を画面内に出す
-      {type:"ground", img:"kijiemon", u:.78, v:.93, h:.18, anim:"sway", need:"kijiemon"} ],
+      {type:"fly",    img:"kijiFly",  h:.16, path:"cross"} ],
+    // 4 葉が茂る：知鶴は草原を歩き、亀吉は左からのぞく
     [ {type:"walk",   img:"chizuru2", v:.95, h:.20},
-      {type:"ground", img:"nezuo",    u:.60, v:.93, h:.18, anim:"read"},
-      {type:"peek",   img:"kame_head", h:.16, side:"left", show:1.06},   // 亀吉は顔が正面向きなので、顔全体を出す
-      {type:"ground", img:"sakura",   u:.76, v:.94, h:.17, anim:"wave", need:"sakura"} ],
-    [ {type:"ground", img:"kame3",    u:.38, v:.95, h:.19, anim:"bob"},
-      {type:"ground", img:"nezuo",    u:.63, v:.95, h:.19, anim:"read"},
-      {type:"fly",    img:"chizuru1", h:.15, path:"circle"},
-      {type:"ground", img:"sakura",   u:.22, v:.95, h:.17, anim:"wave", need:"sakura"},
-      {type:"fly",    img:"kijiemon", h:.14, path:"cross", need:"kijiemon"} ],
+      {type:"ground", img:"kiji3",    u:.60, v:.93, h:.20, anim:"sway"},
+      {type:"peek",   img:"kame_head", h:.16, side:"left", show:1.06},
+      {type:"ground", img:"sakura1",  u:.77, v:.94, h:.19, anim:"wave"} ],
+    // 5 実り：すっかり大人に。知鶴は木のまわりを、キジえもんは空を舞う
+    [ {type:"ground", img:"kame1",    u:.36, v:.95, h:.20, anim:"bob"},
+      {type:"ground", img:"nezuo",    u:.50, v:.95, h:.19, anim:"read"},
+      {type:"ground", img:"sakura3",  u:.64, v:.95, h:.21, anim:"wave"},
+      {type:"fly",    img:"chizuruFly", h:.18, path:"circle"},
+      {type:"fly",    img:"kijiFly",  h:.17, path:"cross", face:"R"} ],
   ];
 
   const mobile = () => innerWidth < 700;
@@ -1332,11 +1351,15 @@ const chars = (() => {
 
   function place(){
     const btnTop = mobile() ? innerHeight - 72 : innerHeight;   // スマホ：投稿ボタンのすぐ上の草地に立たせる
+    // スマホは画面が細いので、地面の仲間を左右に等間隔で並べる（重ならないように）
+    const grounds = els.filter(e => e.spec.type === "ground").sort((a, b) => a.spec.u - b.spec.u);
+    const slotX = new Map(grounds.map((e, k) => [e, innerWidth * (grounds.length === 1 ? .5 : .12 + .76 * k / (grounds.length - 1))]));
     els.forEach(el => {
       const s = el.spec, hpx = sizeOf(s.h);
       el.style.height = hpx + "px";
       if (s.type === "ground"){
         let [x, y] = fx.P(s.u, s.v);
+        if (mobile()) x = slotX.get(el);
         x = Math.max(hpx * .45, Math.min(innerWidth - hpx * .45, x));
         y = Math.min(y, btnTop);
         el.style.left = x + "px"; el.style.top = y + "px";
@@ -1359,7 +1382,8 @@ const chars = (() => {
       frames = Array.from({length:9}, (_, k) => {
         const p = k / 8, x = ltr ? -hpx + p * (W + hpx * 2) : W + hpx - p * (W + hpx * 2);
         const y = y0 + Math.sin(p * Math.PI * 2) * H * .05;
-        return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${Math.cos(p*Math.PI*2) * 6}deg) scaleX(${ltr ? 1 : -1})`, opacity:k === 0 || k === 8 ? 0 : 1};
+        const fl = s.face === "R" ? (ltr ? 1 : -1) : s.face === "F" ? 1 : (ltr ? -1 : 1);   // 進む向きに顔を向ける
+        return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${Math.cos(p*Math.PI*2) * 6}deg) scaleX(${fl})`, opacity:k === 0 || k === 8 ? 0 : 1};
       });
       el.style.left = "0px"; el.style.top = "0px";
       const fa = el.animate(frames, {duration:21000, easing:"linear"}); flyAnims.push(fa);   // ゆっくり横切る
@@ -1369,7 +1393,8 @@ const chars = (() => {
       frames = Array.from({length:25}, (_, k) => {
         const a = k / 24 * Math.PI * 2;
         const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry + hpx * .5;
-        return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${-Math.sin(a) * 8}deg) scaleX(${Math.sin(a) > 0 ? -1 : 1}) scale(${.85 + .15 * Math.sin(a)})`, opacity:1};
+        const left = Math.sin(a) > 0, fl = s.face === "R" ? (left ? -1 : 1) : (left ? 1 : -1);   // 左へ進むときは左を向く
+        return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${-Math.sin(a) * 8}deg) scaleX(${fl}) scale(${.85 + .15 * Math.sin(a)})`, opacity:1};
       });
       el.style.left = "0px"; el.style.top = "0px";
       flyAnims.push(el.animate(frames, {duration:20000, iterations:Infinity}));
@@ -1419,40 +1444,39 @@ const chars = (() => {
 
   /* ---------- キャラクターを押したときの反応 ---------- */
   // 段階ごとのセリフ（押すたびに順番に変わる）
-  const LINES = [   // 段階ごとのセリフ（その段階の「しるし」の姿に合わせる）
-    { // 1 新芽（しるし：光の粒）
-      kame:    ["芽が出たよ！", "光の粒がふわふわしてるね", "小さな芽、がんばれ！"],
-      chizuru: ["朝の光が気持ちいいね", "光の粒にふれると、感謝の言葉が読めるよ", "感謝の木、大きくなあれ♪"],
-      sakura:  ["ワン！芽が出たね！", "光の粒がきらきらしてる！", "朝のおさんぽ、気持ちいいな"],
-      kijiemon:["けーん！よい朝だね！", "光の粒が芽を見守っているね", "みんなで見守ろう"] },
-    { // 2 若葉（しるし：若葉色の光の玉）
-      kame:    ["若葉が出てきたね！", "若葉色の光の玉、きれいだね", "感謝の気持ち、届いてるよ！"],
-      chizuru: ["風が気持ちいいね", "光の玉は、みんなの感謝なんだよ", "みんなの感謝を運んでいくね！"],
+  const LINES = [   // 段階ごとのセリフ（仲間の成長と、その段階の「しるし」の姿に合わせる）
+    { // 1 新芽（しるし：光の粒）…みんな生まれたばかり
+      kame:    ["殻から出られたよ！", "光の粒がふわふわしてるね", "芽といっしょに大きくなるぞ！"],
+      chizuru: ["生まれたばかりだよ。よろしくね", "光の粒にふれると、感謝の言葉が読めるよ", "感謝の木、大きくなあれ♪"],
+      sakura:  ["ワン！芽が出たね！", "光の粒がきらきらしてる！", "まだ小さいけど、元気いっぱいだよ"],
+      kijiemon:["ピヨ…じゃなくて、けーん！", "光の粒が芽を見守っているね", "早く空を飛べるようになりたいな"] },
+    { // 2 若葉（しるし：若葉色の光の玉）…少し大きくなった
+      kame:    ["若葉が出てきたね！", "若葉色の光の玉、きれいだね", "ぼくたちも少し大きくなったよ！"],
+      chizuru: ["初めて飛べたよ！風が気持ちいいね", "光の玉は、みんなの感謝なんだよ", "みんなの感謝を運んでいくね！"],
       sakura:  ["若葉のにおいがするよ！", "光の玉がふわふわしてる！", "風といっしょに走ろう！"],
-      kijiemon:["風に乗るのは気持ちいいね", "空から光の玉がよく見えるよ", "感謝を遠くまで届けよう"] },
+      kijiemon:["けーん！羽がのびてきたよ", "光の玉がよく見えるよ", "感謝を遠くまで届けよう"] },
     { // 3 枝が伸びる（しるし：光る葉）
       kame:    ["枝がのびてきたね！", "葉っぱが光ってるよ！", "一歩ずつ、ゆっくり育とうね"],
       chizuru: ["ひょっこり！", "光る葉っぱは、みんなの感謝だよ", "感謝の心、大切にしようね"],
-      nezuo:   ["ふむふむ、光る葉が増えているね", "どれ、もう少し読んでみよう", "よい言葉だね"],
       sakura:  ["光る葉っぱ、きれいだね！", "いっしょにおさんぽしよう", "感謝っていいね"],
-      kijiemon:["枝にとまって、ひと休み", "光る葉が風にゆれているね", "けーん！いい眺めだよ"] },
-    { // 4 葉が生い茂る（しるし：つぼみと花）
-      kame:    ["のぞいちゃった！", "つぼみも花もいっぱいだね", "いつも感謝だね！"],
+      kijiemon:["空から見ると、枝がよくのびているよ", "光る葉が風にゆれているね", "けーん！いい眺めだよ"],
+      nezuo:   ["ふむふむ、光る葉が増えているね", "みんな、ずいぶん大きくなったね", "よい言葉だね"] },
+    { // 4 葉が生い茂る（しるし：つぼみと花）…すっかりたくましく
+      kame:    ["のぞいちゃった！", "つぼみも花もいっぱいだね", "ずいぶん背がのびたでしょ？"],
       chizuru: ["お花が咲いてきたね！", "花にふれると、感謝の言葉が読めるよ", "木かげでひと休みしようか"],
-      nezuo:   ["感謝のつぼみが、花になっていくね", "木もみんなの言葉を聞いているね", "ありがたいことだね"],
       sakura:  ["お花がいっぱい！", "つぼみも、もうすぐ咲くかな", "しっぽがゆれちゃう！"],
-      kijiemon:["花がきれいに咲いたね", "感謝の花だね", "みんなの心が咲いているよ"] },
-    { // 5 実り（しるし：光るりんご）
-      kame:    ["実がなったよ！", "りんごがぴかぴか光ってる！", "いつも感謝だね！"],
+      kijiemon:["花がきれいに咲いたね", "感謝のつぼみが、花になっていくよ", "みんなの心が咲いているね"] },
+    { // 5 実り（しるし：光るりんご）…木といっしょに大人になった
+      kame:    ["実がなったよ！", "りんごがぴかぴか光ってる！", "ぼくたちも、木といっしょに大きくなったね"],
       chizuru: ["きれいな心が実を結ぶよ", "りんごにふれると、感謝の言葉が読めるよ", "感謝の木、大きくなったね！"],
-      nezuo:   ["実りのときだね", "光るりんごは、みんなの感謝だよ", "ありがたいことだね"],
       sakura:  ["りんご、おいしそう！", "みんなの感謝が実ったね！", "ワン！うれしいな"],
-      kijiemon:["実りの空を飛ぶのは最高だね", "感謝が実を結んだね", "けーん！おめでとう！"] },
+      kijiemon:["実りの空を飛ぶのは最高だね", "光るりんごは、みんなの感謝だよ", "けーん！おめでとう！"],
+      nezuo:   ["実りのときだね", "感謝が実を結んだね。ありがたいことだね", "みんな、立派に育ったね"] },
   ];
-  const turn = {kame:0, chizuru:0, nezuo:0, kijiemon:0, sakura:0};
-  const who = img => img.startsWith("kame") ? "kame" : img.startsWith("chizuru") ? "chizuru" : img.startsWith("kiji") ? "kijiemon" : img.startsWith("sakura") ? "sakura" : "nezuo";
+  const turn = {kame:0, chizuru:0, kijiemon:0, sakura:0, nezuo:0};
+  const who = img => img.startsWith("kame") ? "kame" : img.startsWith("chizuru") ? "chizuru" : img.startsWith("kiji") ? "kijiemon" : img.startsWith("sakura") ? "sakura" : img.startsWith("nezuo") ? "nezuo" : "kame";
   let sayEl = null, sayTimer = 0;
-  const NAMES = {kame:"亀吉", chizuru:"知鶴", nezuo:"ネズオ", kijiemon:"きじえもん", sakura:"さくら"};
+  const NAMES = {kame:"亀吉", chizuru:"知鶴", kijiemon:"キジえもん", sakura:"さくら", nezuo:"ネズオ"};
   function say(text, x, y, k){
     if (sayEl) sayEl.remove();
     sayEl = document.createElement("div"); sayEl.className = "say";
@@ -1489,6 +1513,11 @@ const chars = (() => {
     sparkle(e.clientX, e.clientY, k);
     if (typeof extras !== "undefined") extras.tick();
     const t = el.spec.type;
+    const mm = /^(kame|chizuru|kiji|sakura)([123])$/.exec(el.spec.img);
+    if (mm && (t === "ground" || t === "walk")){
+      el.spec.img = mm[1] + (+mm[2] % 3 + 1);
+      const im = el.querySelector("img"); setTimeout(() => { im.src = charSrc(el.spec.img); }, 320);   // くるっと回るあいだに入れ替える
+    }
     if (t === "ground" || t === "walk"){
       // ぴょんと跳ねて、くるっと一回転
       el.inner.animate([{transform:"translateY(0) scaleX(1)"}, {transform:"translateY(-30%) scaleX(-1)", offset:.35},
@@ -1511,6 +1540,7 @@ const chars = (() => {
 
   return {
     setStage(i){
+      setCharSet(i);   // 仲間も木といっしょに成長した姿に
       stageNo = i; Object.keys(turn).forEach(k => turn[k] = 0);
       timers.forEach(clearTimeout); timers = [];
       flyAnims.forEach(a => a.cancel()); flyAnims = [];
@@ -2468,7 +2498,7 @@ const extras = (() => {
       {opacity:1, transform:"translate(-50%,0)", offset:.88}, {opacity:0, transform:"translate(-50%,-10px)"}], {duration:8000, fill:"forwards"});
     const cast = castList().map(c => c.img), h = castH(cast.length);
     if (withCast) cast.forEach((n, i) => {
-      const c = document.createElement("img"); c.className = "cbChar"; c.src = `images/chars/${n}.png`; c.alt = "";
+      const c = document.createElement("img"); c.className = "cbChar"; c.src = charSrc(n); c.alt = "";
       c.style.height = h + "px";
       c.style.left = slotX(i, cast.length) + "%";
       layer.appendChild(c);
@@ -2504,7 +2534,7 @@ const extras = (() => {
     return 50 + (i - (n - 1) / 2) * step;
   }
   function makeImg(img, h, cls = "cbChar"){
-    const c = document.createElement("img"); c.className = cls; c.src = `images/chars/${img}.png`; c.alt = ""; c.style.height = h + "px"; return c;
+    const c = document.createElement("img"); c.className = cls; c.src = charSrc(img); c.alt = ""; c.style.height = h + "px"; return c;
   }
   // 演出の始まりと終わり（いつものキャラクターを一時的に隠す）
   function showStart(){ if (celebrating) return null; celebrating = true;
@@ -2542,14 +2572,14 @@ const extras = (() => {
       const layer = showStart(); if (!layer) return;
       const W = innerWidth, H = innerHeight, h = castH(3) * .9;
       const ride = document.createElement("div"); ride.className = "ride";
-      const cz = makeImg("chizuru1", h, "rideImg"), km = makeImg("kame1", h * .5, "rideImg rideTop");
+      const cz = makeImg("chizuruFly", h, "rideImg"), km = makeImg("kame1", h * .5, "rideImg rideTop");
       ride.appendChild(cz); ride.appendChild(km); layer.appendChild(ride);
       const [cx, cy] = treeTarget();
       const loop = (dx, dy) => Array.from({length:17}, (_, k) => { const t = k / 16, a = Math.PI * (1 - t * 2);
         const x = cx + Math.cos(a) * W * .38 + dx, y = cy - H * .12 + Math.sin(a) * H * .14 + dy;
         return {transform:`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${Math.sin(t * Math.PI * 2) * 8}deg)`, opacity:k === 0 || k === 16 ? 0 : 1}; });
       ride.animate(loop(0, 0), {duration:8000, easing:"ease-in-out", fill:"forwards"});
-      castList().filter(c => c.fly && c.key !== "chizuru").forEach((c, i) => {   // 飛べる仲間（きじえもん）はうしろから
+      castList().filter(c => c.fly && c.key !== "chizuru").forEach((c, i) => {   // 飛べる仲間（キジえもん）はうしろから
         const f = makeImg(c.img, h * .8, "rideImg"); const wrap = document.createElement("div"); wrap.className = "ride"; wrap.appendChild(f); layer.appendChild(wrap);
         wrap.animate(loop(-60 * (i + 1), 30 * (i + 1)), {duration:8000, delay:500 * (i + 1), easing:"ease-in-out", fill:"forwards"});
       });
@@ -2821,6 +2851,18 @@ const extras = (() => {
         if (el < END + 500) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
+      // 仲間5人（ネズオも）が草原に並んで、跳ねて大喜び（いつもの仲間はこの間かくす）
+      charsLayer.style.transition = "opacity .6s"; charsLayer.style.opacity = "0";
+      const crew = ["kame3", "chizuru2", "nezuo", "kiji3", "sakura2"], ch = castH(crew.length) * .9;
+      crew.forEach((n, i) => {
+        const c = document.createElement("img"); c.className = "cbChar"; c.src = charSrc(n); c.alt = "";
+        c.style.height = ch + "px"; c.style.left = slotX(i, crew.length) + "%"; c.style.zIndex = 3; layer.appendChild(c);
+        const up = `translate(-50%,-${18 + (i % 2) * 8}%)`;
+        c.animate([{transform:"translate(-50%,130%)"}, {transform:"translate(-50%,0)", offset:.12}, {transform:up, offset:.2}, {transform:"translate(-50%,0)", offset:.28},
+          {transform:up, offset:.42}, {transform:"translate(-50%,0)", offset:.5}, {transform:up, offset:.66}, {transform:"translate(-50%,0)", offset:.74},
+          {transform:up, offset:.82}, {transform:"translate(-50%,0)", offset:.88}, {transform:"translate(-50%,130%)"}],
+          {duration:8600, delay:400 + i * 120, easing:"ease-in-out", fill:"both"});
+      });
       // フィナーレで画面が金色に光る
       setTimeout(() => { const f = document.createElement("div"); f.className = "grandFlash"; layer.appendChild(f);
         f.animate([{opacity:0}, {opacity:.55, offset:.15}, {opacity:0}], {duration:1200, fill:"forwards"}); }, 6700);
@@ -2895,7 +2937,7 @@ const extras = (() => {
   /* ---------- ⑥-2 投稿後のお礼と、節目の記念 ---------- */
   const THANKS = [
     ["kame2", "感謝を届けてくれてありがとう！"], ["chizuru3", "あなたの感謝、ちゃんと木に届いたよ"],
-    ["nezuo", "すてきな言葉をありがとう"], ["kame3", "木がうれしそうにしているね！"], ["chizuru1", "またあなたの感謝を聞かせてね"],
+    ["kiji2", "すてきな言葉をありがとう"], ["sakura2", "ワン！あなたの感謝、うれしいな"], ["kame3", "木がうれしそうにしているね！"], ["chizuru1", "またあなたの感謝を聞かせてね"],
   ];
   const MILESTONES = {1:["はじめての感謝", "🌱 「感謝の芽」になりました"], 3:["3回目の感謝", "🌿 「若葉の人」になりました"],
     5:["5回目の感謝", "🌸 「花咲く人」になりました"], 10:["10回目の感謝", "🍎 「実りの人」になりました"]};
@@ -2908,7 +2950,7 @@ const extras = (() => {
       const MARK = ["光の粒", "光の玉", "光る葉", "つぼみ", "りんご"][curStage] || "しるし";   // 投稿のお礼にも、いまの「しるし」の姿を入れる
       const [img, line] = pick([...THANKS, ["chizuru3", `あなたの${MARK}が、木に加わったよ！`], ["kame3", `あなたの${MARK}、木のどこにあるかな？`]]);
       const layer = document.getElementById("celebrate");
-      const c = document.createElement("img"); c.className = "cbChar"; c.src = `images/chars/${img}.png`; c.alt = "";
+      const c = document.createElement("img"); c.className = "cbChar"; c.src = charSrc(img); c.alt = "";
       const h = Math.round(innerHeight * (mobile() ? .16 : .2)); c.style.height = h + "px"; c.style.left = "50%";
       layer.appendChild(c);
       const a = c.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,-6%)", offset:.15}, {transform:"translate(-50%,0)", offset:.2},
@@ -2963,7 +3005,7 @@ const extras = (() => {
   /* ---------- キャラクターがひとこと言いに来る（共通） ---------- */
   function charPop(img, line){
     const layer = document.getElementById("charpop");
-    const c = document.createElement("img"); c.className = "cbChar"; c.src = `images/chars/${img}.png`; c.alt = "";
+    const c = document.createElement("img"); c.className = "cbChar"; c.src = charSrc(img); c.alt = "";
     const h = Math.round(innerHeight * (mobile() ? .16 : .2)); c.style.height = h + "px"; c.style.left = "50%";
     layer.appendChild(c);
     const a = c.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,-6%)", offset:.15}, {transform:"translate(-50%,0)", offset:.2},
@@ -2983,7 +3025,7 @@ const extras = (() => {
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function visits(){ try { return JSON.parse(localStorage.getItem("kanshaVisits") || "[]"); } catch(e){ return []; } }
   const VISIT_LINES = {3:["kame2", "3日目のおとずれ、うれしいな！"], 7:["chizuru1", "7日も来てくれたんだね、ありがとう！"],
-    14:["nezuo", "14日目だね。いつも感謝の心を大切にしているね"], 30:["kame3", "30日目！ずっと見守ってくれてありがとう！"]};
+    14:["kiji2", "14日目だね。いつも感謝の心を大切にしているね"], 30:["kame3", "30日目！ずっと見守ってくれてありがとう！"]};
   function visit(){
     const list = visits(), today = dayKey(new Date());
     if (list.includes(today)) return null;
@@ -3043,7 +3085,7 @@ const extras = (() => {
       {opacity:1, offset:.85}, {opacity:0, transform:"translate(-50%,-56%)"}], {duration:6600, fill:"forwards"});
     const [tx, ty] = treeTarget();
     setTimeout(() => { burst(tx, ty, 26, 150, ["✦", "✧", "🍃", "✦"]); treeGlow(); }, 900);
-    setTimeout(() => charPop(pick(["kame2", "chizuru3", "nezuo"]), "あなたの感謝、ちゃんと実ったよ！"), 8800);
+    setTimeout(() => charPop(pick(["kame2", "chizuru3", "sakura2", "kiji2"]), "あなたの感謝、ちゃんと実ったよ！"), 8800);
   }
 
   /* ---------- 次の成長の予告 ---------- */
@@ -3057,16 +3099,16 @@ const extras = (() => {
   /* ---------- サイトを開いたときの順番 ---------- */
   /* ---------- はじめての案内：キャラクターが「感謝の木」の主旨を説明 ---------- */
   const INTRO = [
-    ["chizuru1", "知鶴", "ようこそ「感謝の木」へ！<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所だよ。"],
-    ["kame1", "亀吉", "みんなの感謝が集まるほど、この木はすくすく育っていくんだ。<br>木のまわりの「しるし」にふれると、届いた感謝の言葉が読めるよ。"],
-    ["nezuo", "ネズオ", "日々の暮らしの中でいただいている感謝に、ふと目を向けてみる。<br>それだけで、心があたたかくなるものだね。"],
-    ["chizuru2", "知鶴", "あなたも、いただいた感謝を投稿して、木を育ててね。<br>右上のロゴにもふれてみてね！"],
+    ["chizuru", "知鶴", "ようこそ「感謝の木」へ！<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所だよ。"],
+    ["kame", "亀吉", "みんなの感謝が集まるほど、この木はすくすく育っていくんだ。<br>木のまわりの「しるし」にふれると、届いた感謝の言葉が読めるよ。"],
+    ["kiji", "キジえもん", "けーん！ぼくたちも、木といっしょに大きくなっていくよ。<br>木が育つたびに、会いに来てね。"],
+    ["sakura", "さくら", "ワン！あなたも、いただいた感謝を投稿して、木を育ててね。<br>右上のロゴにもふれてみてね！"],
   ];
   const intro = document.getElementById("intro");
   let introPage = 0, introDone = null;
   function introShow(){
     const [img, who, text] = INTRO[introPage], im = document.getElementById("introImg");
-    im.src = "images/chars/" + img + ".png"; im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop");
+    im.src = "images/chars/intro/" + img + ".png"; im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop");
     document.getElementById("introSay").innerHTML = `<b>${who}</b>${text}`;
     document.getElementById("introDots").innerHTML = INTRO.map((_, i) => `<i class="${i === introPage ? "on" : ""}"></i>`).join("");
     const last = introPage === INTRO.length - 1;
@@ -3152,7 +3194,7 @@ let extrasReady = false;
 (async function main(){
   [STAGE, Math.max(0, STAGE - 1)].forEach(i => { const im = new Image(); im.src = CONFIG.IMAGES[i]; });   // オープニング中に画像を先読み
   await opening.done;            // オープニング中は本体の演出を止めておく（軽くするため）
-  await castCheck;               // きじえもん・さくらの画像があるか確認（あれば登場）
+  await castCheck;
   fx.start(); marks.start();
   await initTree();
   await fetchApproved();
