@@ -168,12 +168,16 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 
 /* ---------- キャラクター ---------- */
 #chars{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+/* スマホ：仲間の足もとに草むらを重ねて、地面に立っているように見せる */
+#groundBand{display:none}
+@media (max-width:699px){#groundBand{display:block;position:fixed;left:0;right:0;bottom:0;height:120px;z-index:2;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22160%22%20height%3D%2230%22%20viewBox%3D%220%200%20160%2030%22%3E%3Cpath%20d%3D%22M0%2030%20L0.6%2016.2%20L2.0%2016.2%20L4.6%2030%20L1.9%2010.0%20L2.9%2010.0%20L7.1%2030%20L11.0%2015.9%20L12.1%2015.9%20L10.6%2030%20L12.0%206.6%20L13.3%206.6%20L14.2%2030%20L14.6%209.8%20L16.2%209.8%20L18.3%2030%20L20.3%209.3%20L21.2%209.3%20L20.9%2030%20L23.5%2015.2%20L24.5%2015.2%20L23.5%2030%20L25.8%208.5%20L27.5%208.5%20L28.5%2030%20L29.6%2013.7%20L31.2%2013.7%20L33.7%2030%20L32.4%205.9%20L33.4%205.9%20L36.9%2030%20L37.9%204.6%20L39.2%204.6%20L40.2%2030%20L39.3%2011.9%20L40.6%2011.9%20L43.1%2030%20L45.2%2010.7%20L46.9%2010.7%20L48.1%2030%20L50.8%206.3%20L52.6%206.3%20L53.9%2030%20L56.1%206.2%20L57.9%206.2%20L57.8%2030%20L59.9%208.6%20L61.0%208.6%20L60.5%2030%20L62.9%2015.4%20L63.9%2015.4%20L63.0%2030%20L64.1%2018.6%20L65.7%2018.6%20L68.4%2030%20L70.4%2015.3%20L72.0%2015.3%20L71.9%2030%20L72.1%2010.2%20L73.0%2010.2%20L73.0%2030%20L74.0%205.9%20L75.8%205.9%20L78.1%2030%20L79.7%2015.0%20L80.6%2015.0%20L81.3%2030%20L82.0%2016.8%20L83.3%2016.8%20L84.3%2030%20L83.4%2019.3%20L85.1%2019.3%20L88.5%2030%20L89.4%205.7%20L90.6%205.7%20L92.5%2030%20L93.5%209.7%20L94.9%209.7%20L96.5%2030%20L96.7%205.0%20L98.1%205.0%20L100.3%2030%20L103.8%2016.2%20L105.0%2016.2%20L103.7%2030%20L103.4%2011.2%20L104.3%2011.2%20L106.0%2030%20L107.7%2019.7%20L109.2%2019.7%20L110.3%2030%20L110.9%2010.0%20L112.2%2010.0%20L112.9%2030%20L110.5%208.7%20L112.0%208.7%20L117.0%2030%20L115.3%209.2%20L117.1%209.2%20L120.9%2030%20L120.0%2010.5%20L121.2%2010.5%20L123.6%2030%20L122.7%2014.1%20L124.2%2014.1%20L127.3%2030%20L127.4%207.6%20L128.4%207.6%20L129.2%2030%20L131.8%2015.0%20L132.9%2015.0%20L132.5%2030%20L133.9%2017.0%20L135.2%2017.0%20L135.7%2030%20L137.4%2014.8%20L138.6%2014.8%20L138.2%2030%20L137.3%206.3%20L138.4%206.3%20L140.8%2030%20L139.9%205.8%20L141.2%205.8%20L144.6%2030%20L146.0%2011.5%20L147.1%2011.5%20L146.7%2030%20L149.4%2017.1%20L150.6%2017.1%20L150.3%2030%20L148.7%207.1%20L149.9%207.1%20L153.8%2030%20L152.8%207.3%20L154.0%207.3%20L156.4%2030%20L159.3%2013.3%20L160.6%2013.3%20L159.8%2030%20L162.4%2019.9%20L164.1%2019.9%20L164.2%2030%20L160%2030%20Z%22%20fill%3D%22%238db653%22/%3E%3C/svg%3E") repeat-x 0 0/160px 30px,linear-gradient(to bottom,transparent 0 29px,rgba(141,182,83,.96) 29px,rgba(116,156,62,.98)) no-repeat 0 0/100% 100%}}
 .char{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity 1.5s ease}
 .char.on{opacity:1}
 .char.fly.on,.char.walk.on{opacity:0}
 .char.peek{transform:translate(-50%,0)}
 .charInner{height:100%;transform-origin:50% 100%}
-.charInner img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,20,.25));
+.charInner img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,20,.25));will-change:transform;
   pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-drag:none}
 .charInner img:hover{filter:drop-shadow(0 0 8px rgba(255,240,170,.95)) drop-shadow(0 6px 6px rgba(40,60,20,.25))}
 /* キャラクターのふきだしと、きらきら */
@@ -261,6 +265,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .cbTitle{font-family:var(--serif);font-size:clamp(20px,3vw,30px);letter-spacing:.12em;color:#8a6420}
 .cbSub{margin-top:6px;font-size:clamp(13px,1.7vw,16px);color:#4c5642;letter-spacing:.06em}
 .sideBtns{position:fixed;left:24px;bottom:24px;z-index:5;display:flex;gap:10px}
+/* やや狭いパソコン画面：左下のボタンを右上（ロゴの下）へ移して、草地を仲間に広く使う */
+@media (min-width:641px) and (max-width:1279px){.sideBtns{left:auto;right:24px;bottom:auto;top:134px}}
 .sideBtns button{border:0;border-radius:99px;padding:12px 18px;background:rgba(255,253,246,.92);color:#4c5642;cursor:pointer;
   font-family:var(--sans);font-size:14px;letter-spacing:.08em;box-shadow:0 6px 18px rgba(40,55,25,.18);white-space:nowrap}
 #note,#help,#intro{position:fixed;inset:0;z-index:11;display:none;align-items:center;justify-content:center;padding:16px;
@@ -524,6 +530,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 </div>
 
 <div id="chars"></div>
+<div id="groundBand" aria-hidden="true"></div>
 
 <div id="messages" aria-live="polite"></div>
 
@@ -789,10 +796,14 @@ const fx = (() => {
   const TAU = Math.PI * 2;
 
   /* 画像上の位置（0〜1）→ 画面上の位置 */
+  /* 画面の大きさは毎フレーム変わらないので、計算結果をとっておく（毎回レイアウトを読み直すと重くなるため） */
+  let gCache = null;
+  addEventListener("resize", () => { gCache = null; });
   function geom(){
+    if (gCache) return gCache;
     const TW = inner.offsetWidth, TH = inner.offsetHeight;
     const s = Math.max(TW / IMG_SIZE.w, TH / IMG_SIZE.h), dw = IMG_SIZE.w * s, dh = IMG_SIZE.h * s;
-    return {dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6, offX:inner.offsetLeft, offY:inner.offsetTop, s};
+    return gCache = {TW, dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6, offX:inner.offsetLeft, offY:inner.offsetTop, s};
   }
   function P(u, v){ const g = geom(); return [g.offX + g.ox + u * g.dw, g.offY + g.oy + v * g.dh]; }
   function unit(){ return geom().dw / 1344; } // 画像の拡大率（大きさの基準）
@@ -1239,6 +1250,7 @@ const fx = (() => {
   }
   function tick(t){
     if (UI_PAUSE){ lastT = t; requestAnimationFrame(tick); return; }
+    if (isMobile() && lastT && t - lastT < 30){ requestAnimationFrame(tick); return; }   // スマホは1秒に約30回の描画で十分（軽くする）
     const dt = Math.min(50, t - (lastT || t)); lastT = t;
     ctx.clearRect(0, 0, W, H);
     if (scene){
@@ -1289,7 +1301,10 @@ const CAST = [
 const castReady = new Set(CAST.map(c => c.key));
 const castCheck = Promise.resolve();
 /* 新芽のころは、みんな生まれたばかり（飛ばない） */
-const castList = () => CAST.map(c => ({...c, fly: c.fly && CHAR_SET !== "s1", img: CHAR_SET === "s1" && c.fly ? c.key === "chizuru" ? "chizuru2" : "kiji2" : c.img}));
+const castList = () => CAST.map(c => {
+  const grounded = CHAR_SET === "s1" || (CHAR_SET === "s23" && c.key === "kijiemon");   // ひなと子どものキジえもんは飛ばない
+  return {...c, fly: c.fly && !grounded, img: grounded && c.fly ? (c.key === "chizuru" ? "chizuru2" : "kiji1") : c.img};
+});
 
 /* ==========================================================
    キャラクター（知鶴・亀吉・キジえもん・さくら）
@@ -1321,18 +1336,18 @@ const chars = (() => {
     [ {type:"ground", img:"kame2",    u:.36, v:.93, h:.17, anim:"bob"},
       {type:"ground", img:"nezuo",    u:.50, v:.93, h:.18, anim:"read"},   // ネズオはゲスト出演（枝が伸びる・実り）
       {type:"ground", img:"sakura1",  u:.64, v:.93, h:.17, anim:"wave"},   // ネズオはゲスト出演（枝が伸びる・実り）
-      {type:"peek",   img:"chizuru_head", h:.17, side:"left", show:1.06},   // 顔全体を画面内に出す
-      {type:"fly",    img:"kijiFly",  h:.16, path:"cross"} ],
+      {type:"peek",   img:"chizuru_head", h:.17, side:"left", show:.7},   // 顔を半分ほど出して、そっとのぞく
+      {type:"ground", img:"kiji1",    u:.78, v:.93, h:.17, anim:"sway"} ],   // 子どものキジえもんはまだ飛ばない
     // 4 葉が茂る：知鶴は草原を歩き、亀吉は左からのぞく
     [ {type:"walk",   img:"chizuru2", v:.95, h:.20},
       {type:"ground", img:"kiji3",    u:.60, v:.93, h:.20, anim:"sway"},
-      {type:"peek",   img:"kame_head", h:.16, side:"left", show:1.06},
+      {type:"peek",   img:"kame_head", h:.16, side:"left", show:.68},
       {type:"ground", img:"sakura1",  u:.77, v:.94, h:.19, anim:"wave"} ],
     // 5 実り：すっかり大人に。知鶴は木のまわりを、キジえもんは空を舞う
     [ {type:"ground", img:"kame1",    u:.36, v:.95, h:.20, anim:"bob"},
       {type:"ground", img:"nezuo",    u:.50, v:.95, h:.19, anim:"read"},
       {type:"ground", img:"sakura3",  u:.64, v:.95, h:.21, anim:"wave"},
-      {type:"fly",    img:"chizuruFly", h:.18, path:"circle"},
+      {type:"fly",    img:"chizuruFly", h:.27, path:"circle"},   // 大人の知鶴は大きな翼で（ほかの仲間と同じくらいに見える大きさ）
       {type:"fly",    img:"kijiFly",  h:.17, path:"cross", face:"R"} ],
   ];
 
@@ -1355,37 +1370,71 @@ const chars = (() => {
     // スマホは画面が細いので、地面の仲間を左右に等間隔で並べる（重ならないように）
     const grounds = els.filter(e => e.spec.type === "ground").sort((a, b) => a.spec.u - b.spec.u);
     const slotX = new Map(grounds.map((e, k) => [e, innerWidth * (grounds.length === 1 ? .5 : .12 + .76 * k / (grounds.length - 1))]));
+    // パソコン：左下のボタンと投稿ボタンのあいだの草地に、間をあけて並べる（重ならない・浮かない）
+    if (!mobile() && grounds.length){
+      const bs = [...document.querySelectorAll("#openForm, .sideBtns")].map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > innerHeight * .5);
+      const L = bs.filter(r => r.right < innerWidth / 2).reduce((m, r) => Math.max(m, r.right + 26), 8);
+      const Rr = bs.filter(r => r.left > innerWidth / 2).reduce((m, r) => Math.min(m, r.left - 26), innerWidth - 8);
+      const ws = grounds.map(e => { const im = e.querySelector("img"); return im && im.naturalHeight ? sizeOf(e.spec.h) * im.naturalWidth / im.naturalHeight : sizeOf(e.spec.h) * .8; }), gap = 16;   // 本来の大きさでの幅
+      const want = grounds.map(e => fx.P(e.spec.u, e.spec.v)[0]);
+      let ok = true;
+      for (let k = 0; k < grounds.length; k++){
+        if (want[k] - ws[k] / 2 < L || want[k] + ws[k] / 2 > Rr) ok = false;
+        if (k && want[k] - ws[k] / 2 < want[k - 1] + ws[k - 1] / 2 + gap) ok = false;
+      }
+      if (!ok){   // 決めた位置では重なる・ボタンにかかるときは、空いている幅に等間隔で並べなおす
+        let total = ws.reduce((a, b) => a + b, 0);
+        const room = Rr - L - gap * (grounds.length + 1);
+        if (total > room && room > 0){   // 画面がせまいときは、みんな少し小さくして収める
+          const f = Math.max(.8, room / total); grounds.forEach((e, k) => { e.shrink = f; ws[k] *= f; }); total = Math.min(room, total * f);
+        }
+        const space = Math.max(gap, (Rr - L - total) / (grounds.length + 1));
+        let x = L + space;
+        grounds.forEach((e, k) => { slotX.set(e, x + ws[k] / 2); x += ws[k] + space; });
+      } else grounds.forEach((e, k) => slotX.set(e, want[k]));
+    }
     // 画面下のボタン（感謝ノート・あそびかた・投稿する）にかぶらないように
     const obs = [...document.querySelectorAll("#openForm, .sideBtns")].map(e => e.getBoundingClientRect())
       .filter(r => r.width && r.top > innerHeight * .5).map(r => ({l:r.left - 22, r:r.right + 22, t:r.top - 6, b:r.bottom}));   // 揺れても届かないよう左右は広めに
     const placed = [];
+    let footY = innerHeight;
     const hit = (a, b) => !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
     els.forEach(el => {
-      const s = el.spec, hpx = sizeOf(s.h);
+      const s = el.spec, hpx = Math.round(sizeOf(s.h) * (el.shrink || 1)); el.shrink = 0;
       el.style.height = hpx + "px";
       if (s.type === "ground"){
         let [x, y] = fx.P(s.u, s.v);
-        if (mobile()) x = slotX.get(el);
+        x = slotX.get(el) ?? x;
         x = Math.max(hpx * .45, Math.min(innerWidth - hpx * .45, x));
         y = Math.min(y, btnTop);
-        const w = el.offsetWidth || hpx * .8;
+        const im0 = el.querySelector("img"), w = im0 && im0.naturalHeight ? hpx * im0.naturalWidth / im0.naturalHeight : hpx * .8;
         const sink = hpx * .15;   // 足もとの影や揺れのぶん、絵は少し下にはみ出す
         const box = (x, y) => ({l:x - w / 2, r:x + w / 2, t:y - hpx, b:y + sink});
-        for (const o of obs){
-          if (!hit(box(x, y), o)) continue;
-          // まず横にずらす（ボタンの内側へ）。ずらすとほかの仲間とぶつかる・画面外に出るときは、ボタンの上に立たせる
-          const nx = (o.l + o.r) / 2 < innerWidth / 2 ? o.r + w / 2 : o.l - w / 2;
-          const ok = !mobile() && nx - w / 2 >= 0 && nx + w / 2 <= innerWidth && !placed.some(p => hit(box(nx, y), p)) && !obs.some(q => hit(box(nx, y), q));
-          if (ok) x = nx; else y = Math.min(y, o.t - sink);
+        const free = (x, y) => x - w / 2 >= 0 && x + w / 2 <= innerWidth && !obs.some(o => hit(box(x, y), o)) && !placed.some(p => hit(box(x, y), p));
+        if (!free(x, y)){
+          // 地面に立ったまま、ボタンやほかの仲間と重ならない場所を左右に探す（浮かせない）
+          let best = null;
+          if (!mobile()) for (let k = 1; k <= 40 && best === null; k++)
+            for (const d of [-1, 1]){ const nx = x + d * k * w * .25; if (free(nx, y)){ best = nx; break; } }
+          if (best !== null) x = best;
+          else obs.forEach(o => { if (hit(box(x, y), o)) y = Math.min(y, o.t - sink); });   // どうしても場所がないときだけ、ボタンの上に立たせる
         }
         placed.push(box(x, y));
         el.style.left = x + "px"; el.style.top = y + "px";
+        footY = Math.min(footY, y);
       }
       if (s.type === "peek"){
         el.style.left = (s.side === "left" ? Math.max(hpx * .6, innerWidth * .1) : innerWidth * .9) + "px";
         el.style.top = innerHeight + "px";
       }
     });
+    // 草むらの上端（草の先）を、足もとより少し上にそろえる（足先が草に少しかくれて、地面に立って見える）
+    const band = document.getElementById("groundBand");
+    if (band && mobile()){
+      const fb = document.getElementById("openForm").getBoundingClientRect();
+      const fy = footY < innerHeight ? footY : fb.top - 16;
+      band.style.height = Math.max(60, innerHeight - fy + 18) + "px";
+    }
   }
 
   function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
@@ -1429,16 +1478,22 @@ const chars = (() => {
   /* 草原を歩く */
   function walk(el){
     const s = el.spec, hpx = sizeOf(s.h), W = innerWidth;
-    let [, y] = fx.P(.5, s.v); y = Math.min(y, innerHeight - 86);
-    document.querySelectorAll("#openForm, .sideBtns").forEach(b => { const r = b.getBoundingClientRect(); if (r.width && r.top > innerHeight * .5) y = Math.min(y, r.top - 6 - hpx * .15); });   // ボタンの上を歩く
+    let [, y] = fx.P(.5, s.v); y = Math.min(y, innerHeight - (mobile() ? 86 : 30));
+    const im0 = el.querySelector("img"), w = im0 && im0.naturalHeight ? hpx * im0.naturalWidth / im0.naturalHeight : hpx;
+    // パソコン：左下のボタンと投稿ボタンの「あいだ」の草地を歩く（地面に足をつけたまま）
+    const bs = [...document.querySelectorAll("#openForm, .sideBtns")].map(b => b.getBoundingClientRect()).filter(r => r.width && r.top > innerHeight * .5);
+    let x0 = W + hpx, x1 = -hpx, xa = W * .9, xb = W * .1;
+    const lft = bs.filter(r => r.right < W / 2).reduce((m, r) => Math.max(m, r.right), 0), rgt = bs.filter(r => r.left > W / 2).reduce((m, r) => Math.min(m, r.left), W);
+    if (!mobile() && rgt - lft > w * 4){ xa = rgt - 30 - w / 2; xb = lft + 30 + w / 2; x0 = xa + w * .25; x1 = xb - w * .25; }   // ボタンの手前でふわっと現れて、消える
+    else bs.forEach(r => { y = Math.min(y, r.top - 6 - hpx * .15); });   // スマホ：投稿ボタンの上の草地を歩く
     el.style.left = "0px"; el.style.top = y + "px";
     el.inner.classList.add("step");
     const a = el.animate([
-      {transform:`translateX(${W + hpx}px) translate(-50%,-100%)`, opacity:0},
-      {transform:`translateX(${W * .9}px) translate(-50%,-100%)`, opacity:1, offset:.08},
-      {transform:`translateX(${W * .1}px) translate(-50%,-100%)`, opacity:1, offset:.92},
-      {transform:`translateX(${-hpx}px) translate(-50%,-100%)`, opacity:0},
-    ], {duration:34000, easing:"linear", fill:"forwards"});   // ゆっくり歩く
+      {transform:`translateX(${x0}px) translate(-50%,-100%)`, opacity:0},
+      {transform:`translateX(${xa}px) translate(-50%,-100%)`, opacity:1, offset:.08},
+      {transform:`translateX(${xb}px) translate(-50%,-100%)`, opacity:1, offset:.92},
+      {transform:`translateX(${x1}px) translate(-50%,-100%)`, opacity:0},
+    ], {duration:Math.max(14000, (x0 - x1) / W * 34000), easing:"linear", fill:"forwards"});   // ゆっくり歩く
     a.onfinish = () => later(() => walk(el), R(5000, 10000));
   }
 
@@ -1488,7 +1543,7 @@ const chars = (() => {
       kijiemon:["空から見ると、枝がよくのびているよ", "光る葉が風にゆれているね", "けーん！いい眺めだよ"],
       nezuo:   ["ふむふむ、光る葉が増えているね", "みんな、ずいぶん大きくなったね", "よい言葉だね"] },
     { // 4 葉が生い茂る（しるし：つぼみと花）…すっかりたくましく
-      kame:    ["のぞいちゃった！", "つぼみも花もいっぱいだね", "ずいぶん背がのびたでしょ？"],
+      kame:    ["のぞいちゃった！", "つぼみも花もいっぱいだね", "ここから、みんなを見守ってるよ"],
       chizuru: ["お花が咲いてきたね！", "花にふれると、感謝の言葉が読めるよ", "木かげでひと休みしようか"],
       sakura:  ["お花がいっぱい！", "つぼみも、もうすぐ咲くかな", "しっぽがゆれちゃう！"],
       kijiemon:["花がきれいに咲いたね", "感謝のつぼみが、花になっていくよ", "みんなの心が咲いているね"] },
@@ -1689,14 +1744,18 @@ const marks = (() => {
     do { x = r() * 2 - 1; y = r() * 2 - 1; } while (x*x + y*y > 1);
     return {u:a[0] + x * a[2], v:a[1] + y * a[3], ph:r() * TAU, sz:.8 + r() * .5, rot:r() * TAU};
   }
+  let gCache = null;   // 画面の大きさが変わるまで、計算結果をとっておく
+  addEventListener("resize", () => { gCache = null; });
   function geom(){
+    if (gCache) return gCache;
     const TW = inner.offsetWidth, TH = inner.offsetHeight;
     const s = Math.max(TW / IMG_SIZE.w, TH / IMG_SIZE.h), dw = IMG_SIZE.w * s, dh = IMG_SIZE.h * s;
-    return {dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6};
+    return gCache = {dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6};
   }
   function resize(){
-    const d = Math.min(devicePixelRatio || 1, 1.5); W = inner.offsetWidth; H = inner.offsetHeight;
-    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    // スマホは細かさを少し落として軽くする（しるしは小さいので見た目はほぼ変わらない）
+    const d = innerWidth < 700 ? Math.min(devicePixelRatio || 1, 1.15) : Math.min(devicePixelRatio || 1, 1.5); W = inner.offsetWidth; H = inner.offsetHeight;
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); gCache = null;
   }
   // 件数 → 見えるしるしの数（はじめは1件＝1つ、多くなるとゆるやかに増える）
   function visible(total){
@@ -1776,7 +1835,8 @@ const marks = (() => {
   function draw(t){
     // しるしの動きはゆっくりなので、描き直しは毎秒30回まで（ポンと出る演出・指しているときは毎回）
     if (UI_PAUSE){ requestAnimationFrame(draw); return; }
-    if (t - lastDraw < 30 && !list.some(p => p.born && t - p.born < 700) && hover < 0){ requestAnimationFrame(draw); return; }
+    const gap = innerWidth < 700 ? 48 : 30;   // スマホは1秒に約20回（ゆっくり揺れるだけなので十分）
+    if (t - lastDraw < gap && !list.some(p => p.born && t - p.born < 700) && hover < 0){ requestAnimationFrame(draw); return; }
     lastDraw = t;
     ctx.clearRect(0, 0, W, H);
     const g = geom(), u = g.dw / 1344;
