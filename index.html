@@ -109,20 +109,25 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
 #treeFace{position:absolute;left:0;top:0;width:40px;transform:translate(-50%,-50%);opacity:0;transition:opacity 1.6s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #treeFace.on{opacity:1}
 /* 幹に彫られたように見せる：暗い部分は下の木の絵と掛け合わせ（multiply）、光る部分だけ別に重ねる */
-#treeFace svg{display:block;width:100%;height:auto;overflow:visible}
-#treeFace .feat{mix-blend-mode:multiply;opacity:.92}
-#treeFace .lite{position:absolute;left:0;top:0}
-#treeFace .eye ellipse,#introTree .eye ellipse{fill:url(#tfHole)}
-#treeFace .cheek ellipse,#introTree .cheek ellipse{fill:url(#tfCheek)}
-#treeFace .brow path,#introTree .brow path{fill:none;stroke:#5a3a20;stroke-width:2.2;stroke-linecap:round;opacity:.55}
-#treeFace .joy path,#treeFace .calm,#introTree .joy path,#introTree .calm{fill:none;stroke:#26160a;stroke-width:4.4;stroke-linecap:round}
-#treeFace .big,#introTree .big{fill:#3a1c10;stroke:#26160a;stroke-width:3;stroke-linejoin:round}
-#treeFace .hl,#introTree .hl{fill:#fff6dc;opacity:.75}
-#treeFace .rim path,#introTree .rim path{fill:none;stroke:#ffe9c0;stroke-width:1.6;stroke-linecap:round;opacity:.28}
-#treeFace .joy,#treeFace .big,#introTree .joy,#introTree .big{display:none}
-#treeFace.happy .joy,#treeFace.happy .big{display:inline}#treeFace.happy .open,#treeFace.happy .calm{display:none}
-body.s1 #treeFace .feat,body.s2 #treeFace .feat{opacity:.8}
-body.s1 #treeFace .brow,body.s2 #treeFace .brow,body.s1 #treeFace .rim,body.s2 #treeFace .rim{display:none}
+.tfc svg{display:block;width:100%;height:auto;overflow:visible}
+.tfc .feat{mix-blend-mode:multiply}
+.tfc .lite{position:absolute;left:0;top:0}
+.tfc .cheek ellipse{fill:url(#tfCheek)}
+.tfc .eo ellipse{fill:#3b2414}
+.tfc .hl{fill:#fff}
+.tfc .brow path,.tfc .ej path,.tfc .m-calm,.tfc .m-smile{fill:none;stroke:#4a2c18;stroke-linecap:round;stroke-linejoin:round}
+.tfc .brow path{stroke-width:2.6;opacity:.7}.tfc .ej path{stroke-width:4.6}.tfc .m-calm,.tfc .m-smile{stroke-width:4.2}
+.tfc .m-big{fill:#8e3a2c;stroke:#4a2c18;stroke-width:3.2;stroke-linejoin:round}.tfc .tongue{fill:#e98a7f}
+.tfc .m-o{fill:#8e3a2c;stroke:#4a2c18;stroke-width:3}
+/* 表情：ふだん（calm）・笑顔（happy）・ウインク（wink）・びっくり（wow）・にっこり（smile） */
+.tfc .ej,.tfc .m-big,.tfc .m-o,.tfc .m-smile,.tfc .eo .wowE{display:none}
+.tfc.happy .eo,.tfc.happy .m-calm,.tfc.smile .eo,.tfc.smile .m-calm{display:none}
+.tfc.happy .ej,.tfc.happy .m-big,.tfc.smile .ej,.tfc.smile .m-smile{display:inline}
+.tfc.wink .eo .R,.tfc.wink .m-calm{display:none}.tfc.wink .ej .R,.tfc.wink .m-smile{display:inline}
+.tfc.wow .m-calm{display:none}.tfc.wow .m-o{display:inline}
+.tfc.wow .feat .eo ellipse{transform:scale(1.15);transform-box:fill-box;transform-origin:center}
+.tfc.wow .brow{transform:translateY(-5px)}
+.tfc.happy .cheek,.tfc.wink .cheek,.tfc.smile .cheek{opacity:1}.tfc .cheek{opacity:.8;transition:opacity .3s}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- 感謝の言葉 ---------- */
@@ -300,8 +305,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #introTree[hidden]{display:none}
 #introTree .introFace{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #introTree .introFace svg{display:block;width:100%;height:auto}
-#introTree .introFace .feat{mix-blend-mode:multiply;opacity:.92}
-#introTree .introFace .lite{position:absolute;left:0;top:0}
 #introTree.hop{animation:introHop .5s ease}
 .introStage img.hop{animation:introHop .5s ease}
 @keyframes introHop{40%{transform:translateY(-14px)}}
@@ -559,19 +562,6 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div class="treeInner">
       <img class="tree" id="treeA" alt="">
       <img class="tree" id="treeB" alt="">
-      <div id="treeFace" role="button" aria-label="感謝の木"><svg class="feat" viewBox="0 0 100 72" aria-hidden="true">
-        <defs><radialGradient id="tfHole" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1c1007"/><stop offset=".7" stop-color="#2e1c0e"/><stop offset="1" stop-color="#5a3a20" stop-opacity="0"/></radialGradient>
-          <radialGradient id="tfCheek"><stop offset="0" stop-color="#d9826a" stop-opacity=".55"/><stop offset="1" stop-color="#d9826a" stop-opacity="0"/></radialGradient></defs>
-        <g class="cheek"><ellipse cx="15" cy="46" rx="13" ry="8"/><ellipse cx="85" cy="46" rx="13" ry="8"/></g>
-        <g class="brow"><path d="M17 15 Q28 9 39 14"/><path d="M61 14 Q72 9 83 15"/></g>
-        <g class="eyes open"><g class="eye" style="transform-origin:28px 31px"><ellipse cx="28" cy="31" rx="9.5" ry="12"/></g><g class="eye" style="transform-origin:72px 31px"><ellipse cx="72" cy="31" rx="9.5" ry="12"/></g></g>
-        <g class="eyes joy"><path d="M18 33 Q28 20 38 33"/><path d="M62 33 Q72 20 82 33"/></g>
-        <path class="mouth calm" d="M37 53 Q50 63 63 53"/>
-        <path class="mouth big" d="M36 50 Q50 52 64 50 Q61 67 50 67 Q39 67 36 50 Z"/>
-      </svg><svg class="lite" viewBox="0 0 100 72" aria-hidden="true">
-        <g class="eyes open"><circle class="hl" cx="31" cy="26" r="2.6"/><circle class="hl" cx="75" cy="26" r="2.6"/></g>
-        <g class="rim"><path d="M19 44 Q28 46 37 44"/><path d="M63 44 Q72 46 81 44"/><path d="M39 57 Q50 65 61 57"/></g>
-      </svg></div>
       <div class="layer" id="clouds"></div>
       <div class="layer" id="dawn"></div>
       <div class="layer" id="sprout"></div>
@@ -579,6 +569,19 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <div class="layer" id="glow"></div>
       <div class="layer" id="warm"></div>
       <div class="layer" id="rainbow"></div>
+      <div id="treeFace" class="tfc" role="button" aria-label="感謝の木"><svg class="feat" viewBox="0 0 100 72" aria-hidden="true">
+        <defs><radialGradient id="tfCheek"><stop offset="0" stop-color="#f08a8a" stop-opacity=".75"/><stop offset=".6" stop-color="#f4a3a0" stop-opacity=".35"/><stop offset="1" stop-color="#f4a3a0" stop-opacity="0"/></radialGradient></defs>
+        <g class="cheek"><ellipse cx="14" cy="47" rx="13" ry="8.5"/><ellipse cx="86" cy="47" rx="13" ry="8.5"/></g>
+        <g class="brow"><path d="M18 13 Q27 8 36 12"/><path d="M64 12 Q73 8 82 13"/></g>
+        <g class="eo"><g class="eye L" style="transform-origin:28px 31px"><ellipse cx="28" cy="31" rx="8" ry="10.5"/></g><g class="eye R" style="transform-origin:72px 31px"><ellipse cx="72" cy="31" rx="8" ry="10.5"/></g></g>
+        <g class="ej"><path class="L" d="M19 33 Q28 21 37 33"/><path class="R" d="M63 33 Q72 21 81 33"/></g>
+        <path class="m-calm" d="M39 52 Q50 61 61 52"/>
+        <path class="m-smile" d="M36 50 Q50 64 64 50"/>
+        <g class="m-big"><path d="M35 49 Q50 51 65 49 Q63 68 50 68 Q37 68 35 49 Z"/><path class="tongue" d="M42 62 Q50 57 58 62 Q55 67 50 67 Q45 67 42 62 Z" stroke="none"/></g>
+        <ellipse class="m-o" cx="50" cy="57" rx="5.5" ry="6.5"/>
+      </svg><svg class="lite" viewBox="0 0 100 72" aria-hidden="true">
+        <g class="eo"><g class="eye L" style="transform-origin:28px 31px"><circle class="hl" cx="31" cy="26.5" r="3"/><circle class="hl" cx="25.5" cy="35" r="1.3"/></g><g class="eye R" style="transform-origin:72px 31px"><circle class="hl" cx="75" cy="26.5" r="3"/><circle class="hl" cx="69.5" cy="35" r="1.3"/></g></g>
+      </svg></div>
       <canvas id="tok"></canvas>
     </div>
     <canvas id="fx"></canvas>
@@ -630,7 +633,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div class="count"><span id="cnt">0</span> / 400</div>
     <div class="exBox">
       <div class="exHead">投稿文例集（参考にどうぞ）</div>
-      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>長く患っていた病が癒え、元の生活に戻ることができました。</li><li>受験を終え、志望校に合格することができました。</li><li>長年の悩みが解決し、心が軽くなりました。</li><li>仕事でつらいときも、信仰に支えられてきました。</li><li>家族そろって新しい年を迎えられました。</li><li>病気の母が回復し、また一緒に食卓を囲めています。</li><li>遠く離れた家族も、みな元気に過ごしています。</li><li>事故にあいそうなところを、守っていただきました。</li><li>良いご縁に恵まれ、結婚することができました。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。</li><li>災害のときも、家族みな無事でいられました。</li><li>ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らしています。</li><li>不安な夜も、安らかに眠れるようになりました。</li><li>子どもたちが、すくすくと育っています。</li><li>親が崇高な転生をさせていただき感謝です。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。</li><li>いつも見守っていただき、心強く過ごしています。</li><li>小さな幸せに気づける心をいただきました。</li><li>家族みんなが大きな病もなく、この一年を元気に過ごせました。</li></ul>
+      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>長く患っていた病が癒え、元の生活に戻ることができました。</li><li>受験を終え、志望校に合格することができました。</li><li>長年の悩みが解決し、心が軽くなりました。</li><li>仕事でつらいときも、信仰に支えられてきました。</li><li>家族そろって新しい年を迎えられました。</li><li>病気の母が回復し、また一緒に食卓を囲めています。</li><li>遠く離れた家族も、みな元気に過ごしています。</li><li>事故にあいそうなところを、守っていただきました。</li><li>良いご縁に恵まれ、結婚することができました。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。</li><li>災害のときも、家族みな無事でいられました。</li><li>ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らしています。</li><li>不安な夜も、安らかに眠れるようになりました。</li><li>子どもたちが、すくすくと育っています。</li><li>親が崇高な転生をさせていただき感謝です。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。</li><li>いつも見守っていただき、心強く過ごしています。</li><li>小さな幸せに気づける心をいただきました。</li><li>家族みんなが大きな病もなく、元気に過ごせました。</li></ul>
     </div>
     <input class="hp" id="fWeb" tabindex="-1" aria-hidden="true">
     <div class="actions">
@@ -689,7 +692,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 
 <div id="intro" role="dialog" aria-modal="true" aria-label="感謝の木について">
   <div class="card introCard">
-    <div class="introStage"><div id="introTree" hidden><div class="introFace"></div></div><img id="introImg" alt=""><div class="introSay" id="introSay"></div></div>
+    <div class="introStage"><div id="introTree" hidden><div class="introFace tfc smile"></div></div><img id="introImg" alt=""><div class="introSay" id="introSay"></div></div>
     <div class="introDots" id="introDots"></div>
     <div class="actions"><button type="button" class="btnGhost" id="introSkip">とじる</button><button type="button" class="btnMain" id="introNext">つぎへ</button></div>
   </div>
@@ -1233,7 +1236,7 @@ const fx = (() => {
         for (let k = 0; k < n; k++){
           const row = Math.ceil(k / 2), side = k % 2 ? 1 : -1;
           this.birds.push({x:-.05 - row*.035, y:y0 + row*.022*side, vx:.00011, flap:R(0,TAU), ph:R(0,TAU), state:"fly",
-            lander:k === 0, target:() => { const [x, y] = P(.64, .41); return [x, y]; }});
+            lander:k === 0, target:() => { const [x, y] = P(.645, .575); return [x, y]; }});
         }
       }
     },
@@ -1285,10 +1288,7 @@ const fx = (() => {
 
     /* 5 実り：実りと祝福 */
     {
-      FRUITS:[[.505,.223],[.568,.223],[.541,.234],[.418,.247],[.485,.261],[.606,.284],[.511,.283],[.41,.292],[.554,.326],[.443,.334],
-        [.654,.364],[.529,.376],[.365,.376],[.333,.38],[.674,.391],[.628,.407],[.403,.423],[.632,.431],[.417,.433],[.485,.448],
-        [.496,.463],[.56,.483],[.276,.494],[.307,.497],[.321,.505],[.575,.51],[.701,.517],[.406,.526],[.713,.532],[.437,.539],
-        [.356,.542],[.461,.542],[.389,.549],[.618,.543],[.262,.55],[.533,.567],[.67,.569],[.642,.571],[.438,.569],[.666,.593],[.677,.591]],
+      FRUITS:[[0.521,0.163],[0.449,0.206],[0.586,0.209],[0.641,0.214],[0.343,0.226],[0.382,0.271],[0.527,0.276],[0.548,0.286],[0.696,0.296],[0.295,0.312],[0.71,0.311],[0.318,0.336],[0.627,0.344],[0.266,0.346],[0.42,0.385],[0.725,0.398],[0.446,0.408],[0.771,0.411],[0.582,0.427],[0.669,0.434],[0.228,0.45],[0.372,0.481],[0.29,0.489],[0.499,0.508],[0.708,0.532],[0.762,0.543],[0.223,0.554],[0.779,0.564],[0.725,0.578],[0.264,0.587],[0.756,0.629],[0.292,0.652],[0.689,0.665]],
       init(){
         this.glints = []; this.nextGlint = 0;
         this.petals = Array.from({length:Math.round(28*K())}, () => this.pt(true));
@@ -1389,13 +1389,13 @@ function charSrc(n){
 const treeFace = window.treeFace = (() => {
   const el = document.getElementById("treeFace"), inner = document.querySelector(".treeInner");
   /* 段階ごとの顔の位置（木の絵の横・縦に対する割合）と、顔の幅（絵の幅に対する割合） */
-  const AT = [[.536, .660, .046], [.484, .579, .034], [.501, .690, .030], [.502, .715, .036], [.500, .712, .040]];
+  const AT = [[.500, .740, .062], [.502, .640, .068], [.500, .625, .066], [.500, .625, .066], [.500, .625, .066]];
   const LINES = [
     ["はじめまして。感謝の木だよ", "みんなの感謝で、すくすく育つよ", "あたたかい言葉、うれしいな"],
     ["葉っぱがふえてきたよ", "感謝の言葉が、ぼくの栄養なんだ", "いつもありがとう"],
     ["枝がのびて、空が近くなったよ", "感謝が届くたびに、元気が出るよ", "みんなの声、ちゃんと聞こえているよ"],
     ["葉がしげって、木かげができたよ", "ここでひと休みしていってね", "感謝がいっぱいで、しあわせだよ"],
-    ["赤い実がたくさん実ったよ", "みんなの感謝が、実を結んだんだ", "開教80周年、おめでとう"],
+    ["実がたくさん実ったよ", "みんなの感謝が、実を結んだんだ", "開教80周年、おめでとう"],
   ];
   let turn = 0, joyT = 0, sayEl = null;
   function place(){
@@ -1406,15 +1406,25 @@ const treeFace = window.treeFace = (() => {
     el.style.width = Math.max(26, a[2] * iw * s) + "px";
     el.classList.add("on");
   }
+  const MOODS = ["happy", "wink", "smile", "wow"];
+  let mood = "", tapN = 0;
+  function setMood(m, ms){   // 表情を変えて、しばらくしたら、ふだんの顔にもどす
+    el.classList.remove(...MOODS); clearTimeout(joyT); mood = m;
+    if (m) el.classList.add(m);
+    if (m) joyT = setTimeout(() => { el.classList.remove(m); mood = ""; }, ms || 2200);
+  }
   function blink(){
-    if (!el.classList.contains("happy") && document.visibilityState === "visible")
+    if (!mood && document.visibilityState === "visible")
       el.querySelectorAll(".eye").forEach(e => e.animate([{transform:"scaleY(1)"}, {transform:"scaleY(.08)", offset:.5}, {transform:"scaleY(1)"}], {duration:180}));
     setTimeout(blink, 2600 + Math.random() * 3400);
   }
+  function idle(){   // ときどき、ひとりでにっこりする
+    if (!mood && document.visibilityState === "visible") setMood("smile", 1600);
+    setTimeout(idle, 9000 + Math.random() * 9000);
+  }
   function happy(ms){
-    el.classList.add("happy"); clearTimeout(joyT);
+    setMood("happy", ms || 2200);
     el.animate([{transform:"translate(-50%,-50%) scale(1)"}, {transform:"translate(-50%,-50%) scale(1.05)", offset:.3}, {transform:"translate(-50%,-50%) scale(1)"}], {duration:600, easing:"ease-out"});
-    joyT = setTimeout(() => el.classList.remove("happy"), ms || 2200);
   }
   function talk(){
     const L = LINES[Math.max(0, Math.min(4, curStage))], t = L[turn++ % L.length];
@@ -1428,9 +1438,14 @@ const treeFace = window.treeFace = (() => {
     sayEl.animate([{opacity:0, transform:"translate(-50%,-90%) scale(.7)"}, {opacity:1, transform:"translate(-50%,-100%) scale(1)", offset:.15}, {opacity:1, transform:"translate(-50%,-100%)", offset:.85}, {opacity:0, transform:"translate(-50%,-110%)"}], {duration:3000, fill:"forwards"});
     const me = sayEl; setTimeout(() => me.remove(), 3100);
   }
-  el.addEventListener("click", e => { e.stopPropagation(); happy(); talk(); });
+  el.addEventListener("click", e => {   // ふれるたびに、笑顔・ウインク・びっくりと表情が変わる
+    e.stopPropagation();
+    const m = ["happy", "wink", "wow"][tapN++ % 3];
+    if (m === "happy") happy(); else setMood(m, 2000);
+    talk();
+  });
   addEventListener("resize", () => requestAnimationFrame(place));
-  setTimeout(blink, 2000);
+  setTimeout(blink, 2000); setTimeout(idle, 7000);
   requestAnimationFrame(place); ["treeA", "treeB"].forEach(id => document.getElementById(id).addEventListener("load", place));
   return {place, happy, AT};
 })();
@@ -1871,11 +1886,11 @@ const marks = (() => {
 
   // 段階ごとに、しるしを置く場所（画像上の楕円：中心u,v・半径ru,rv）
   const AREA = [
-    [[.50, .58, .17, .12], [.50, .50, .26, .12]],     // 新芽：芽のまわりの空中に浮かぶ光（地面には置かない）
-    [[.49, .63, .08, .09], [.49, .53, .17, .12]],     // 若葉：若木の枝先のまわりに灯る光の玉（地面には置かない）
-    [[.50, .36, .19, .14]],                           // 枝：光る葉
-    [[.50, .37, .22, .15]],                           // 葉が茂る：つぼみと花
-    [[.50, .40, .21, .16]],                           // 実り：樹冠
+    [[.50, .56, .15, .10], [.50, .47, .23, .10]],     // 新芽：芽のまわりの空中に浮かぶ光（地面には置かない）
+    [[.40, .47, .07, .08], [.50, .26, .07, .09], [.61, .47, .07, .08]],   // 若葉：3本の枝先の葉のまわりに灯る光の玉
+    [[.50, .31, .18, .16]],                           // 枝：光る葉
+    [[.50, .32, .26, .19]],                           // 葉が茂る：つぼみと花
+    [[.50, .34, .28, .20]],                           // 実り：樹冠
   ];
   function rand(seed){   // 番号ごとに毎回同じ位置になる乱数（mulberry32）
     let a = (seed * 2654435761) >>> 0;
@@ -2188,6 +2203,12 @@ function spawn(item, forceCenter){
     const hp = pk.offsetHeight, top = parseFloat(pk.style.top) || innerHeight * .6;
     cb.push({l:0, t:top - hp * .7, r:hp * 1.2, b:top + hp * .7});
   });
+  // 感謝の木の顔（とその上の吹き出しの分）にも、言葉のカードを置かない
+  const tf = document.getElementById("treeFace");
+  if (tf && tf.classList.contains("on")){
+    const r = tf.getBoundingClientRect();
+    if (r.width) cb.push({l:r.left - 24, t:r.top - 30, r:r.right + 24, b:r.bottom + 16});
+  }
   // 歩く仲間は横切るので、その高さの帯ごと避ける
   document.querySelectorAll("#chars .char.walk").forEach(wk => {
     const hp = wk.offsetHeight, top = parseFloat(wk.style.top) || innerHeight;
@@ -2674,7 +2695,7 @@ const extras = (() => {
   }
   // 木の中心（感謝を送る先）
   function treeTarget(){
-    const T = [[.5, .66], [.49, .6], [.5, .36], [.5, .37], [.5, .40]][curStage] || [.5, .4];
+    const T = [[.5, .62], [.5, .36], [.5, .30], [.5, .30], [.5, .32]][curStage] || [.5, .4];
     return fx.P(T[0], T[1]);
   }
   function treeGlow(){
