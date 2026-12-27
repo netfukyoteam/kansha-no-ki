@@ -106,6 +106,16 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
     rgba(255,240,80,.5) 84%,rgba(80,220,90,.45) 86%,rgba(70,150,255,.45) 88%,rgba(140,90,230,.42) 90%,transparent 92%)}
 #rainbow.show{opacity:1}
 
+#treeFace{position:absolute;left:0;top:0;width:40px;transform:translate(-50%,-50%);opacity:0;transition:opacity 1.6s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#treeFace.on{opacity:1}
+#treeFace svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 2px rgba(255,250,225,.55))}
+#treeFace .eye ellipse{fill:#3a2414}#treeFace .hl{fill:#fff}
+#treeFace .cheek ellipse{fill:#ff8f9e;opacity:.55}
+#treeFace .joy path,#treeFace .calm{fill:none;stroke:#3a2414;stroke-width:5;stroke-linecap:round}
+#treeFace .big{fill:#8a2f2a;stroke:#3a2414;stroke-width:3.5;stroke-linejoin:round}
+#treeFace .joy,#treeFace .big{display:none}
+#treeFace.happy .joy,#treeFace.happy .big{display:inline}#treeFace.happy .open,#treeFace.happy .calm{display:none}
+#treeFace.happy .cheek ellipse{opacity:.8}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- 感謝の言葉 ---------- */
@@ -149,6 +159,7 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 #detail{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;
   background:rgba(20,32,16,.45);padding:20px}
 #detail.open{display:flex;animation:fadeIn .4s ease}
+@media (max-width:699px){#messages .msg{max-width:44vw;min-width:38vw;font-size:12.5px;line-height:1.65;letter-spacing:.02em}#messages .msg.k2 .ci,#messages .msg.k4 .ci{padding:14px 26px 12px}#messages .msg.k1 .ci,#messages .msg.k3 .ci,#messages .msg.k5 .ci{padding:14px 16px 12px}}
 #detail .msg{position:relative;opacity:1;max-width:min(460px,84vw);font-size:clamp(16px,2.1vw,19px);line-height:1.9}
 #dClose{border:0;border-radius:99px;padding:10px 26px;background:rgba(255,253,246,.95);color:#4c5642;font-family:var(--sans);
   font-size:14px;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2)}
@@ -178,8 +189,6 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .char.peek{transform:translate(-50%,0)}
 .charInner{height:100%;transform-origin:50% 100%}
 .charInner{position:relative}
-.costume{position:absolute;transform:translate(-50%,-62%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,40,20,.25))}
-.costume svg{display:block;width:100%;height:auto;overflow:visible}
 .charInner img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,20,.25));will-change:transform;
   pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-drag:none}
 .charInner img:hover{filter:drop-shadow(0 0 8px rgba(255,240,170,.95)) drop-shadow(0 6px 6px rgba(40,60,20,.25))}
@@ -448,6 +457,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   box-shadow:0 30px 80px rgba(0,0,0,.25);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
 #form .note{font-size:12px;color:#7a8270;line-height:1.6;margin-top:4px}
 #form select{width:100%;padding:11px 12px;border:1px solid #d9dccd;border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
+#form .iniShow{font-size:13px;color:#4f6b2f;margin:-2px 0 8px;padding-left:2px}#form .iniShow b{font-size:15px;letter-spacing:.08em}#form .iniShow.bad{color:#b0412e}
+#fArea option.bold{font-weight:700}
 #form .exOne{font-size:13px;color:#6f7a5e;margin:0 0 6px;padding-left:2px}
 #form textarea{height:120px}
 .exBox{margin-top:12px;border:1px solid #e3e6d6;border-radius:14px;background:#f7f8ef}
@@ -532,6 +543,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div class="treeInner">
       <img class="tree" id="treeA" alt="">
       <img class="tree" id="treeB" alt="">
+      <div id="treeFace" role="button" aria-label="感謝の木"><svg viewBox="0 0 100 72" aria-hidden="true">
+        <g class="cheek"><ellipse cx="17" cy="44" rx="10" ry="6"/><ellipse cx="83" cy="44" rx="10" ry="6"/></g>
+        <g class="eyes open"><g class="eye" style="transform-origin:28px 30px"><ellipse cx="28" cy="30" rx="8.5" ry="11"/><circle class="hl" cx="31" cy="25" r="3.2"/></g><g class="eye" style="transform-origin:72px 30px"><ellipse cx="72" cy="30" rx="8.5" ry="11"/><circle class="hl" cx="75" cy="25" r="3.2"/></g></g>
+        <g class="eyes joy"><path d="M18 32 Q28 18 38 32"/><path d="M62 32 Q72 18 82 32"/></g>
+        <path class="mouth calm" d="M38 52 Q50 62 62 52"/>
+        <path class="mouth big" d="M36 49 Q50 49 64 49 Q62 66 50 66 Q38 66 36 49 Z"/>
+      </svg></div>
       <div class="layer" id="clouds"></div>
       <div class="layer" id="dawn"></div>
       <div class="layer" id="sprout"></div>
@@ -569,19 +587,18 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div id="formMain">
     <p class="lead">教祖様・教母様からいただいたご恩やお導きへの感謝を、お寄せください。<br>皆さまの感謝の言葉が、感謝の木を育てていきます。</p>
     <p class="note">※この木は開教80周年を記念した木です。投稿文に「80周年」などの言葉を入れる必要はありません。</p>
-    <label for="fName">お名前（省略可）</label>
-    <input id="fName" maxlength="20">
-    <label for="fIni">お名前のイニシャル（アルファベット2〜3文字・省略可）</label>
-    <input id="fIni" maxlength="3" inputmode="latin" autocapitalize="characters" placeholder="例：MT" style="text-transform:uppercase">
-    <p class="note" id="iniNote">※ひらがな・カタカナのお名前はイニシャルを自動で入れます（直せます）。漢字のお名前は、イニシャルを入力してください。</p>
+    <label for="fName">お名前（ひらがな・カタカナで／省略可）</label>
+    <input id="fName" maxlength="20" placeholder="例：たなか みどり">
+    <p class="note" id="iniNote">※お名前は、ひらがなかカタカナで入力してください。姓と名の間を空けると、イニシャル（例：TM）になります。</p>
+    <p class="iniShow" id="iniShow" hidden>サイトでの表示：<b id="iniVal"></b></p>
     <label for="fArea">地区・支部（任意）</label>
     <select id="fArea">
       <option value="">選択しない</option>
       <optgroup label="東京"><option value="中央">中央</option><option value="城東">城東</option><option value="城西">城西</option><option value="城北">城北</option><option value="城南">城南</option><option value="多摩1">多摩1</option><option value="多摩2">多摩2</option><option value="横浜">横浜</option><option value="埼玉">埼玉</option><option value="千葉">千葉</option></optgroup>
       <optgroup label="名古屋"><option value="名古屋1">名古屋1</option><option value="名古屋2">名古屋2</option><option value="名古屋3">名古屋3</option><option value="名古屋4">名古屋4</option></optgroup>
+      <option value="松本" class="bold">松本</option><option value="静岡" class="bold">静岡</option><option value="大阪" class="bold">大阪</option><option value="海外" class="bold">海外</option>
       <optgroup label="札幌"><option value="札幌">札幌</option><option value="旭川">旭川</option></optgroup>
       <optgroup label="本部管轄"><option value="湘南">湘南</option><option value="山形">山形</option><option value="宮城">宮城</option><option value="福島">福島</option><option value="秋田">秋田</option><option value="新潟">新潟</option><option value="栃木">栃木</option><option value="群馬">群馬</option><option value="茨城">茨城</option><option value="山梨">山梨</option><option value="富山">富山</option><option value="広島">広島</option><option value="岡山">岡山</option><option value="福岡">福岡</option><option value="鹿児島">鹿児島</option></optgroup>
-      <optgroup label="そのほか"><option value="松本">松本</option><option value="静岡">静岡</option><option value="大阪">大阪</option><option value="海外">海外</option></optgroup>
     </select>
     <p class="note">※お名前と地区・支部名は、サイトには直接表示されません。</p>
     <label for="fMsg">感謝の言葉</label>
@@ -590,7 +607,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div class="count"><span id="cnt">0</span> / 400</div>
     <div class="exBox">
       <div class="exHead">投稿文例集（参考にどうぞ）</div>
-      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>手術が無事に終わり、元の生活に戻ることができました。</li><li>受験を終え、志望校に合格することができました。</li><li>長年の悩みが解決し、心が軽くなりました。</li><li>仕事でつらいときも、お導きに支えられてきました。</li><li>家族そろって新しい年を迎えられました。</li><li>病気の母が回復し、また一緒に食卓を囲めています。</li><li>遠く離れた家族も、みな元気に過ごしています。</li><li>事故にあいそうなところを、守っていただきました。</li><li>良いご縁に恵まれ、結婚することができました。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。</li><li>災害のときも、家族みな無事でいられました。</li><li>仲間と心を合わせて、ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らしています。</li><li>不安な夜も、安らかに眠れるようになりました。</li><li>子どもたちが、すくすくと育っています。</li><li>親を見送るとき、心静かにお別れができました。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。</li><li>いつも見守っていただき、心強く過ごしています。</li><li>小さな幸せに気づける心をいただきました。</li><li>これからも感謝の心を忘れずに歩んでまいります。</li></ul>
+      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>長く患っていた病が癒え、元の生活に戻ることができました。</li><li>受験を終え、志望校に合格することができました。</li><li>長年の悩みが解決し、心が軽くなりました。</li><li>仕事でつらいときも、信仰に支えられてきました。</li><li>家族そろって新しい年を迎えられました。</li><li>病気の母が回復し、また一緒に食卓を囲めています。</li><li>遠く離れた家族も、みな元気に過ごしています。</li><li>事故にあいそうなところを、守っていただきました。</li><li>良いご縁に恵まれ、結婚することができました。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。</li><li>災害のときも、家族みな無事でいられました。</li><li>ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らしています。</li><li>不安な夜も、安らかに眠れるようになりました。</li><li>子どもたちが、すくすくと育っています。</li><li>親が崇高な転生をさせていただき感謝です。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。</li><li>いつも見守っていただき、心強く過ごしています。</li><li>小さな幸せに気づける心をいただきました。</li><li>家族みんなが大きな病もなく、この一年を元気に過ごせました。</li></ul>
     </div>
     <input class="hp" id="fWeb" tabindex="-1" aria-hidden="true">
     <div class="actions">
@@ -697,9 +714,9 @@ const CONFIG = {
   STAGE_NAMES: ["新芽", "若葉", "枝が伸びる", "葉が生い茂る", "実り"],
 
   MAX_CHARS: 60,        // 1つの言葉として表示する最大文字数（超えたら「…」）
-  MAX_ON_SCREEN: 5,     // 同時に表示する言葉の数（スマホは3）
+  MAX_ON_SCREEN: 8,     // 同時に表示する言葉の数（スマホは5）
   SHOW_MS: 7000,        // 1つの言葉を表示しておく時間
-  INTERVAL_MS: 1600,    // 次の言葉を出すまでの間隔
+  INTERVAL_MS: 1000,    // 次の言葉を出すまでの間隔
   REFRESH_MIN: 5,       // 承認済み一覧を読み直す間隔（分）
 };
 
@@ -791,6 +808,7 @@ let curStage = 0;
 function setLabel(i){
   const y = now.getFullYear(), m = now.getMonth() + 1;
   curStage = i; setCharSet(i);   // 仲間の絵も、その段階の成長した姿に
+  if (window.treeFace) treeFace.place();
   document.getElementById("stageLabel").textContent = `いまの木：${CONFIG.STAGE_NAMES[i]}`;
   document.body.className = "s" + (i + 1);
   const dots = document.getElementById("dots"); dots.innerHTML = "";
@@ -1342,39 +1360,57 @@ function charSrc(n){
   if (n === "nezuo") return "images/chars/nezuo.png";   // ネズオは成長しない（ゲスト出演）
   return `images/chars/${CHAR_SET}/${n}.png`;
 }
-/* ---------- 月ごとの衣装（小物）：1月 正月の髪飾り／2月 鬼の角／3月 桃の花／4月 桜／5月 かぶと／6月 雨の帽子／
-   7月 七夕の星／8月 麦わら帽子／9月 お月見のうさぎ耳／10月 もみじ／11月 どんぐり帽子／12月 ニット帽 ---------- */
-const COSTUME = {
-  1:'<path d="M50 44 C38 30 22 30 20 40 C18 50 36 52 50 44Z" fill="#d6312a" stroke="#9e1f19" stroke-width="2"/><path d="M50 44 C62 30 78 30 80 40 C82 50 64 52 50 44Z" fill="#d6312a" stroke="#9e1f19" stroke-width="2"/><path d="M50 44 L36 58 M50 44 L64 58" stroke="#e8b84a" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="44" r="7" fill="#f0c24f" stroke="#b5841c" stroke-width="2"/><g transform="translate(50 22)"><circle r="5" cy="-7" fill="#fff"/><circle r="5" cx="6.6" cy="-2" fill="#fff"/><circle r="5" cx="4" cy="6" fill="#fff"/><circle r="5" cx="-4" cy="6" fill="#fff"/><circle r="5" cx="-6.6" cy="-2" fill="#fff"/><circle r="3" fill="#f0c24f"/></g>',
-  2:'<path d="M18 56 Q50 40 82 56" stroke="#d6312a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M28 50 L34 14 L44 47Z" fill="#f2d04a" stroke="#a9862a" stroke-width="2" stroke-linejoin="round"/><path d="M72 50 L66 14 L56 47Z" fill="#f2d04a" stroke="#a9862a" stroke-width="2" stroke-linejoin="round"/><path d="M31 38 L40 38 M33 28 L39 28 M69 38 L60 38 M67 28 L61 28" stroke="#a9862a" stroke-width="2"/>',
-  3:'<g transform="translate(22 50)"><circle r="6" cy="-6" fill="#ffb3c8"/><circle r="6" cx="5.7" cy="-1.8" fill="#ffb3c8"/><circle r="6" cx="3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-5.7" cy="-1.8" fill="#ffb3c8"/><circle r="3" fill="#e0567a"/></g><g transform="translate(50 42)"><circle r="6" cy="-6" fill="#ffb3c8"/><circle r="6" cx="5.7" cy="-1.8" fill="#ffb3c8"/><circle r="6" cx="3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-5.7" cy="-1.8" fill="#ffb3c8"/><circle r="3" fill="#e0567a"/></g><g transform="translate(78 50)"><circle r="6" cy="-6" fill="#ffb3c8"/><circle r="6" cx="5.7" cy="-1.8" fill="#ffb3c8"/><circle r="6" cx="3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-5.7" cy="-1.8" fill="#ffb3c8"/><circle r="3" fill="#e0567a"/></g><path d="M10 56 Q50 44 90 56" stroke="#6fae45" stroke-width="4" fill="none"/>',
-  4:'<g transform="translate(20 48) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g><g transform="translate(40 40) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g><g transform="translate(60 40) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g><g transform="translate(80 48) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g>',
-  5:'<path d="M14 56 C14 30 30 22 50 22 C70 22 86 30 86 56Z" fill="#3c5fa8" stroke="#22397a" stroke-width="2.5"/><path d="M8 56 L92 56 L84 48 L16 48Z" fill="#2c4a8c" stroke="#22397a" stroke-width="2"/><path d="M50 30 C40 20 30 4 24 2 C34 10 40 22 46 34Z M50 30 C60 20 70 4 76 2 C66 10 60 22 54 34Z" fill="#f0c24f" stroke="#b5841c" stroke-width="1.5"/><circle cx="50" cy="36" r="5" fill="#f0c24f" stroke="#b5841c" stroke-width="1.5"/>',
-  6:'<path d="M6 56 Q50 40 94 56 Q50 62 6 56Z" fill="#f4cf3a" stroke="#b9921c" stroke-width="2"/><path d="M24 50 C24 26 36 18 50 18 C64 18 76 26 76 50Z" fill="#f7d84c" stroke="#b9921c" stroke-width="2"/><path d="M26 44 Q50 38 74 44" stroke="#5b8fd6" stroke-width="4" fill="none"/>',
-  7:'<path d="M14 56 Q50 44 86 56" stroke="#5b8fd6" stroke-width="4" fill="none"/><path transform="translate(50 32) scale(1.4)" d="M0 -12 L3.5 -3.7 L12 -3.7 L5.2 1.6 L7.6 10 L0 5 L-7.6 10 L-5.2 1.6 L-12 -3.7 L-3.5 -3.7Z" fill="#f6d44a" stroke="#c49a1c" stroke-width="1.5"/><path transform="translate(26 44) scale(0.8)" d="M0 -12 L3.5 -3.7 L12 -3.7 L5.2 1.6 L7.6 10 L0 5 L-7.6 10 L-5.2 1.6 L-12 -3.7 L-3.5 -3.7Z" fill="#f6d44a" stroke="#c49a1c" stroke-width="1.5"/><path transform="translate(74 44) scale(0.8)" d="M0 -12 L3.5 -3.7 L12 -3.7 L5.2 1.6 L7.6 10 L0 5 L-7.6 10 L-5.2 1.6 L-12 -3.7 L-3.5 -3.7Z" fill="#f6d44a" stroke="#c49a1c" stroke-width="1.5"/>',
-  8:'<path d="M4 56 Q50 38 96 56 Q50 64 4 56Z" fill="#f1d58a" stroke="#b38f3a" stroke-width="2"/><path d="M26 50 C26 26 38 20 50 20 C62 20 74 26 74 50Z" fill="#f3da92" stroke="#b38f3a" stroke-width="2"/><path d="M27 44 Q50 38 73 44 L73 50 Q50 44 27 50Z" fill="#d6312a"/>',
-  9:'<path d="M18 56 Q50 46 82 56" stroke="#e7d9c2" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="26" rx="8" ry="24" fill="#fff" stroke="#b8b0a2" stroke-width="2" transform="rotate(-10 36 26)"/><ellipse cx="36" cy="28" rx="4" ry="17" fill="#ffc4d2" transform="rotate(-10 36 28)"/><ellipse cx="64" cy="26" rx="8" ry="24" fill="#fff" stroke="#b8b0a2" stroke-width="2" transform="rotate(10 64 26)"/><ellipse cx="64" cy="28" rx="4" ry="17" fill="#ffc4d2" transform="rotate(10 64 28)"/><circle cx="84" cy="14" r="9" fill="#f6d44a"/>',
-  10:'<path transform="translate(30 46) rotate(-20) scale(1.3)" d="M0 10 L0 2 M0 2 L-10 -2 L-6 -4 L-11 -10 L-4 -8 L-3 -14 L0 -10 L3 -14 L4 -8 L11 -10 L6 -4 L10 -2Z" fill="#e2512a" stroke="#8a3a12" stroke-width="1.3" stroke-linejoin="round"/><path transform="translate(52 38) rotate(0) scale(1.5)" d="M0 10 L0 2 M0 2 L-10 -2 L-6 -4 L-11 -10 L-4 -8 L-3 -14 L0 -10 L3 -14 L4 -8 L11 -10 L6 -4 L10 -2Z" fill="#d93a1f" stroke="#8a3a12" stroke-width="1.3" stroke-linejoin="round"/><path transform="translate(72 46) rotate(20) scale(1.3)" d="M0 10 L0 2 M0 2 L-10 -2 L-6 -4 L-11 -10 L-4 -8 L-3 -14 L0 -10 L3 -14 L4 -8 L11 -10 L6 -4 L10 -2Z" fill="#f08a2a" stroke="#8a3a12" stroke-width="1.3" stroke-linejoin="round"/>',
-  11:'<path d="M14 54 C14 28 30 18 50 18 C70 18 86 28 86 54Z" fill="#9a6a3c" stroke="#6b4422" stroke-width="2.5"/><path d="M18 46 Q50 38 82 46 M20 36 Q50 28 80 36 M28 26 Q50 20 72 26" stroke="#7c5230" stroke-width="2" fill="none"/><path d="M50 18 L52 8" stroke="#6b4422" stroke-width="4" stroke-linecap="round"/>',
-  12:'<path d="M14 54 C14 22 32 12 50 12 C68 12 86 22 86 54Z" fill="#d6312a" stroke="#9e1f19" stroke-width="2"/><rect x="10" y="46" width="80" height="12" rx="6" fill="#fff" stroke="#d8d2c8" stroke-width="2"/><circle cx="50" cy="10" r="8" fill="#fff" stroke="#d8d2c8" stroke-width="2"/><path d="M30 24 L30 44 M42 18 L42 44 M58 18 L58 44 M70 24 L70 44" stroke="#b8261f" stroke-width="2"/>'
-};
-const COSTUME_NAME = {1:"正月の髪飾り", 2:"節分の鬼の角", 3:"桃の花かんむり", 4:"桜の花かんむり", 5:"こどもの日のかぶと", 6:"雨の帽子", 7:"七夕の星飾り", 8:"麦わら帽子", 9:"お月見のうさぎ耳", 10:"もみじの髪飾り", 11:"どんぐり帽子", 12:"ニット帽"};
-/* 絵ごとの頭のてっぺんの位置（横位置・上からの位置・頭の幅。絵の幅・高さに対する割合） */
-const HEAD_AT = {"s1/chizuru1":[0.589,0.0,0.427],"s1/chizuru2":[0.455,0.0,0.402],"s1/chizuru3":[0.451,0.0,0.22],"s1/kame1":[0.559,0.05,0.689],"s1/kame2":[0.439,0.05,0.606],"s1/kame3":[0.562,0.05,0.637],"s1/kiji1":[0.459,0.0,0.456],"s1/kiji2":[0.426,0.0,0.467],"s1/kiji3":[0.394,0.0,0.465],"s1/sakura1":[0.444,0.0,0.572],"s1/sakura2":[0.461,0.0,0.666],"s1/sakura3":[0.556,0.0,0.637],"s23/chizuru1":[0.59,0.0,0.389],"s23/chizuru2":[0.564,0.0,0.22],"s23/chizuru3":[0.473,0.0,0.328],"s23/chizuru_head":[0.5,0.1,0.72],"s23/kame1":[0.348,0.05,0.5],"s23/kame2":[0.373,0.05,0.5],"s23/kame3":[0.362,0.05,0.5],"s23/kiji1":[0.589,0.0,0.629],"s23/kiji2":[0.512,0.0,0.325],"s23/kiji3":[0.526,0.0,0.551],"s23/sakura1":[0.398,0.0,0.615],"s23/sakura2":[0.503,0.012,0.882],"s23/sakura3":[0.488,0.0,0.777],"s4/chizuru1":[0.511,0.0,0.265],"s4/chizuru2":[0.412,0.0,0.342],"s4/chizuru3":[0.625,0.0,0.75],"s4/kame1":[0.455,0.05,0.5],"s4/kame2":[0.367,0.05,0.5],"s4/kame3":[0.523,0.052,0.5],"s4/kame_head":[0.55,0.12,0.7],"s4/kiji1":[0.585,0.0,0.419],"s4/kiji2":[0.546,0.0,0.297],"s4/kiji3":[0.298,0.0,0.354],"s4/sakura1":[0.549,0.0,0.673],"s4/sakura2":[0.49,0.0,0.845],"s4/sakura3":[0.61,0.0,0.634],"s5/chizuru1":[0.44,0.08,0.2],"s5/chizuru2":[0.648,0.0,0.277],"s5/chizuru3":[0.435,0.0,0.383],"s5/kame1":[0.472,0.05,0.5],"s5/kame2":[0.496,0.05,0.5],"s5/kame3":[0.403,0.05,0.5],"s5/kiji1":[0.509,0.0,0.447],"s5/kiji2":[0.504,0.0,0.396],"s5/kiji3":[0.3,0.07,0.24],"s5/sakura1":[0.522,0.008,0.642],"s5/sakura2":[0.43,0.0,0.628],"s5/sakura3":[0.414,0.0,0.744],"nezuo":[0.328,0.02,0.42]};
-function costumeMonth(){
-  const q = +new URLSearchParams(location.search).get("month");   // 確認用：?month=1〜12
-  if (q >= 1 && q <= 12) return q;
-  return +new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", month:"numeric"}).format(new Date()).replace(/\D/g, "");
-}
-/* 仲間の絵に、その月の小物をかぶせる */
-function dressUp(inner, name){
-  let c = inner.querySelector(".costume");
-  const src = charSrc(name), key = src.replace("images/chars/", "").replace(".png", ""), at = HEAD_AT[key], svg = COSTUME[costumeMonth()];
-  if (!at || !svg){ if (c) c.remove(); return; }
-  if (!c){ c = document.createElement("div"); c.className = "costume"; inner.appendChild(c); }
-  c.innerHTML = `<svg viewBox="0 0 100 60" aria-hidden="true">${svg}</svg>`;
-  c.style.left = at[0] * 100 + "%"; c.style.top = at[1] * 100 + "%"; c.style.width = Math.max(.26, at[2]) * 100 * 1.35 + "%";
-}
+/* ==========================================================
+   感謝の木の顔：幹（新芽・若葉の段階は葉）にやさしい顔。まばたきし、感謝が届くと笑う。ふれると話す
+   ========================================================== */
+const treeFace = window.treeFace = (() => {
+  const el = document.getElementById("treeFace"), inner = document.querySelector(".treeInner");
+  /* 段階ごとの顔の位置（木の絵の横・縦に対する割合）と、顔の幅（絵の幅に対する割合） */
+  const AT = [[.536, .660, .046], [.484, .579, .034], [.501, .690, .030], [.502, .715, .036], [.500, .712, .040]];
+  const LINES = [
+    ["はじめまして。感謝の木だよ", "みんなの感謝で、すくすく育つよ", "あたたかい言葉、うれしいな"],
+    ["葉っぱがふえてきたよ", "感謝の言葉が、ぼくの栄養なんだ", "いつもありがとう"],
+    ["枝がのびて、空が近くなったよ", "感謝が届くたびに、元気が出るよ", "みんなの声、ちゃんと聞こえているよ"],
+    ["葉がしげって、木かげができたよ", "ここでひと休みしていってね", "感謝がいっぱいで、しあわせだよ"],
+    ["赤い実がたくさん実ったよ", "みんなの感謝が、実を結んだんだ", "開教80周年、おめでとう"],
+  ];
+  let turn = 0, joyT = 0, sayEl = null;
+  function place(){
+    const i = Math.max(0, Math.min(4, curStage)), a = AT[i];
+    const W = inner.offsetWidth, H = inner.offsetHeight, iw = IMG_SIZE.w, ih = IMG_SIZE.h;
+    const s = Math.max(W / iw, H / ih), ox = (W - iw * s) * .5, oy = (H - ih * s) * .6;
+    el.style.left = ox + a[0] * iw * s + "px"; el.style.top = oy + a[1] * ih * s + "px";
+    el.style.width = Math.max(26, a[2] * iw * s) + "px";
+    el.classList.add("on");
+  }
+  function blink(){
+    if (!el.classList.contains("happy") && document.visibilityState === "visible")
+      el.querySelectorAll(".eye").forEach(e => e.animate([{transform:"scaleY(1)"}, {transform:"scaleY(.08)", offset:.5}, {transform:"scaleY(1)"}], {duration:180}));
+    setTimeout(blink, 2600 + Math.random() * 3400);
+  }
+  function happy(ms){
+    el.classList.add("happy"); clearTimeout(joyT);
+    el.animate([{transform:"translate(-50%,-50%) scale(1)"}, {transform:"translate(-50%,-56%) scale(1.12)", offset:.3}, {transform:"translate(-50%,-50%) scale(1)"}], {duration:700, easing:"ease-out"});
+    joyT = setTimeout(() => el.classList.remove("happy"), ms || 2200);
+  }
+  function talk(){
+    const L = LINES[Math.max(0, Math.min(4, curStage))], t = L[turn++ % L.length];
+    if (sayEl) sayEl.remove();
+    sayEl = document.createElement("div"); sayEl.className = "say";
+    const nm = document.createElement("small"); nm.textContent = "感謝の木"; sayEl.appendChild(nm);
+    sayEl.appendChild(document.createTextNode(t)); document.body.appendChild(sayEl);
+    const r = el.getBoundingClientRect(), w = sayEl.offsetWidth;
+    sayEl.style.left = Math.max(w / 2 + 8, Math.min(innerWidth - w / 2 - 8, r.left + r.width / 2)) + "px";
+    sayEl.style.top = Math.max(sayEl.offsetHeight + 70, r.top - 8) + "px";
+    sayEl.animate([{opacity:0, transform:"translate(-50%,-90%) scale(.7)"}, {opacity:1, transform:"translate(-50%,-100%) scale(1)", offset:.15}, {opacity:1, transform:"translate(-50%,-100%)", offset:.85}, {opacity:0, transform:"translate(-50%,-110%)"}], {duration:3000, fill:"forwards"});
+    const me = sayEl; setTimeout(() => me.remove(), 3100);
+  }
+  el.addEventListener("click", e => { e.stopPropagation(); happy(); talk(); });
+  addEventListener("resize", () => requestAnimationFrame(place));
+  setTimeout(blink, 2000);
+  requestAnimationFrame(place); ["treeA", "treeB"].forEach(id => document.getElementById(id).addEventListener("load", place));
+  return {place, happy};
+})();
 
 const CAST = [
   {key:"kame",     img:"kame2",      fly:false},
@@ -1445,7 +1481,6 @@ const chars = (() => {
     im.addEventListener("click", e => { e.stopPropagation(); tap(wrap, e); });
     if (spec.type === "ground") im.addEventListener("load", () => { if (els.includes(wrap)) place(); }, {once:true});   // 幅が分かってから、ボタンを避けて置き直す
     inner.appendChild(im); wrap.appendChild(inner); layer.appendChild(wrap);
-    dressUp(inner, spec.img);   // その月の衣装
     wrap.spec = spec; wrap.inner = inner;
     return wrap;
   }
@@ -1682,7 +1717,7 @@ const chars = (() => {
     const mm = /^(kame|chizuru|kiji|sakura)([123])$/.exec(el.spec.img);
     if (mm && (t === "ground" || t === "walk")){
       el.spec.img = mm[1] + (+mm[2] % 3 + 1);
-      const im = el.querySelector("img"); setTimeout(() => { im.src = charSrc(el.spec.img); dressUp(el.inner, el.spec.img); }, 320);   // くるっと回るあいだに入れ替える
+      const im = el.querySelector("img"); setTimeout(() => { im.src = charSrc(el.spec.img); }, 320);   // くるっと回るあいだに入れ替える
     }
     if (t === "ground" || t === "walk"){
       // ぴょんと跳ねて、くるっと一回転
@@ -2015,7 +2050,7 @@ function closeDetail(){ if (!detail.classList.contains("open")) return; detail.c
 document.getElementById("dClose").onclick = e => { e.stopPropagation(); closeDetail(); };
 detail.addEventListener("click", e => { if (e.target === detail) closeDetail(); });
 addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
-const UI_SEL = "button, #modal, #detail, #note, #help, header, #logo, #opening, a, input, textarea, .char";
+const UI_SEL = "#treeFace, button, #modal, #detail, #note, #help, header, #logo, #opening, a, input, textarea, .char";
 document.addEventListener("click", e => {
   if (e.target.closest(UI_SEL)) return;
   const i = marks.hit(e.clientX, e.clientY);
@@ -2047,7 +2082,8 @@ const priority = [];    // 投稿直後の自分の言葉（最優先で表示�
 function clip(text){
   const t = String(text || "").replace(/\s+/g, " ").trim();
   const chars = Array.from(t);
-  return chars.length > CONFIG.MAX_CHARS ? chars.slice(0, CONFIG.MAX_CHARS).join("") + "…" : t;
+  const mx = innerWidth < 700 ? Math.min(40, CONFIG.MAX_CHARS) : CONFIG.MAX_CHARS;   // スマホは短めにして、たくさん出す
+  return chars.length > mx ? chars.slice(0, mx).join("") + "…" : t;
 }
 
 /* 自分の投稿（この端末だけに保存。運営の承認前でも本人にはすぐ見える） */
@@ -2072,9 +2108,9 @@ function nextMessage(){
 }
 
 /* 配置：画面をゆるいグリッドに分けて、重ならない場所を選ぶ */
-const SLOTS = [[.04,.18],[.68,.16],[.03,.44],[.70,.42],[.05,.68],[.69,.68]];
+const SLOTS = [[.04,.18],[.68,.16],[.03,.44],[.70,.42],[.05,.68],[.69,.68],[.36,.16],[.24,.30],[.50,.30],[.36,.46],[.22,.58],[.52,.58]];
 const busy = new Set();
-const SLOTS_M = [[.04,.22],[.04,.46]];   // スマホ：右上のボタンと重ならない高さから   // スマホ：下半分はキャラクター用にあける
+const SLOTS_M = [[.02,.19],[1,.23],[.02,.37],[1,.41],[.02,.55],[1,.59]];   // 1＝右端に寄せる   // スマホ：右上のボタンと重ならない高さから   // スマホ：下半分はキャラクター用にあける
 const slotList = () => innerWidth < 700 ? SLOTS_M : SLOTS;
 function pickSlot(){
   const free = slotList().map((_, i) => i).filter(i => !busy.has(i));
@@ -2104,7 +2140,8 @@ function spawn(item, forceCenter){
   const leafOut = h * .25 + 10;   // 葉の形がカードの上下にはみ出す分
   const extraTop = [0, 30, leafOut, 50, leafOut, 24][kind];
   const extraBottom = (kind === 2 || kind === 4) ? leafOut : kind === 5 ? 18 : 0;
-  const side = (kind === 2 || kind === 4) ? 30 : kind === 5 ? 16 : 6;
+  const mob = innerWidth < 700;   // スマホは形のはみ出し同士が少し重なってもよいことにして、2列に並べる
+  const side = ((kind === 2 || kind === 4) ? 30 : kind === 5 ? 16 : 6) * (mob ? .35 : 1);
   // 置き場所（候補の枠）から、画面内に収まる位置と、形を含めた外枠を計算
   const placeAt = i => {
     let x, y;
@@ -2116,7 +2153,8 @@ function spawn(item, forceCenter){
     }
     x = Math.max(10, Math.min(innerWidth - w - 10, x));
     y = Math.max(118 + extraTop, Math.min(innerHeight - h - 100 - extraBottom, y));
-    return {x, y, box:{l:x - side, t:y - extraTop, r:x + w + side, b:y + h + extraBottom}};
+    const vk = mob ? .45 : 1;
+    return {x, y, box:{l:x - side, t:y - extraTop * vk, r:x + w + side, b:y + h + extraBottom * vk}};
   };
   // キャラクター（地面に立つ仲間・左からのぞく顔）の場所も、言葉のカードを置かない
   const cb = [];
@@ -2161,8 +2199,10 @@ function spawn(item, forceCenter){
 }
 
 function loop(){
-  if (document.visibilityState === "visible" && layer.childElementCount < (innerWidth < 700 ? 3 : CONFIG.MAX_ON_SCREEN)){
+  if (document.visibilityState === "visible" && layer.childElementCount < (innerWidth < 700 ? 5 : CONFIG.MAX_ON_SCREEN)){
+    const before = layer.childElementCount;
     spawn(nextMessage());
+    if (layer.childElementCount === before){ setTimeout(loop, 350); return; }   // 置けなかったときは、すぐ別の言葉で試す
   }
   setTimeout(loop, CONFIG.INTERVAL_MS * (.7 + Math.random() * .6));
 }
@@ -2218,10 +2258,20 @@ async function resendPending(){
    ========================================================== */
 const modal = document.getElementById("modal");
 const fName = document.getElementById("fName"), fMsg = document.getElementById("fMsg");
-const fArea = document.getElementById("fArea"), fIni = document.getElementById("fIni");
-let iniAuto = true;   // 自分で入力するまでは、お名前から自動で入れる
-fName.addEventListener("input", () => { if (iniAuto) fIni.value = guessInitials(fName.value); });
-fIni.addEventListener("input", () => { iniAuto = !fIni.value; fIni.value = fIni.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3); });
+const fArea = document.getElementById("fArea");
+const iniShow = document.getElementById("iniShow"), iniVal = document.getElementById("iniVal");
+const hasKanji = t => /[\u4e00-\u9fff\u3400-\u4dbf々〆]/.test(t);
+/* お名前を入れると、イニシャルを自動で表示する（漢字はひらがな・カタカナで入れ直してもらう） */
+function showIni(){
+  const v = fName.value.trim();
+  iniShow.hidden = !v; iniShow.classList.toggle("bad", hasKanji(v));
+  if (!v) return;
+  if (hasKanji(v)){ iniShow.firstChild.textContent = "ひらがなかカタカナで入力してください"; iniVal.textContent = ""; return; }
+  const ini = guessInitials(v);
+  iniShow.firstChild.textContent = ini ? "サイトでの表示：" : "イニシャルを作れません（ひらがな・カタカナで入力してください）";
+  iniVal.textContent = ini;
+}
+fName.addEventListener("input", showIni);
 function formView(confirm){
   document.getElementById("formMain").hidden = confirm; document.getElementById("formConfirm").hidden = !confirm;
   document.getElementById("formTitle").textContent = confirm ? "投稿内容の確認" : "いただいた感謝を投稿する";
@@ -2238,8 +2288,8 @@ fMsg.addEventListener("input", () => document.getElementById("cnt").textContent 
 document.getElementById("form").addEventListener("submit", e => {
   e.preventDefault();
   const message = fMsg.value.trim(); if (!message) return;
-  const ini = fIni.value.trim().toUpperCase();
-  if (ini && !/^[A-Z]{2,3}$/.test(ini)){ fIni.focus(); fIni.setCustomValidity("アルファベット2〜3文字で入力してください"); fIni.reportValidity(); setTimeout(() => fIni.setCustomValidity(""), 2000); return; }
+  const nm = fName.value.trim(), ini = guessInitials(nm);
+  if (nm && (hasKanji(nm) || !ini)){ fName.focus(); fName.setCustomValidity("お名前は、ひらがなかカタカナで入力してください"); fName.reportValidity(); setTimeout(() => fName.setCustomValidity(""), 2500); return; }
   document.getElementById("cfName").textContent = fName.value.trim() || "（なし）";
   document.getElementById("cfIni").textContent = ini ? ini + "（サイトに表示されます）" : "（なし）";
   document.getElementById("cfArea").textContent = fArea.value ? fArea.value + "（サイトでは " + AREA_CODE[fArea.value] + " と表示）" : "（選択しない）";
@@ -2254,7 +2304,7 @@ async function doPost(){
 
   const post = {
     id: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)),
-    name: fName.value.trim(), ini: /^[A-Z]{2,3}$/.test(fIni.value.trim().toUpperCase()) ? fIni.value.trim().toUpperCase() : "", area: AREA_CODE[fArea.value] || "", message, ts: Date.now(), pending: true,
+    name: fName.value.trim(), ini: guessInitials(fName.value.trim()), area: AREA_CODE[fArea.value] || "", message, ts: Date.now(), pending: true,
   };
   const areaName = fArea.value;
   const list = myPosts(); list.push(post); saveMine(list);
@@ -2605,6 +2655,7 @@ const extras = (() => {
     return fx.P(T[0], T[1]);
   }
   function treeGlow(){
+    if (window.treeFace) treeFace.happy();
     const inner = document.querySelector(".treeInner");
     inner.animate([{filter:"brightness(1)"}, {filter:"brightness(1.22) saturate(1.15)", offset:.25}, {filter:"brightness(1)"}], {duration:1400, easing:"ease-out"});
   }
