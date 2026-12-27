@@ -146,7 +146,7 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 #tok{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* しるしを押したときに開く感謝の言葉 */
-#detail{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+#detail{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;
   background:rgba(20,32,16,.45);padding:20px}
 #detail.open{display:flex;animation:fadeIn .4s ease}
 #detail .msg{position:relative;opacity:1;max-width:min(460px,84vw);font-size:clamp(16px,2.1vw,19px);line-height:1.9}
@@ -177,6 +177,9 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .char.fly.on,.char.walk.on{opacity:0}
 .char.peek{transform:translate(-50%,0)}
 .charInner{height:100%;transform-origin:50% 100%}
+.charInner{position:relative}
+.costume{position:absolute;transform:translate(-50%,-62%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,40,20,.25))}
+.costume svg{display:block;width:100%;height:auto;overflow:visible}
 .charInner img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,20,.25));will-change:transform;
   pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-drag:none}
 .charInner img:hover{filter:drop-shadow(0 0 8px rgba(255,240,170,.95)) drop-shadow(0 6px 6px rgba(40,60,20,.25))}
@@ -238,7 +241,7 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 .opLogo{transform:none}
 @media (max-width:640px){.opCopy{top:10%}.opLogo{right:12px;top:12px}.opLead{letter-spacing:.2em}#opSkip{right:14px;bottom:14px}}
 
-/* ---------- 長押しの光・お祝い・ノート・あそびかた ---------- */
+/* ---------- 長押しの光・お祝い・ノート・つかいかた ---------- */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,textarea{-webkit-user-select:text;user-select:text}
 #ring{position:fixed;z-index:7;width:96px;height:96px;border-radius:50%;pointer-events:none;opacity:0;--p:0;
@@ -269,7 +272,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (min-width:641px) and (max-width:1279px){.sideBtns{left:auto;right:24px;bottom:auto;top:134px}}
 .sideBtns button{border:0;border-radius:99px;padding:12px 18px;background:rgba(255,253,246,.92);color:#4c5642;cursor:pointer;
   font-family:var(--sans);font-size:14px;letter-spacing:.08em;box-shadow:0 6px 18px rgba(40,55,25,.18);white-space:nowrap}
-#note,#help,#intro{position:fixed;inset:0;z-index:11;display:none;align-items:center;justify-content:center;padding:16px;
+#note,#help,#intro{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;
   background:rgba(30,40,20,.48)}
 #note.open,#help.open,#intro.open{display:flex;animation:fadeIn .35s ease}
 /* はじめての案内 */
@@ -364,7 +367,7 @@ body.uiPause #messages{visibility:hidden}   /* 説明・ノート・投稿画面
   background:#f1f6e6;box-shadow:inset 0 0 0 2px #b9d48c}
 #stamps .st.today{background:#fff4cf;box-shadow:inset 0 0 0 2px #e2b33c,0 0 8px rgba(226,179,60,.6)}
 #stamps .st.empty{background:#f4f4ef;box-shadow:inset 0 0 0 2px #e2e4da;opacity:.6}
-body:has(#help.open) .stampPop,body:has(#intro.open) .stampPop,body:has(#note.open) .stampPop,body:has(#modal.open) .stampPop{display:none}   /* 説明やノートを開いている間は出さない */
+body:has(#modal.open) #logoTip,body:has(#modal.open) #logo,body:has(#intro.open) #logoTip,body:has(#help.open) .stampPop,body:has(#intro.open) .stampPop,body:has(#note.open) .stampPop,body:has(#modal.open) .stampPop{display:none}   /* 説明やノートを開いている間は出さない */
 .stampPop{position:fixed;z-index:19;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:99px;pointer-events:none;
   background:#fffdf6;box-shadow:0 10px 26px rgba(40,55,25,.25);font-size:14px;color:#3d4634;letter-spacing:.06em;white-space:nowrap}
 .stampPop .st{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;
@@ -382,10 +385,9 @@ body:has(#help.open) .stampPop,body:has(#intro.open) .stampPop,body:has(#note.op
 .rideImg{display:block;filter:drop-shadow(0 8px 10px rgba(40,60,20,.3))}
 .rideTop{position:absolute;left:50%;top:0;transform:translate(-50%,-62%)}
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
-.appleDrop{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50% 50% 46% 46%;
-  background:radial-gradient(circle at 35% 35%,#ffc2b8 0 12%,#e8463a 40%,#a8231b 100%);box-shadow:0 0 8px rgba(255,220,140,.8)}
-.appleDrop::before{content:"";position:absolute;left:12px;top:-7px;width:3px;height:9px;background:#6b4a2a;border-radius:2px}
-.appleDrop::after{content:"";position:absolute;left:15px;top:-8px;width:11px;height:6px;background:#5e9e3a;border-radius:0 100% 0 100%}
+.appleDrop{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,226,140,.9);
+  background:radial-gradient(circle at 35% 35%,#ffd0c4 0 12%,#e23a2e 42%,#9a1d16 100%);box-shadow:0 0 10px rgba(255,214,110,.9)}
+.appleDrop::before{content:"✦";position:absolute;left:50%;top:-11px;transform:translateX(-50%);font-size:13px;color:#f0c24f}
 .sunrise{position:absolute;left:50%;bottom:0;width:min(120vw,1400px);aspect-ratio:1;border-radius:50%;opacity:0;
   background:radial-gradient(circle,rgba(255,250,225,.95) 0 14%,rgba(255,220,120,.7) 24%,rgba(255,226,140,.25) 42%,rgba(255,226,140,0) 60%),
     repeating-conic-gradient(rgba(255,236,170,.32) 0 5deg,rgba(255,236,170,0) 5deg 15deg);
@@ -438,12 +440,26 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 #openForm span{margin-right:6px}
 
 /* ---------- 投稿フォーム ---------- */
-#modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;
+#modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
   background:rgba(30,40,20,.48);padding:16px}
 #modal.open{display:flex;animation:fadeIn .35s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .card{width:min(520px,100%);background:#fffdf6;border-radius:22px;padding:28px 26px 22px;
-  box-shadow:0 30px 80px rgba(0,0,0,.25)}
+  box-shadow:0 30px 80px rgba(0,0,0,.25);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+#form .note{font-size:12px;color:#7a8270;line-height:1.6;margin-top:4px}
+#form select{width:100%;padding:11px 12px;border:1px solid #d9dccd;border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
+#form .exOne{font-size:13px;color:#6f7a5e;margin:0 0 6px;padding-left:2px}
+#form textarea{height:120px}
+.exBox{margin-top:12px;border:1px solid #e3e6d6;border-radius:14px;background:#f7f8ef}
+.exHead{font-size:13px;color:#4c5642;padding:9px 14px;border-bottom:1px solid #e3e6d6}
+.exList{list-style:none;margin:0;padding:6px 14px 8px;max-height:min(22vh,180px);overflow:auto;overscroll-behavior:contain}
+.exList li{font-family:var(--serif);font-size:13.5px;line-height:1.7;color:#3d4634;padding:6px 0;border-bottom:1px dashed #dfe3cf}
+.exList li:last-child{border-bottom:0}
+.confirmBox{border:1px solid #e3e6d6;border-radius:14px;background:#fff;padding:14px 16px}
+.cfRow{display:flex;gap:12px;font-size:13px;color:#69735d;padding:4px 0}
+.cfRow span{flex:none;width:6.5em}
+.cfRow b{font-weight:500;color:var(--ink)}
+.cfMsg{font-family:var(--serif);font-size:16px;line-height:1.8;white-space:pre-wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #dfe3cf;max-height:40vh;overflow:auto}
 .card h2{font-family:var(--serif);font-size:21px;letter-spacing:.12em;margin-bottom:6px}
 .card .lead{font-size:13px;color:#69735d;line-height:1.7;margin-bottom:16px}
 .card label{display:block;font-size:13px;margin:12px 0 6px;color:#4c5642}
@@ -550,16 +566,50 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
   <form class="card" id="form" autocomplete="off">
     <h2 id="formTitle">いただいた感謝を投稿する</h2>
+    <div id="formMain">
     <p class="lead">教祖様・教母様からいただいたご恩やお導きへの感謝を、お寄せください。<br>皆さまの感謝の言葉が、感謝の木を育てていきます。</p>
-    <label for="fName">お名前（ニックネーム可・省略可）</label>
-    <input id="fName" maxlength="20" placeholder="例：みどり">
+    <p class="note">※この木は開教80周年を記念した木です。投稿文に「80周年」などの言葉を入れる必要はありません。</p>
+    <label for="fName">お名前（省略可）</label>
+    <input id="fName" maxlength="20">
+    <label for="fIni">お名前のイニシャル（アルファベット2〜3文字・省略可）</label>
+    <input id="fIni" maxlength="3" inputmode="latin" autocapitalize="characters" placeholder="例：MT" style="text-transform:uppercase">
+    <p class="note" id="iniNote">※ひらがな・カタカナのお名前はイニシャルを自動で入れます（直せます）。漢字のお名前は、イニシャルを入力してください。</p>
+    <label for="fArea">地区・支部（任意）</label>
+    <select id="fArea">
+      <option value="">選択しない</option>
+      <optgroup label="東京"><option value="中央">中央</option><option value="城東">城東</option><option value="城西">城西</option><option value="城北">城北</option><option value="城南">城南</option><option value="多摩1">多摩1</option><option value="多摩2">多摩2</option><option value="横浜">横浜</option><option value="埼玉">埼玉</option><option value="千葉">千葉</option></optgroup>
+      <optgroup label="名古屋"><option value="名古屋1">名古屋1</option><option value="名古屋2">名古屋2</option><option value="名古屋3">名古屋3</option><option value="名古屋4">名古屋4</option></optgroup>
+      <optgroup label="札幌"><option value="札幌">札幌</option><option value="旭川">旭川</option></optgroup>
+      <optgroup label="本部管轄"><option value="湘南">湘南</option><option value="山形">山形</option><option value="宮城">宮城</option><option value="福島">福島</option><option value="秋田">秋田</option><option value="新潟">新潟</option><option value="栃木">栃木</option><option value="群馬">群馬</option><option value="茨城">茨城</option><option value="山梨">山梨</option><option value="富山">富山</option><option value="広島">広島</option><option value="岡山">岡山</option><option value="福岡">福岡</option><option value="鹿児島">鹿児島</option></optgroup>
+      <optgroup label="そのほか"><option value="松本">松本</option><option value="静岡">静岡</option><option value="大阪">大阪</option><option value="海外">海外</option></optgroup>
+    </select>
+    <p class="note">※お名前と地区・支部名は、サイトには直接表示されません。</p>
     <label for="fMsg">感謝の言葉</label>
-    <textarea id="fMsg" maxlength="400" required placeholder="例：御神光を賜り、家族が平穏無事に暮らせています"></textarea>
+    <p class="exOne">例：御神光を賜り、家族が平穏無事に暮らせています</p>
+    <textarea id="fMsg" maxlength="400" required placeholder="ここに感謝の言葉を入力してください"></textarea>
     <div class="count"><span id="cnt">0</span> / 400</div>
+    <div class="exBox">
+      <div class="exHead">投稿文例集（参考にどうぞ）</div>
+      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>手術が無事に終わり、元の生活に戻ることができました。</li><li>受験を終え、志望校に合格することができました。</li><li>長年の悩みが解決し、心が軽くなりました。</li><li>仕事でつらいときも、お導きに支えられてきました。</li><li>家族そろって新しい年を迎えられました。</li><li>病気の母が回復し、また一緒に食卓を囲めています。</li><li>遠く離れた家族も、みな元気に過ごしています。</li><li>事故にあいそうなところを、守っていただきました。</li><li>良いご縁に恵まれ、結婚することができました。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。</li><li>災害のときも、家族みな無事でいられました。</li><li>仲間と心を合わせて、ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らしています。</li><li>不安な夜も、安らかに眠れるようになりました。</li><li>子どもたちが、すくすくと育っています。</li><li>親を見送るとき、心静かにお別れができました。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。</li><li>いつも見守っていただき、心強く過ごしています。</li><li>小さな幸せに気づける心をいただきました。</li><li>これからも感謝の心を忘れずに歩んでまいります。</li></ul>
+    </div>
     <input class="hp" id="fWeb" tabindex="-1" aria-hidden="true">
     <div class="actions">
       <button type="button" class="btnGhost" id="cancel">閉じる</button>
-      <button type="submit" class="btnMain" id="send">投稿する</button>
+      <button type="submit" class="btnMain" id="toConfirm">確認する</button>
+    </div>
+    </div>
+    <div id="formConfirm" hidden>
+      <p class="lead">この内容で投稿してよろしいですか？</p>
+      <div class="confirmBox">
+        <div class="cfRow"><span>お名前</span><b id="cfName"></b></div>
+        <div class="cfRow"><span>イニシャル</span><b id="cfIni"></b></div>
+        <div class="cfRow"><span>地区・支部</span><b id="cfArea"></b></div>
+        <div class="cfMsg" id="cfMsg"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btnGhost" id="back">修正する</button>
+        <button type="button" class="btnMain" id="send">投稿する</button>
+      </div>
     </div>
   </form>
 </div>
@@ -579,7 +629,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 
 <div class="sideBtns">
   <button id="noteBtn" type="button">📖 わたしの感謝ノート</button>
-  <button id="helpBtn" type="button">？ あそびかた</button>
+  <button id="helpBtn" type="button">？ つかいかた</button>
 </div>
 
 <div id="note" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
@@ -606,7 +656,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 </div>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card helpCard">
-    <h2 id="helpTitle">あそびかた</h2>
+    <h2 id="helpTitle">つかいかた</h2>
     <ul class="helpList">
       <li><span class="hi">🌳</span><div><b>皆さまの感謝で育つ木</b><br>感謝が集まるほど、木に「しるし」が増え、木もだんだん大きく育っていきます。</div></li>
       <li><span class="hi">🍃</span><div><b>木の「しるし」にふれる</b><br>木のまわりに増えていく「しるし」にふれると、その感謝の言葉が読めます。木が育つと、しるしの姿も変わります。</div></li>
@@ -615,7 +665,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <li><span class="hi">✨</span><div><b>画面を長押しする</b><br>光がたまり、指をはなすと木に感謝を送れます。長く押すほど大きな光になります。</div></li>
       <li><span class="hi">📱</span><div><b>傾ける・マウスを動かす</b><br>景色が少し動いて、奥行きが楽しめます。</div></li>
       <li><span class="hi">📖</span><div><b>わたしの感謝ノート</b><br>届けた言葉を見返せます。投稿を重ねるとノートの名前が変わり、来た日ごとに「おとずれスタンプ」もたまります。</div></li>
-      <li><span class="hi">🍎</span><div><b>また来てみる</b><br>投稿した感謝が皆さまの木に加わると、次に来たときにお知らせします。木が育つ前には、予告が出ることも…。</div></li>
+      <li><span class="hi">✨</span><div><b>また来てみる</b><br>投稿した感謝が皆さまの木に加わると、次に来たときにお知らせします。木が育つ前には、予告が出ることも…。</div></li>
       <li><span class="hi">🎊</span><div><b>右上のロゴにふれる</b><br>「祝 開教80周年」のお祝いが始まります。木の育ち方によって、お祝いの仕方が変わります。</div></li>
       <li><span class="hi">🎉</span><div><b>ひみつ</b><br>長押しで感謝を送ったり投稿したりしていると、ときどき何かが起きるかも…？</div></li>
     </ul>
@@ -647,9 +697,9 @@ const CONFIG = {
   STAGE_NAMES: ["新芽", "若葉", "枝が伸びる", "葉が生い茂る", "実り"],
 
   MAX_CHARS: 60,        // 1つの言葉として表示する最大文字数（超えたら「…」）
-  MAX_ON_SCREEN: 3,     // 同時に表示する言葉の数
+  MAX_ON_SCREEN: 5,     // 同時に表示する言葉の数（スマホは3）
   SHOW_MS: 7000,        // 1つの言葉を表示しておく時間
-  INTERVAL_MS: 2600,    // 次の言葉を出すまでの間隔
+  INTERVAL_MS: 1600,    // 次の言葉を出すまでの間隔
   REFRESH_MIN: 5,       // 承認済み一覧を読み直す間隔（分）
 };
 
@@ -675,7 +725,7 @@ function stageIndex(){
   return Math.min(CONFIG.IMAGES.length - 1, Math.max(0, diff));
 }
 const STAGE = stageIndex();
-/* 段階ごとのカードの形：1しずく 2若葉 3深緑の葉 4花 5りんご */
+/* 段階ごとのカードの形：1しずく 2若葉 3深緑の葉 4花 5赤い実 */
 const cardKind = st => [1, 2, 4, 3, 5][st] || 1;
 /* 次の成長の予告：月末の5日間（翌月に次の段階へ進むときだけ）。確認用 ?soon=1 */
 function stageAt(d){
@@ -1292,6 +1342,40 @@ function charSrc(n){
   if (n === "nezuo") return "images/chars/nezuo.png";   // ネズオは成長しない（ゲスト出演）
   return `images/chars/${CHAR_SET}/${n}.png`;
 }
+/* ---------- 月ごとの衣装（小物）：1月 正月の髪飾り／2月 鬼の角／3月 桃の花／4月 桜／5月 かぶと／6月 雨の帽子／
+   7月 七夕の星／8月 麦わら帽子／9月 お月見のうさぎ耳／10月 もみじ／11月 どんぐり帽子／12月 ニット帽 ---------- */
+const COSTUME = {
+  1:'<path d="M50 44 C38 30 22 30 20 40 C18 50 36 52 50 44Z" fill="#d6312a" stroke="#9e1f19" stroke-width="2"/><path d="M50 44 C62 30 78 30 80 40 C82 50 64 52 50 44Z" fill="#d6312a" stroke="#9e1f19" stroke-width="2"/><path d="M50 44 L36 58 M50 44 L64 58" stroke="#e8b84a" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="44" r="7" fill="#f0c24f" stroke="#b5841c" stroke-width="2"/><g transform="translate(50 22)"><circle r="5" cy="-7" fill="#fff"/><circle r="5" cx="6.6" cy="-2" fill="#fff"/><circle r="5" cx="4" cy="6" fill="#fff"/><circle r="5" cx="-4" cy="6" fill="#fff"/><circle r="5" cx="-6.6" cy="-2" fill="#fff"/><circle r="3" fill="#f0c24f"/></g>',
+  2:'<path d="M18 56 Q50 40 82 56" stroke="#d6312a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M28 50 L34 14 L44 47Z" fill="#f2d04a" stroke="#a9862a" stroke-width="2" stroke-linejoin="round"/><path d="M72 50 L66 14 L56 47Z" fill="#f2d04a" stroke="#a9862a" stroke-width="2" stroke-linejoin="round"/><path d="M31 38 L40 38 M33 28 L39 28 M69 38 L60 38 M67 28 L61 28" stroke="#a9862a" stroke-width="2"/>',
+  3:'<g transform="translate(22 50)"><circle r="6" cy="-6" fill="#ffb3c8"/><circle r="6" cx="5.7" cy="-1.8" fill="#ffb3c8"/><circle r="6" cx="3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-5.7" cy="-1.8" fill="#ffb3c8"/><circle r="3" fill="#e0567a"/></g><g transform="translate(50 42)"><circle r="6" cy="-6" fill="#ffb3c8"/><circle r="6" cx="5.7" cy="-1.8" fill="#ffb3c8"/><circle r="6" cx="3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-5.7" cy="-1.8" fill="#ffb3c8"/><circle r="3" fill="#e0567a"/></g><g transform="translate(78 50)"><circle r="6" cy="-6" fill="#ffb3c8"/><circle r="6" cx="5.7" cy="-1.8" fill="#ffb3c8"/><circle r="6" cx="3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-3.5" cy="4.9" fill="#ffb3c8"/><circle r="6" cx="-5.7" cy="-1.8" fill="#ffb3c8"/><circle r="3" fill="#e0567a"/></g><path d="M10 56 Q50 44 90 56" stroke="#6fae45" stroke-width="4" fill="none"/>',
+  4:'<g transform="translate(20 48) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g><g transform="translate(40 40) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g><g transform="translate(60 40) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g><g transform="translate(80 48) scale(.95)"><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(0)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(72)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(144)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(216)"/><path d="M0 0 C-5 -10 -2 -16 0 -12 C2 -16 5 -10 0 0Z" fill="#ffd9e4" stroke="#f09ab4" transform="rotate(288)"/><circle r="2.5" fill="#e0567a"/></g>',
+  5:'<path d="M14 56 C14 30 30 22 50 22 C70 22 86 30 86 56Z" fill="#3c5fa8" stroke="#22397a" stroke-width="2.5"/><path d="M8 56 L92 56 L84 48 L16 48Z" fill="#2c4a8c" stroke="#22397a" stroke-width="2"/><path d="M50 30 C40 20 30 4 24 2 C34 10 40 22 46 34Z M50 30 C60 20 70 4 76 2 C66 10 60 22 54 34Z" fill="#f0c24f" stroke="#b5841c" stroke-width="1.5"/><circle cx="50" cy="36" r="5" fill="#f0c24f" stroke="#b5841c" stroke-width="1.5"/>',
+  6:'<path d="M6 56 Q50 40 94 56 Q50 62 6 56Z" fill="#f4cf3a" stroke="#b9921c" stroke-width="2"/><path d="M24 50 C24 26 36 18 50 18 C64 18 76 26 76 50Z" fill="#f7d84c" stroke="#b9921c" stroke-width="2"/><path d="M26 44 Q50 38 74 44" stroke="#5b8fd6" stroke-width="4" fill="none"/>',
+  7:'<path d="M14 56 Q50 44 86 56" stroke="#5b8fd6" stroke-width="4" fill="none"/><path transform="translate(50 32) scale(1.4)" d="M0 -12 L3.5 -3.7 L12 -3.7 L5.2 1.6 L7.6 10 L0 5 L-7.6 10 L-5.2 1.6 L-12 -3.7 L-3.5 -3.7Z" fill="#f6d44a" stroke="#c49a1c" stroke-width="1.5"/><path transform="translate(26 44) scale(0.8)" d="M0 -12 L3.5 -3.7 L12 -3.7 L5.2 1.6 L7.6 10 L0 5 L-7.6 10 L-5.2 1.6 L-12 -3.7 L-3.5 -3.7Z" fill="#f6d44a" stroke="#c49a1c" stroke-width="1.5"/><path transform="translate(74 44) scale(0.8)" d="M0 -12 L3.5 -3.7 L12 -3.7 L5.2 1.6 L7.6 10 L0 5 L-7.6 10 L-5.2 1.6 L-12 -3.7 L-3.5 -3.7Z" fill="#f6d44a" stroke="#c49a1c" stroke-width="1.5"/>',
+  8:'<path d="M4 56 Q50 38 96 56 Q50 64 4 56Z" fill="#f1d58a" stroke="#b38f3a" stroke-width="2"/><path d="M26 50 C26 26 38 20 50 20 C62 20 74 26 74 50Z" fill="#f3da92" stroke="#b38f3a" stroke-width="2"/><path d="M27 44 Q50 38 73 44 L73 50 Q50 44 27 50Z" fill="#d6312a"/>',
+  9:'<path d="M18 56 Q50 46 82 56" stroke="#e7d9c2" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="26" rx="8" ry="24" fill="#fff" stroke="#b8b0a2" stroke-width="2" transform="rotate(-10 36 26)"/><ellipse cx="36" cy="28" rx="4" ry="17" fill="#ffc4d2" transform="rotate(-10 36 28)"/><ellipse cx="64" cy="26" rx="8" ry="24" fill="#fff" stroke="#b8b0a2" stroke-width="2" transform="rotate(10 64 26)"/><ellipse cx="64" cy="28" rx="4" ry="17" fill="#ffc4d2" transform="rotate(10 64 28)"/><circle cx="84" cy="14" r="9" fill="#f6d44a"/>',
+  10:'<path transform="translate(30 46) rotate(-20) scale(1.3)" d="M0 10 L0 2 M0 2 L-10 -2 L-6 -4 L-11 -10 L-4 -8 L-3 -14 L0 -10 L3 -14 L4 -8 L11 -10 L6 -4 L10 -2Z" fill="#e2512a" stroke="#8a3a12" stroke-width="1.3" stroke-linejoin="round"/><path transform="translate(52 38) rotate(0) scale(1.5)" d="M0 10 L0 2 M0 2 L-10 -2 L-6 -4 L-11 -10 L-4 -8 L-3 -14 L0 -10 L3 -14 L4 -8 L11 -10 L6 -4 L10 -2Z" fill="#d93a1f" stroke="#8a3a12" stroke-width="1.3" stroke-linejoin="round"/><path transform="translate(72 46) rotate(20) scale(1.3)" d="M0 10 L0 2 M0 2 L-10 -2 L-6 -4 L-11 -10 L-4 -8 L-3 -14 L0 -10 L3 -14 L4 -8 L11 -10 L6 -4 L10 -2Z" fill="#f08a2a" stroke="#8a3a12" stroke-width="1.3" stroke-linejoin="round"/>',
+  11:'<path d="M14 54 C14 28 30 18 50 18 C70 18 86 28 86 54Z" fill="#9a6a3c" stroke="#6b4422" stroke-width="2.5"/><path d="M18 46 Q50 38 82 46 M20 36 Q50 28 80 36 M28 26 Q50 20 72 26" stroke="#7c5230" stroke-width="2" fill="none"/><path d="M50 18 L52 8" stroke="#6b4422" stroke-width="4" stroke-linecap="round"/>',
+  12:'<path d="M14 54 C14 22 32 12 50 12 C68 12 86 22 86 54Z" fill="#d6312a" stroke="#9e1f19" stroke-width="2"/><rect x="10" y="46" width="80" height="12" rx="6" fill="#fff" stroke="#d8d2c8" stroke-width="2"/><circle cx="50" cy="10" r="8" fill="#fff" stroke="#d8d2c8" stroke-width="2"/><path d="M30 24 L30 44 M42 18 L42 44 M58 18 L58 44 M70 24 L70 44" stroke="#b8261f" stroke-width="2"/>'
+};
+const COSTUME_NAME = {1:"正月の髪飾り", 2:"節分の鬼の角", 3:"桃の花かんむり", 4:"桜の花かんむり", 5:"こどもの日のかぶと", 6:"雨の帽子", 7:"七夕の星飾り", 8:"麦わら帽子", 9:"お月見のうさぎ耳", 10:"もみじの髪飾り", 11:"どんぐり帽子", 12:"ニット帽"};
+/* 絵ごとの頭のてっぺんの位置（横位置・上からの位置・頭の幅。絵の幅・高さに対する割合） */
+const HEAD_AT = {"s1/chizuru1":[0.589,0.0,0.427],"s1/chizuru2":[0.455,0.0,0.402],"s1/chizuru3":[0.451,0.0,0.22],"s1/kame1":[0.559,0.05,0.689],"s1/kame2":[0.439,0.05,0.606],"s1/kame3":[0.562,0.05,0.637],"s1/kiji1":[0.459,0.0,0.456],"s1/kiji2":[0.426,0.0,0.467],"s1/kiji3":[0.394,0.0,0.465],"s1/sakura1":[0.444,0.0,0.572],"s1/sakura2":[0.461,0.0,0.666],"s1/sakura3":[0.556,0.0,0.637],"s23/chizuru1":[0.59,0.0,0.389],"s23/chizuru2":[0.564,0.0,0.22],"s23/chizuru3":[0.473,0.0,0.328],"s23/chizuru_head":[0.5,0.1,0.72],"s23/kame1":[0.348,0.05,0.5],"s23/kame2":[0.373,0.05,0.5],"s23/kame3":[0.362,0.05,0.5],"s23/kiji1":[0.589,0.0,0.629],"s23/kiji2":[0.512,0.0,0.325],"s23/kiji3":[0.526,0.0,0.551],"s23/sakura1":[0.398,0.0,0.615],"s23/sakura2":[0.503,0.012,0.882],"s23/sakura3":[0.488,0.0,0.777],"s4/chizuru1":[0.511,0.0,0.265],"s4/chizuru2":[0.412,0.0,0.342],"s4/chizuru3":[0.625,0.0,0.75],"s4/kame1":[0.455,0.05,0.5],"s4/kame2":[0.367,0.05,0.5],"s4/kame3":[0.523,0.052,0.5],"s4/kame_head":[0.55,0.12,0.7],"s4/kiji1":[0.585,0.0,0.419],"s4/kiji2":[0.546,0.0,0.297],"s4/kiji3":[0.298,0.0,0.354],"s4/sakura1":[0.549,0.0,0.673],"s4/sakura2":[0.49,0.0,0.845],"s4/sakura3":[0.61,0.0,0.634],"s5/chizuru1":[0.44,0.08,0.2],"s5/chizuru2":[0.648,0.0,0.277],"s5/chizuru3":[0.435,0.0,0.383],"s5/kame1":[0.472,0.05,0.5],"s5/kame2":[0.496,0.05,0.5],"s5/kame3":[0.403,0.05,0.5],"s5/kiji1":[0.509,0.0,0.447],"s5/kiji2":[0.504,0.0,0.396],"s5/kiji3":[0.3,0.07,0.24],"s5/sakura1":[0.522,0.008,0.642],"s5/sakura2":[0.43,0.0,0.628],"s5/sakura3":[0.414,0.0,0.744],"nezuo":[0.328,0.02,0.42]};
+function costumeMonth(){
+  const q = +new URLSearchParams(location.search).get("month");   // 確認用：?month=1〜12
+  if (q >= 1 && q <= 12) return q;
+  return +new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", month:"numeric"}).format(new Date()).replace(/\D/g, "");
+}
+/* 仲間の絵に、その月の小物をかぶせる */
+function dressUp(inner, name){
+  let c = inner.querySelector(".costume");
+  const src = charSrc(name), key = src.replace("images/chars/", "").replace(".png", ""), at = HEAD_AT[key], svg = COSTUME[costumeMonth()];
+  if (!at || !svg){ if (c) c.remove(); return; }
+  if (!c){ c = document.createElement("div"); c.className = "costume"; inner.appendChild(c); }
+  c.innerHTML = `<svg viewBox="0 0 100 60" aria-hidden="true">${svg}</svg>`;
+  c.style.left = at[0] * 100 + "%"; c.style.top = at[1] * 100 + "%"; c.style.width = Math.max(.26, at[2]) * 100 * 1.35 + "%";
+}
+
 const CAST = [
   {key:"kame",     img:"kame2",      fly:false},
   {key:"chizuru",  img:"chizuruFly", fly:true},
@@ -1361,6 +1445,7 @@ const chars = (() => {
     im.addEventListener("click", e => { e.stopPropagation(); tap(wrap, e); });
     if (spec.type === "ground") im.addEventListener("load", () => { if (els.includes(wrap)) place(); }, {once:true});   // 幅が分かってから、ボタンを避けて置き直す
     inner.appendChild(im); wrap.appendChild(inner); layer.appendChild(wrap);
+    dressUp(inner, spec.img);   // その月の衣装
     wrap.spec = spec; wrap.inner = inner;
     return wrap;
   }
@@ -1393,7 +1478,7 @@ const chars = (() => {
         grounds.forEach((e, k) => { slotX.set(e, x + ws[k] / 2); x += ws[k] + space; });
       } else grounds.forEach((e, k) => slotX.set(e, want[k]));
     }
-    // 画面下のボタン（感謝ノート・あそびかた・投稿する）にかぶらないように
+    // 画面下のボタン（感謝ノート・つかいかた・投稿する）にかぶらないように
     const obs = [...document.querySelectorAll("#openForm, .sideBtns")].map(e => e.getBoundingClientRect())
       .filter(r => r.width && r.top > innerHeight * .5).map(r => ({l:r.left - 22, r:r.right + 22, t:r.top - 6, b:r.bottom}));   // 揺れても届かないよう左右は広めに
     const placed = [];
@@ -1547,11 +1632,11 @@ const chars = (() => {
       chizuru: ["お花が咲いてきたね！", "花にふれると、感謝の言葉が読めるよ", "木かげでひと休みしようか"],
       sakura:  ["お花がいっぱい！", "つぼみも、もうすぐ咲くかな", "しっぽがゆれちゃう！"],
       kijiemon:["花がきれいに咲いたね", "感謝のつぼみが、花になっていくよ", "みんなの心が咲いているね"] },
-    { // 5 実り（しるし：光るりんご）…木といっしょに大人になった
-      kame:    ["実がなったよ！", "りんごがぴかぴか光ってる！", "ぼくたちも、木といっしょに大きくなったね"],
-      chizuru: ["きれいな心が実を結ぶよ", "りんごにふれると、感謝の言葉が読めるよ", "感謝の木、大きくなったね！"],
-      sakura:  ["りんご、おいしそう！", "みんなの感謝が実ったね！", "ワン！うれしいな"],
-      kijiemon:["実りの空を飛ぶのは最高だね", "光るりんごは、みんなの感謝だよ", "けーん！おめでとう！"],
+    { // 5 実り（しるし：光る赤い実）…木といっしょに大人になった
+      kame:    ["実がなったよ！", "赤い実がぴかぴか光ってる！", "ぼくたちも、木といっしょに大きくなったね"],
+      chizuru: ["きれいな心が実を結ぶよ", "赤い実にふれると、感謝の言葉が読めるよ", "感謝の木、大きくなったね！"],
+      sakura:  ["真っ赤な実がいっぱい！", "みんなの感謝が実ったね！", "ワン！うれしいな"],
+      kijiemon:["実りの空を飛ぶのは最高だね", "光る赤い実は、みんなの感謝だよ", "けーん！おめでとう！"],
       nezuo:   ["実りのときだね", "感謝が実を結んだね。ありがたいことだね", "みんな、立派に育ったね"] },
   ];
   const turn = {kame:0, chizuru:0, kijiemon:0, sakura:0, nezuo:0};
@@ -1597,7 +1682,7 @@ const chars = (() => {
     const mm = /^(kame|chizuru|kiji|sakura)([123])$/.exec(el.spec.img);
     if (mm && (t === "ground" || t === "walk")){
       el.spec.img = mm[1] + (+mm[2] % 3 + 1);
-      const im = el.querySelector("img"); setTimeout(() => { im.src = charSrc(el.spec.img); }, 320);   // くるっと回るあいだに入れ替える
+      const im = el.querySelector("img"); setTimeout(() => { im.src = charSrc(el.spec.img); dressUp(el.inner, el.spec.img); }, 320);   // くるっと回るあいだに入れ替える
     }
     if (t === "ground" || t === "walk"){
       // ぴょんと跳ねて、くるっと一回転
@@ -1705,13 +1790,13 @@ function cardSVG(k, w, h){
       <path d="${petals}" fill="url(#${id})" fill-opacity=".97" stroke="#e48aa8" stroke-width="1.8"/>
       <g transform="translate(${w * .92} -24)"><ellipse cx="0" cy="0" rx="6" ry="8" fill="#f7a9c0" stroke="#e48aa8"/><path d="M-6 3 q6 6 12 0" fill="#7bb04f"/></g>
       ${flower(14, 12, 22, "#ffd3df")}`;
-  } else {               // 実り：りんご（上にくぼみ、ヘタと葉、つや）
-    const d = `M${cx} 8 C${cx + w*.14} -12 ${w*.88} -14 ${w + 10} ${h*.3} C${w + 22} ${h*.86} ${w*.92} ${h + 18} ${cx + w*.2} ${h + 10} Q${cx} ${h + 16} ${cx - w*.2} ${h + 10} C${w*.08} ${h + 18} -22 ${h*.86} -10 ${h*.3} C${w*.12} -14 ${cx - w*.14} -12 ${cx} 8 Z`;   // 下側をふっくらさせて四隅の文字まで包む
-    html = `<defs><radialGradient id="${id}" cx=".42" cy=".42" r=".75"><stop offset="0" stop-color="#fffaf6"/><stop offset=".62" stop-color="#ffe9e4"/><stop offset="1" stop-color="#ee8478"/></radialGradient></defs>
-      <path d="${d}" fill="url(#${id})" fill-opacity=".98" stroke="#c8372d" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M${cx} 9 q-1 -14 4 -22" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M${cx + 3} -8 q16 -16 32 -4 q-17 12 -32 4 Z" fill="#6fae45" stroke="#4d8a2c" stroke-width="1.2"/>
-      <ellipse cx="${w*.14}" cy="${h*.26}" rx="${w*.04}" ry="${h*.12}" fill="#fff" opacity=".8" transform="rotate(-28 ${w*.14} ${h*.26})"/>`;
+  } else {               // 実り：赤い実（まるい実に、金色のヘタとつや）
+    const d = `M${cx} -6 C${w*.86} -10 ${w + 22} ${h*.18} ${w + 20} ${h*.52} C${w + 18} ${h*.9} ${w*.84} ${h + 16} ${cx} ${h + 14} C${w*.16} ${h + 16} -18 ${h*.9} -20 ${h*.52} C-22 ${h*.18} ${w*.14} -10 ${cx} -6 Z`;   // ふっくらした丸で、四隅の文字まで包む
+    const star = Array.from({length:10}, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 5 : 13; return `${(cx + Math.cos(a) * r * 1.3).toFixed(1)},${(-6 + Math.sin(a) * r * .8).toFixed(1)}`; }).join(" ");
+    html = `<defs><radialGradient id="${id}" cx=".4" cy=".38" r=".78"><stop offset="0" stop-color="#fffaf6"/><stop offset=".6" stop-color="#ffe8e2"/><stop offset="1" stop-color="#e86a5c"/></radialGradient></defs>
+      <path d="${d}" fill="url(#${id})" fill-opacity=".98" stroke="#c22d25" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="${star}" fill="#e9b949" stroke="#b5841c" stroke-width="1.2" stroke-linejoin="round"/>
+      <ellipse cx="${w*.12}" cy="${h*.3}" rx="${w*.04}" ry="${h*.13}" fill="#fff" opacity=".8" transform="rotate(-24 ${w*.12} ${h*.3})"/>`;
   }
   svg.innerHTML = html;
   return svg;
@@ -1805,19 +1890,17 @@ const marks = (() => {
         { const gs = glowSprite("255,245,170"), gr = s * 2.2 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
         ctx.fillStyle = `rgba(255,236,120,${.85 * tw + .15})`; ctx.strokeStyle = "rgba(255,255,230,.95)"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * .8, s, 0); ctx.quadraticCurveTo(0, s * .8, -s, 0); ctx.fill(); ctx.stroke();
-      } else {                     // 光るりんご（金色の光をまとった赤いりんご）
-        const r = s * .85;
-        { const gs = glowSprite("255,226,130"), gr = r * 2.7 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
-        const gr = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r * 1.05);
-        gr.addColorStop(0, "#ffc2b8"); gr.addColorStop(.45, "#e8463a"); gr.addColorStop(1, "#a8231b");
-        ctx.fillStyle = gr; ctx.beginPath();
-        ctx.moveTo(0, -r * .62); ctx.bezierCurveTo(r * .6, -r * 1.05, r * 1.15, -r * .3, r * .85, r * .45);
-        ctx.bezierCurveTo(r * .62, r * 1.02, r * .2, r * .98, 0, r * .86); ctx.bezierCurveTo(-r * .2, r * .98, -r * .62, r * 1.02, -r * .85, r * .45);
-        ctx.bezierCurveTo(-r * 1.15, -r * .3, -r * .6, -r * 1.05, 0, -r * .62); ctx.fill();
-        ctx.strokeStyle = "#6b4a2a"; ctx.lineWidth = Math.max(1, r * .14);
-        ctx.beginPath(); ctx.moveTo(0, -r * .6); ctx.lineTo(r * .08, -r * 1.05); ctx.stroke();
-        ctx.fillStyle = "#5e9e3a"; ctx.beginPath(); ctx.ellipse(r * .38, -r * .95, r * .38, r * .17, -.5, 0, TAU); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.ellipse(-r * .38, -r * .2, r * .12, r * .26, -.5, 0, TAU); ctx.fill();
+      } else {                     // 光る赤い実（金色の光をまとった、まるい赤い実）
+        const r = s * .8;
+        { const gs = glowSprite("255,214,110"), gr = r * 2.8 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
+        const gr = ctx.createRadialGradient(-r * .35, -r * .35, r * .08, 0, 0, r * 1.05);
+        gr.addColorStop(0, "#ffd0c4"); gr.addColorStop(.45, "#e23a2e"); gr.addColorStop(1, "#9a1d16");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "rgba(255,226,140,.9)"; ctx.lineWidth = Math.max(1, r * .1); ctx.stroke();       // 金色のふち
+        ctx.fillStyle = "#f0c24f"; ctx.beginPath();                                                       // 金色のヘタ（小さな星）
+        for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = (k % 2 ? .14 : .34) * r; ctx.lineTo(Math.cos(a) * rr, -r * .82 + Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.ellipse(-r * .38, -r * .25, r * .13, r * .24, -.5, 0, TAU); ctx.fill();
       }
   }
   function stamp(key, s){
@@ -1920,7 +2003,7 @@ function openDetail(i){
   const el = document.createElement("div"); el.className = "msg shaped k" + kind + (item.mine ? " mine" : "");
   const ci = document.createElement("div"); ci.className = "ci"; el.appendChild(ci);
   const body = document.createElement("span"); body.textContent = "「" + String(item.message).trim() + "」"; ci.appendChild(body);
-  if (item.name){ const nm = document.createElement("span"); nm.className = "name"; nm.textContent = "— " + item.name + " さん"; ci.appendChild(nm); }
+  if (byline(item)){ const nm = document.createElement("span"); nm.className = "name"; nm.textContent = byline(item); ci.appendChild(nm); }
   box.appendChild(el);
   detail.classList.add("open");
   ci.insertBefore(cardSVG(kind, ci.offsetWidth, ci.offsetHeight), ci.firstChild);
@@ -2011,7 +2094,7 @@ function spawn(item, forceCenter){
   ci.appendChild(body);
   if (item.name){
     const nm = document.createElement("span");
-    nm.className = "name"; nm.textContent = "— " + item.name + " さん";
+    nm.className = "name"; nm.textContent = byline(item);
     ci.appendChild(nm);
   }
   layer.appendChild(el);
@@ -2078,7 +2161,7 @@ function spawn(item, forceCenter){
 }
 
 function loop(){
-  if (document.visibilityState === "visible" && layer.childElementCount < (innerWidth < 700 ? 2 : CONFIG.MAX_ON_SCREEN)){
+  if (document.visibilityState === "visible" && layer.childElementCount < (innerWidth < 700 ? 3 : CONFIG.MAX_ON_SCREEN)){
     spawn(nextMessage());
   }
   setTimeout(loop, CONFIG.INTERVAL_MS * (.7 + Math.random() * .6));
@@ -2125,7 +2208,7 @@ async function send(post){
 async function resendPending(){
   const list = myPosts(); let changed = false;
   for (const p of list){
-    if (p.pending){ if (await send({id:p.id, name:p.name, message:p.message})){ p.pending = false; changed = true; } }
+    if (p.pending){ if (await send({id:p.id, name:p.name, ini:p.ini || "", area:Object.keys(AREA_CODE).find(k => AREA_CODE[k] === p.area) || "", message:p.message})){ p.pending = false; changed = true; } }
   }
   if (changed) saveMine(list);
 }
@@ -2135,25 +2218,49 @@ async function resendPending(){
    ========================================================== */
 const modal = document.getElementById("modal");
 const fName = document.getElementById("fName"), fMsg = document.getElementById("fMsg");
-document.getElementById("openForm").onclick = () => { modal.classList.add("open"); setTimeout(() => fMsg.focus(), 50); };
+const fArea = document.getElementById("fArea"), fIni = document.getElementById("fIni");
+let iniAuto = true;   // 自分で入力するまでは、お名前から自動で入れる
+fName.addEventListener("input", () => { if (iniAuto) fIni.value = guessInitials(fName.value); });
+fIni.addEventListener("input", () => { iniAuto = !fIni.value; fIni.value = fIni.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3); });
+function formView(confirm){
+  document.getElementById("formMain").hidden = confirm; document.getElementById("formConfirm").hidden = !confirm;
+  document.getElementById("formTitle").textContent = confirm ? "投稿内容の確認" : "いただいた感謝を投稿する";
+  document.getElementById("form").scrollTop = 0;
+}
+document.getElementById("openForm").onclick = () => { formView(false); modal.classList.add("open"); setTimeout(() => fMsg.focus({preventScroll:true}), 50); };
 document.getElementById("cancel").onclick = () => modal.classList.remove("open");
+document.getElementById("back").onclick = () => { formView(false); fMsg.focus({preventScroll:true}); };
+document.getElementById("send").onclick = () => doPost();
 modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
 fMsg.addEventListener("input", () => document.getElementById("cnt").textContent = Array.from(fMsg.value).length);
 
-document.getElementById("form").addEventListener("submit", async e => {
+/* 「確認する」→ 確認画面へ */
+document.getElementById("form").addEventListener("submit", e => {
   e.preventDefault();
+  const message = fMsg.value.trim(); if (!message) return;
+  const ini = fIni.value.trim().toUpperCase();
+  if (ini && !/^[A-Z]{2,3}$/.test(ini)){ fIni.focus(); fIni.setCustomValidity("アルファベット2〜3文字で入力してください"); fIni.reportValidity(); setTimeout(() => fIni.setCustomValidity(""), 2000); return; }
+  document.getElementById("cfName").textContent = fName.value.trim() || "（なし）";
+  document.getElementById("cfIni").textContent = ini ? ini + "（サイトに表示されます）" : "（なし）";
+  document.getElementById("cfArea").textContent = fArea.value ? fArea.value + "（サイトでは " + AREA_CODE[fArea.value] + " と表示）" : "（選択しない）";
+  document.getElementById("cfMsg").textContent = message;
+  formView(true);
+});
+/* 確認画面の「投稿する」 */
+async function doPost(){
   const message = fMsg.value.trim(); if (!message) return;
   if (document.getElementById("fWeb").value) return; // スパム対策
   const btn = document.getElementById("send"); btn.disabled = true;
 
   const post = {
     id: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)),
-    name: fName.value.trim(), message, ts: Date.now(), pending: true,
+    name: fName.value.trim(), ini: /^[A-Z]{2,3}$/.test(fIni.value.trim().toUpperCase()) ? fIni.value.trim().toUpperCase() : "", area: AREA_CODE[fArea.value] || "", message, ts: Date.now(), pending: true,
   };
+  const areaName = fArea.value;
   const list = myPosts(); list.push(post); saveMine(list);
 
   modal.classList.remove("open");
-  fMsg.value = ""; document.getElementById("cnt").textContent = "0"; btn.disabled = false;
+  fMsg.value = ""; document.getElementById("cnt").textContent = "0"; btn.disabled = false; formView(false);
 
   // 本人の画面にはすぐ表示する
   toast("ありがとうございます。<br>あなたの感謝が木に届きました。", 2600);
@@ -2163,13 +2270,33 @@ document.getElementById("form").addEventListener("submit", async e => {
   setTimeout(() => marks.update(totalCount()), 1200);   // 自分のしるしが木に加わる
   extras.afterPost();
 
-  const ok = await send({id:post.id, name:post.name, message:post.message});
+  const ok = await send({id:post.id, name:post.name, ini:post.ini, area:areaName, message:post.message});
   if (ok){ const l = myPosts(); const p = l.find(x => x.id === post.id); if (p){ p.pending = false; saveMine(l); } }
-});
+}
 
 /* ==========================================================
    共通
    ========================================================== */
+/* 地区・支部 → サイトに出す記号（知っている人だけが分かる2〜3文字） */
+const AREA_CODE = {"中央":"CHU", "城東":"JT", "城西":"JS", "城北":"JH", "城南":"JN", "多摩1":"TM1", "多摩2":"TM2", "横浜":"YH", "埼玉":"ST", "千葉":"CB", "名古屋1":"NG1", "名古屋2":"NG2", "名古屋3":"NG3", "名古屋4":"NG4", "札幌":"SP", "旭川":"AK", "湘南":"SN", "山形":"YG", "宮城":"MG", "福島":"FS", "秋田":"AT", "新潟":"NI", "栃木":"TG", "群馬":"GM", "茨城":"IB", "山梨":"YN", "富山":"TY", "広島":"HS", "岡山":"OY", "福岡":"FO", "鹿児島":"KG", "松本":"MM", "静岡":"SZ", "大阪":"OS", "海外":"OV"};
+/* 名前の行：「— みどり さん　TM1」 */
+function byline(item){   // お名前は出さず、イニシャルと地区・支部の記号だけ（例：「— MT・TM1」）
+  const code = item.area && /^[A-Z0-9]{2,3}$/.test(item.area) ? item.area : (AREA_CODE[item.area] || "");
+  const ini = /^[A-Z]{2,3}$/.test(item.ini || "") ? item.ini : "";
+  const parts = [ini, code].filter(Boolean);
+  return parts.length ? "— " + parts.join("・") : "";
+}
+/* お名前（ひらがな・カタカナ・ローマ字）からイニシャルを作る。漢字は自動では作れないので空のまま */
+function guessInitials(name){
+  const K = "あア:A いイ:I うウ:U えエ:E おオ:O かカがガ:KKGG きキぎギ:KKGG くクぐグ:KKGG けケげゲ:KKGG こコごゴ:KKGG さサざザ:SSZZ しシじジ:SSJJ すスずズ:SSZZ せセぜゼ:SSZZ そソぞゾ:SSZZ たタだダ:TTDD ちチぢヂ:CCJJ つツづヅ:TTZZ てテでデ:TTDD とトどド:TTDD なナ:N にニ:N ぬヌ:N ねネ:N のノ:N はハばバぱパ:HHBBPP ひヒびビぴピ:HHBBPP ふフぶブぷプ:FFBBPP へヘべベぺペ:HHBBPP ほホぼボぽポ:HHBBPP まマ:M みミ:M むム:M めメ:M もモ:M やヤ:Y ゆユ:Y よヨ:Y らラ:R りリ:R るル:R れレ:R ろロ:R わワ:W をヲ:O んン:N";
+  const map = {}; K.split(" ").forEach(e => { const [ks, vs] = e.split(":"); [...ks].forEach((k, i) => map[k] = vs.length === 1 ? vs : vs[i]); });
+  const first = w => { const c = w[0]; if (/[A-Za-z]/.test(c)) return c.toUpperCase(); return map[c] || ""; };
+  const parts = String(name).trim().split(/[\s　]+/).filter(Boolean);
+  let out = "";
+  if (parts.length >= 2) out = parts.slice(0, 3).map(first).join("");
+  else if (parts.length === 1){ const w = parts[0].replace(/[ゃゅょャュョっッー]/g, ""); out = first(w) + (w.length > 1 ? first(w.slice(1)) : ""); }
+  return /^[A-Z]{2,3}$/.test(out) ? out : "";
+}
 function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
 function toast(html, ms){
   const t = document.getElementById("toast");
@@ -2734,7 +2861,7 @@ const extras = (() => {
     },
     // 4 葉が生い茂る：みんなで跳ねて花吹雪
     () => celebrate(),
-    // 5 実り：りんごが落ちてきて、みんなで受け止める
+    // 5 実り：赤い実が落ちてきて、みんなで受け止める
     () => {
       const layer = showStart(); if (!layer) return;
       const cast = castList(), h = castH(cast.length), H = innerHeight;
@@ -2750,7 +2877,7 @@ const extras = (() => {
           {duration:1100, delay:t0, easing:"cubic-bezier(.5,0,1,.6)", fill:"both"});
         setTimeout(() => {   // 受け止めた瞬間にぴょん
           chars[i].animate([{transform:"translate(-50%,0)"}, {transform:"translate(-50%,-18%) scale(1.05)"}, {transform:"translate(-50%,0)"}], {duration:450, easing:"ease-out"});
-          burst(x, y1, 6, 40, ["✦", "🍎"]);
+          burst(x, y1, 6, 40, ["✦", "✧"]);
         }, t0 + 1050);
       }
       setTimeout(() => chars.forEach(el => el.animate([{transform:"translate(-50%,0)"}, {transform:"translate(-50%,120%)"}], {duration:700, fill:"forwards"})), cast.length * 3 * 520 + 2600);
@@ -3000,7 +3127,7 @@ const extras = (() => {
 
   /* ---------- ⑥-1 わたしの感謝ノート ---------- */
   const note = document.getElementById("note");
-  const TITLES = [[10, "実りの人", "🍎"], [5, "花咲く人", "🌸"], [3, "若葉の人", "🌿"], [1, "感謝の芽", "🌱"]];
+  const TITLES = [[10, "実りの人", "✨"], [5, "花咲く人", "🌸"], [3, "若葉の人", "🌿"], [1, "感謝の芽", "🌱"]];
   function fmtDate(ts){
     const d = new Date(ts), y = d.getFullYear() - 2018;
     return `令和${y === 1 ? "元" : y}年${d.getMonth() + 1}月${d.getDate()}日`;
@@ -3012,7 +3139,7 @@ const extras = (() => {
     const n = list.length, ti = TITLES.find(t => n >= t[0]);
     document.getElementById("noteTitle").textContent = ti ? `${ti[2]} ${ti[1]}` : "わたしの感謝ノート";
     const icons = document.getElementById("noteIcons"); icons.textContent = "";
-    const marksRow = ["🌱", "🌿", "🍃", "🌸", "🍎"];
+    const marksRow = ["🌱", "🌿", "🍃", "🌸", "✨"];
     for (let k = 0; k < Math.min(n, 30); k++){ const s = document.createElement("span"); s.textContent = marksRow[k % 5]; icons.appendChild(s); }
     if (!n){
       const e = document.createElement("div"); e.className = "noteEmpty";
@@ -3024,7 +3151,7 @@ const extras = (() => {
       const d = document.createElement("div"); d.className = "noteDate"; d.textContent = fmtDate(p.ts);
       const m = document.createElement("div"); m.className = "noteMsg"; m.textContent = "「" + p.message + "」";
       it.appendChild(d); it.appendChild(m);
-      if (p.name){ const nm = document.createElement("div"); nm.className = "noteName"; nm.textContent = "— " + p.name + " さん"; it.appendChild(nm); }
+      if (byline(p)){ const nm = document.createElement("div"); nm.className = "noteName"; nm.textContent = byline(p); it.appendChild(nm); }
       body.appendChild(it);
     });
     note.classList.add("open");
@@ -3041,14 +3168,14 @@ const extras = (() => {
     ["kiji2", "すてきな言葉をありがとう"], ["sakura2", "ワン！あなたの感謝、うれしいな"], ["kame3", "木がうれしそうにしているね！"], ["chizuru1", "またあなたの感謝を聞かせてね"],
   ];
   const MILESTONES = {1:["はじめての感謝", "🌱 「感謝の芽」になりました"], 3:["3回目の感謝", "🌿 「若葉の人」になりました"],
-    5:["5回目の感謝", "🌸 「花咲く人」になりました"], 10:["10回目の感謝", "🍎 「実りの人」になりました"]};
+    5:["5回目の感謝", "🌸 「花咲く人」になりました"], 10:["10回目の感謝", "✨ 「実りの人」になりました"]};
   function afterPost(){
     const n = myPosts().length;
     const ms = MILESTONES[n] || (n > 10 && n % 10 === 0 ? [`${n}回目の感謝`, "いつも感謝をありがとう！"] : null);
     if (ms){ setTimeout(() => celebrate("✦ " + ms[0] + " ✦", ms[1] + "　ノートで見返せます"), 5200); return; }
     if (tick(1)){ setTimeout(secret, 5200); return; }   // ときどき、ひみつのお祝い
     setTimeout(() => {
-      const MARK = ["光の粒", "光の玉", "光る葉", "つぼみ", "りんご"][curStage] || "しるし";   // 投稿のお礼にも、いまの「しるし」の姿を入れる
+      const MARK = ["光の粒", "光の玉", "光る葉", "つぼみ", "赤い実"][curStage] || "しるし";   // 投稿のお礼にも、いまの「しるし」の姿を入れる
       const [img, line] = pick([...THANKS, ["chizuru3", `あなたの${MARK}が、木に加わったよ！`], ["kame3", `あなたの${MARK}、木のどこにあるかな？`]]);
       const layer = document.getElementById("celebrate");
       const c = document.createElement("img"); c.className = "cbChar"; c.src = charSrc(img); c.alt = "";
@@ -3084,7 +3211,7 @@ const extras = (() => {
     "右上のロゴにふれると、開教80周年のお祝いが始まります",
     "「いただいた感謝を投稿する」から、あなたの感謝を木に届けられます",
     "来た日ごとに、感謝ノートに「おとずれスタンプ」がたまります",
-    "？ あそびかた で、遊び方を確認できます",
+    "？ つかいかた で、使い方を確認できます",
     ...(SOON ? ["皆さまの感謝で、もうすぐ木が育ちそうです"] : []),
   ];
   let tipNo = 0, lastAct = performance.now();
@@ -3122,7 +3249,7 @@ const extras = (() => {
   }
 
   /* ---------- 来訪スタンプ（来た日ごとに1つ。この端末に保存） ---------- */
-  const STAMP_ICONS = ["🌱", "🌿", "🍃", "🌸", "🍎"];
+  const STAMP_ICONS = ["🌱", "🌿", "🍃", "🌸", "✨"];
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function visits(){ try { return JSON.parse(localStorage.getItem("kanshaVisits") || "[]"); } catch(e){ return []; } }
   const VISIT_LINES = {3:["kame2", "3日目のおとずれ、うれしいな！"], 7:["chizuru1", "7日も来てくれたんだね、ありがとう！"],
@@ -3179,7 +3306,7 @@ const extras = (() => {
     const el = document.createElement("div"); el.className = "msg shaped mine k" + kind;
     const ci = document.createElement("div"); ci.className = "ci"; el.appendChild(ci);
     const b = document.createElement("span"); b.textContent = "「" + clip(p.message) + "」"; ci.appendChild(b);
-    if (p.name){ const nm = document.createElement("span"); nm.className = "name"; nm.textContent = "— " + p.name + " さん"; ci.appendChild(nm); }
+    if (byline(p)){ const nm = document.createElement("span"); nm.className = "name"; nm.textContent = byline(p); ci.appendChild(nm); }
     wrap.appendChild(el); layer.appendChild(wrap);
     ci.insertBefore(cardSVG(kind, ci.offsetWidth, ci.offsetHeight), ci.firstChild);
     wrap.animate([{opacity:0, transform:"translate(-50%,-40%) scale(.85)"}, {opacity:1, transform:"translate(-50%,-50%) scale(1)", offset:.12},
