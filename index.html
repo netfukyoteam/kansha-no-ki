@@ -731,11 +731,11 @@ const CONFIG = {
 
   // 5枚の画像（images フォルダに置く）
   IMAGES: [
-    "images/stage1.jpg",
-    "images/stage2.jpg",
-    "images/stage3.jpg",
-    "images/stage4.jpg",
-    "images/stage5.jpg",
+    "images/stage1.jpg?v=20261227",
+    "images/stage2.jpg?v=20261227",
+    "images/stage3.jpg?v=20261227",
+    "images/stage4.jpg?v=20261227",
+    "images/stage5.jpg?v=20261227b",
   ],
   STAGE_NAMES: ["新芽", "若葉", "枝が伸びる", "葉が生い茂る", "実り"],
 
@@ -1288,7 +1288,7 @@ const fx = (() => {
 
     /* 5 実り：実りと祝福 */
     {
-      FRUITS:[[0.521,0.163],[0.449,0.206],[0.586,0.209],[0.641,0.214],[0.343,0.226],[0.382,0.271],[0.527,0.276],[0.548,0.286],[0.696,0.296],[0.295,0.312],[0.71,0.311],[0.318,0.336],[0.627,0.344],[0.266,0.346],[0.42,0.385],[0.725,0.398],[0.446,0.408],[0.771,0.411],[0.582,0.427],[0.669,0.434],[0.228,0.45],[0.372,0.481],[0.29,0.489],[0.499,0.508],[0.708,0.532],[0.762,0.543],[0.223,0.554],[0.779,0.564],[0.725,0.578],[0.264,0.587],[0.756,0.629],[0.292,0.652],[0.689,0.665]],
+      FRUITS:[[0.519,0.158],[0.448,0.203],[0.585,0.206],[0.639,0.212],[0.342,0.223],[0.381,0.268],[0.526,0.271],[0.548,0.285],[0.702,0.301],[0.294,0.308],[0.317,0.333],[0.626,0.341],[0.266,0.344],[0.42,0.381],[0.724,0.395],[0.446,0.405],[0.77,0.41],[0.581,0.425],[0.668,0.428],[0.227,0.447],[0.37,0.478],[0.289,0.486],[0.708,0.529],[0.761,0.54],[0.222,0.551],[0.779,0.562],[0.724,0.578],[0.263,0.585],[0.755,0.627],[0.291,0.649],[0.688,0.661]],
       init(){
         this.glints = []; this.nextGlint = 0;
         this.petals = Array.from({length:Math.round(28*K())}, () => this.pt(true));
@@ -1963,14 +1963,15 @@ const marks = (() => {
         { const gs = glowSprite("255,245,170"), gr = s * 2.2 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
         ctx.fillStyle = `rgba(255,236,120,${.85 * tw + .15})`; ctx.strokeStyle = "rgba(255,255,230,.95)"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * .8, s, 0); ctx.quadraticCurveTo(0, s * .8, -s, 0); ctx.fill(); ctx.stroke();
-      } else {                     // 光る赤い実（金色の光をまとった、まるい赤い実）
-        const r = s * .8;
+      } else {                     // 光る実：赤い実（金色のふち）と、ゴールドの実（"4g"）
+        const r = s * .8, gold = key === "4g";
         { const gs = glowSprite("255,214,110"), gr = r * 2.8 * (.7 + .3 * tw); ctx.drawImage(gs, -gr, -gr, gr * 2, gr * 2); }
         const gr = ctx.createRadialGradient(-r * .35, -r * .35, r * .08, 0, 0, r * 1.05);
-        gr.addColorStop(0, "#ffd0c4"); gr.addColorStop(.45, "#e23a2e"); gr.addColorStop(1, "#9a1d16");
+        if (gold){ gr.addColorStop(0, "#fffbe0"); gr.addColorStop(.45, "#f3c63a"); gr.addColorStop(1, "#a8740e"); }
+        else { gr.addColorStop(0, "#ffd0c4"); gr.addColorStop(.45, "#e23a2e"); gr.addColorStop(1, "#9a1d16"); }
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
-        ctx.strokeStyle = "rgba(255,226,140,.9)"; ctx.lineWidth = Math.max(1, r * .1); ctx.stroke();       // 金色のふち
-        ctx.fillStyle = "#f0c24f"; ctx.beginPath();                                                       // 金色のヘタ（小さな星）
+        ctx.strokeStyle = gold ? "rgba(255,250,220,.95)" : "rgba(255,226,140,.9)"; ctx.lineWidth = Math.max(1, r * .1); ctx.stroke();       // ふち
+        ctx.fillStyle = gold ? "#7fb04a" : "#f0c24f"; ctx.beginPath();                                                       // 金色のヘタ（小さな星）
         for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = (k % 2 ? .14 : .34) * r; ctx.lineTo(Math.cos(a) * rr, -r * .82 + Math.sin(a) * rr); }
         ctx.closePath(); ctx.fill();
         ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.ellipse(-r * .38, -r * .25, r * .13, r * .24, -.5, 0, TAU); ctx.fill();
@@ -2014,7 +2015,7 @@ const marks = (() => {
       else if (stage === 1){ ctx.translate(Math.sin(t / 2100 + p.ph) * 2.5, Math.sin(t / 1500 + p.ph) * 3); ctx.globalAlpha = .75 + .25 * tw; stamp("1", s); }
       else if (stage === 3){ ctx.rotate(Math.sin(t / 1200 + p.ph) * .15); if (p.sz < 1.05) stamp("3b", s); else { ctx.rotate(p.rot); stamp("3f", s); } }
       else if (stage === 2){ ctx.rotate(p.rot + Math.sin(t / 900 + p.ph) * .25); ctx.globalAlpha = tw2; stamp("2", s); }
-      else { ctx.globalAlpha = .8 + .2 * tw; stamp("4", s); }
+      else { ctx.globalAlpha = .8 + .2 * tw; stamp(p.rot < TAU * .4 ? "4g" : "4", s); }   // 4割ほどはゴールドの実
       ctx.restore();
     });
     requestAnimationFrame(draw);
