@@ -123,7 +123,7 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
 .tfc .ej,.tfc .m-big,.tfc .m-o,.tfc .m-smile,.tfc .eo .wowE{display:none}
 .tfc.happy .eo,.tfc.happy .m-calm,.tfc.smile .eo,.tfc.smile .m-calm{display:none}
 .tfc.happy .ej,.tfc.happy .m-big,.tfc.smile .ej,.tfc.smile .m-smile{display:inline}
-.tfc.wink .eo .R,.tfc.wink .m-calm{display:none}.tfc.wink .ej .R,.tfc.wink .m-smile{display:inline}
+.tfc.wink .eo .R,.tfc.wink .m-calm,.tfc.wink .ej .L{display:none}.tfc.wink .ej,.tfc.wink .m-smile{display:inline}
 .tfc.wow .m-calm{display:none}.tfc.wow .m-o{display:inline}
 .tfc.wow .feat .eo ellipse{transform:scale(1.15);transform-box:fill-box;transform-origin:center}
 .tfc.wow .brow{transform:translateY(-5px)}
@@ -242,25 +242,38 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 
 
 /* ---------- オープニング ---------- */
-#opening{position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;
-  background:linear-gradient(to bottom,#bfe2fa 0%,#dff1fc 38%,#f8fbf3 68%,#e6f3d6 100%);transition:opacity 1.2s ease}
-#opening.hide{opacity:0;pointer-events:none}
-#opening canvas{position:absolute;inset:0;width:100%;height:100%}
-#opening .opReal{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:50% 60%;opacity:0;z-index:2}
-#opening .flash{z-index:3;position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#fffdf0,#fff7d6 40%,rgba(255,250,230,0) 75%);opacity:0}
-.opCopy{position:absolute;left:0;right:0;top:12%;text-align:center;color:#2f5530;font-family:var(--serif);pointer-events:none}
-.opLead{font-size:clamp(14px,2vw,19px);letter-spacing:.35em;opacity:0;color:#3f6a3c;text-shadow:0 0 12px rgba(255,255,255,.95)}
-.opTitle{margin-top:18px;font-size:clamp(44px,8vw,92px);font-weight:600;letter-spacing:.32em;text-indent:.32em;
-  text-shadow:0 0 18px rgba(255,255,255,1),0 0 34px rgba(255,236,160,.85),0 2px 2px rgba(255,255,255,.9)}
-.opTitle span{display:inline-block;opacity:0}
-.opSub{margin-top:14px;font-size:clamp(13px,1.8vw,17px);letter-spacing:.3em;opacity:0;color:#4a6b45;text-shadow:0 0 10px rgba(255,255,255,.95)}
-.opLogo{position:absolute;z-index:4;right:24px;top:20px;left:auto;transform:translateX(-50%);opacity:0;background:rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(60,90,50,.15);
-  border-radius:14px;padding:8px 14px}
-.opLogo img{height:clamp(40px,7vh,64px);display:block}
-#opSkip{position:absolute;right:22px;bottom:22px;border:1px solid rgba(70,100,60,.35);background:rgba(255,255,255,.6);
+/* ---------- オープニング（光の輪から芽が生まれ、題字が現れ、輪が開いて本画面へ） ---------- */
+@property --hole{syntax:"<length>";inherits:false;initial-value:0px}
+#opening{position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;--hole:0px;
+  background:radial-gradient(ellipse 90% 70% at 50% 38%,#fffdf5 0%,#f6f9ee 45%,#e3f0f8 100%);
+  -webkit-mask:radial-gradient(circle at 50% var(--cy,38%),transparent var(--hole),#000 calc(var(--hole) + 1px));
+  mask:radial-gradient(circle at 50% var(--cy,38%),transparent var(--hole),#000 calc(var(--hole) + 1px))}
+#opening.hide{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.opGlow{position:absolute;left:50%;top:var(--cy,38%);width:min(90vw,640px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,236,170,.55),rgba(255,236,170,0) 65%);opacity:0}
+.opMark{position:absolute;left:50%;top:var(--cy,38%);width:min(48vw,290px);transform:translate(-50%,-50%);overflow:visible}
+.opMark .ring{fill:none;stroke:#c9a23c;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
+.opMark .ring2{fill:none;stroke:rgba(201,162,60,.45);stroke-width:.8;stroke-dasharray:1;stroke-dashoffset:1}
+.opMark .dot{fill:#e2b33c;opacity:0}
+.opMark .stem{fill:none;stroke:#5f8f3a;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.opMark .leaf{fill:#8cc152;stroke:#5f8f3a;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}
+.opCopy{position:absolute;left:0;right:0;top:calc(var(--cy,38%) + min(24vw,145px) + 14px);text-align:center;color:#2f4a2c;font-family:var(--serif);pointer-events:none}
+.opLead{font-size:clamp(12px,1.7vw,16px);letter-spacing:.42em;text-indent:.42em;color:#6d7d5c;opacity:0}
+.opTitle{margin-top:10px;font-size:clamp(40px,7vw,78px);font-weight:600;letter-spacing:.36em;text-indent:.36em;line-height:1.15;
+  clip-path:inset(0 100% 0 0);background:linear-gradient(100deg,#2f4a2c 0 40%,#b8892a 50%,#2f4a2c 60% 100%);background-size:250% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.opRule{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+.opRule i{display:block;height:1px;width:min(24vw,180px);background:linear-gradient(90deg,rgba(201,162,60,0),#c9a23c);transform:scaleX(0)}
+.opRule i:last-child{background:linear-gradient(90deg,#c9a23c,rgba(201,162,60,0))}
+.opRule b{font:600 clamp(11px,1.5vw,14px)/1 var(--sans);letter-spacing:.3em;text-indent:.3em;color:#a8322c;opacity:0;white-space:nowrap}
+.opSub{margin-top:12px;font-size:clamp(12px,1.6vw,15px);letter-spacing:.26em;text-indent:.26em;color:#5c6e52;opacity:0}
+.opLogo{position:absolute;z-index:4;right:24px;top:20px;opacity:0;background:rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(60,90,50,.12);border-radius:14px;padding:8px 14px}
+.opLogo img{height:clamp(40px,7vh,60px);display:block}
+.opMote{position:absolute;width:5px;height:5px;border-radius:50%;background:#f2c94c;box-shadow:0 0 8px 2px rgba(242,201,76,.6);opacity:0;pointer-events:none}
+#opSkip{position:absolute;right:22px;bottom:22px;border:1px solid rgba(70,100,60,.3);background:rgba(255,255,255,.7);
   color:#3f5a3a;border-radius:99px;padding:8px 18px;font-family:var(--sans);font-size:13px;letter-spacing:.15em;cursor:pointer}
-.opLogo{transform:none}
-@media (max-width:640px){.opCopy{top:10%}.opLogo{right:12px;top:12px}.opLead{letter-spacing:.2em}#opSkip{right:14px;bottom:14px}}
+@media (max-width:640px){#opening{--cy:34%}.opLogo{right:12px;top:12px}.opLead{letter-spacing:.24em;text-indent:.24em}.opTitle{letter-spacing:.24em;text-indent:.24em}#opSkip{right:14px;bottom:14px}}
+@media (prefers-reduced-motion: reduce){.opMote{display:none}}
 
 /* ---------- 長押しの光・お祝い・ノート・つかいかた ---------- */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -390,11 +403,36 @@ body.uiPause #messages{visibility:hidden}   /* 説明・ノート・投稿画面
 @keyframes soonGlow{0%,100%{box-shadow:0 0 0 1px rgba(214,170,60,.5),0 0 0 rgba(255,215,110,0)}50%{box-shadow:0 0 0 1px rgba(214,170,60,.7),0 0 14px rgba(255,215,110,.9)}}
 .stampHead{font-size:13px;font-weight:600;color:#4c5642;margin:4px 0 6px}
 .stampHead span{font-weight:400;font-size:11px;color:#8a927f;margin-left:4px}
-#stamps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-#stamps .st{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;
-  background:#f1f6e6;box-shadow:inset 0 0 0 2px #b9d48c}
-#stamps .st.today{background:#fff4cf;box-shadow:inset 0 0 0 2px #e2b33c,0 0 8px rgba(226,179,60,.6)}
-#stamps .st.empty{background:#f4f4ef;box-shadow:inset 0 0 0 2px #e2e4da;opacity:.6}
+.stampCard{border-radius:14px;padding:8px 10px 10px;margin-bottom:10px;background:#f7faef;box-shadow:inset 0 0 0 1.5px #dbe8c4}
+.stampCard.post{background:#fff7f4;box-shadow:inset 0 0 0 1.5px #f1d3c9}
+.stampCard .stampHead{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin:0 0 6px}
+.stampCard .sIc{font-style:normal;font-size:16px;margin-right:2px}
+.stampGrid{display:flex;flex-wrap:wrap;gap:6px}
+.stampGrid .st{position:relative;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;
+  background:#eef6df;box-shadow:inset 0 0 0 2px #a9cc78}
+.stampCard.post .st{background:#ffe9e2;box-shadow:inset 0 0 0 2px #ec9f8b}
+.stampGrid .st.today{box-shadow:inset 0 0 0 2px #e2b33c,0 0 8px rgba(226,179,60,.7)}
+.stampGrid .st.empty{background:#f4f4ef;box-shadow:inset 0 0 0 2px #e2e4da;color:#b9bdb0;font-size:11px;font-family:var(--sans)}
+/* 節目（記念）のマス：金のふちと番号。届いたら金のメダルに */
+.stampGrid .st.ms{box-shadow:inset 0 0 0 2.5px #d9a520,0 0 0 2px #fff3c4}
+.stampGrid .st.ms.empty{background:#fffbea;color:#b48614;font-weight:700}
+.stampGrid .st.ms:not(.empty){background:radial-gradient(circle at 35% 30%,#fff7cf,#f2c84b 60%,#c99415);box-shadow:0 0 0 2px #fff3c4,0 0 10px rgba(226,179,60,.8)}
+.stampGrid .st .msN{position:absolute;right:-5px;bottom:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#c9302c;color:#fff;
+  font:700 10px/16px var(--sans);text-align:center}
+/* 節目に届いたときの大きなスタンプ */
+.bigStamp{position:fixed;left:50%;top:44%;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+.bigStamp .disc{width:min(42vw,170px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#fffdf0,#ffe8a6 55%,#f0bf45);box-shadow:0 0 0 6px #fff,0 0 0 10px #d9a520,0 18px 40px rgba(120,80,10,.35);
+  font-family:var(--sans);color:#7a4f08;position:relative}
+.bigStamp .disc::before{content:"";position:absolute;inset:10px;border-radius:50%;border:2px dashed rgba(170,110,10,.55)}
+.bigStamp .ic{font-size:min(15vw,62px);line-height:1}
+.bigStamp .num{font:700 min(5.4vw,22px)/1.2 var(--sans);letter-spacing:.06em;margin-top:4px}
+.bigStamp .rib{background:#c9302c;color:#fff;font:600 min(4vw,15px)/1 var(--sans);letter-spacing:.12em;padding:9px 18px;border-radius:6px;
+  box-shadow:0 6px 14px rgba(140,30,20,.3);white-space:nowrap}
+.bigStamp.post .disc{background:radial-gradient(circle at 35% 30%,#fffaf6,#ffd8cc 55%,#f08f7a);box-shadow:0 0 0 6px #fff,0 0 0 10px #e07a64,0 18px 40px rgba(140,50,30,.32);color:#8a2f20}
+.stampWave{position:fixed;z-index:29;pointer-events:none;border-radius:50%;border:4px solid rgba(240,190,70,.9);transform:translate(-50%,-50%)}
+.stampPop .tx small{display:block;font-size:11px;color:#a07a20;letter-spacing:.04em;margin-top:1px}
+.stampPop.post .st{background:#ffe9e2;box-shadow:inset 0 0 0 2px #ec9f8b}
 body:has(#modal.open) #logoTip,body:has(#modal.open) #logo,body:has(#intro.open) #logoTip,body:has(#help.open) .stampPop,body:has(#intro.open) .stampPop,body:has(#note.open) .stampPop,body:has(#modal.open) .stampPop{display:none}   /* 説明やノートを開いている間は出さない */
 .stampPop{position:fixed;z-index:19;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:99px;pointer-events:none;
   background:#fffdf6;box-shadow:0 10px 26px rgba(40,55,25,.25);font-size:14px;color:#3d4634;letter-spacing:.06em;white-space:nowrap}
@@ -428,6 +466,11 @@ body:has(#modal.open) #logoTip,body:has(#modal.open) #logo,body:has(#intro.open)
 .fan{position:absolute;left:50%;top:41%;transform:translateX(-50%);width:min(62vw,440px);filter:drop-shadow(0 8px 14px rgba(120,80,10,.35))}
 .fan svg{display:block;width:100%}
 .grandVeil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(30,24,70,.62),rgba(6,10,34,.8));opacity:0}
+.grandRays.soft{background:repeating-conic-gradient(rgba(255,206,90,.42) 0 6deg,rgba(255,206,90,0) 6deg 18deg)}
+body.annivOn #messages{opacity:0;transition:opacity .5s}
+#messages{transition:opacity .8s}
+.fukinagashi{position:absolute;top:0;width:min(3.2vw,26px);transform-origin:50% 0;pointer-events:none;border-radius:0 0 4px 4px;
+  box-shadow:0 4px 10px rgba(120,60,20,.18)}
 .grandRays{position:absolute;left:50%;top:52%;width:min(150vh,150vw);aspect-ratio:1;border-radius:50%;opacity:0;
   background:repeating-conic-gradient(rgba(255,220,120,.26) 0 6deg,rgba(255,220,120,0) 6deg 18deg);
   -webkit-mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.6) 35%,transparent 68%);mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.6) 35%,transparent 68%)}
@@ -525,11 +568,19 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 
 
 <div id="opening" aria-label="オープニング">
-  <canvas id="opCv"></canvas>
-  <div class="flash"></div>
+  <div class="opGlow"></div>
+  <svg class="opMark" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="ring2" cx="100" cy="100" r="78" pathLength="1" transform="rotate(-90 100 100)"/>
+    <circle class="ring" cx="100" cy="100" r="86" pathLength="1" transform="rotate(-90 100 100)"/>
+    <g><circle class="dot" cx="100.0" cy="14.0" r="3.6"/><circle class="dot" cx="181.8" cy="73.4" r="3.6"/><circle class="dot" cx="150.5" cy="169.6" r="3.6"/><circle class="dot" cx="49.5" cy="169.6" r="3.6"/><circle class="dot" cx="18.2" cy="73.4" r="3.6"/></g>
+    <path class="stem" d="M100 150 C101 136 99 122 100 104" pathLength="1"/>
+    <path class="leaf L" d="M100 118 C90 117 78 108 73 94 C88 93 98 104 100 118 Z" pathLength="1"/>
+    <path class="leaf R" d="M100 108 C110 103 123 90 127 74 C111 76 101 90 100 108 Z" pathLength="1"/>
+  </svg>
   <div class="opCopy">
     <div class="opLead">ひとつひとつの感謝が、一本の木を育てる</div>
-    <div class="opTitle" aria-label="感謝の木"><span>感</span><span>謝</span><span>の</span><span>木</span></div>
+    <div class="opTitle" aria-label="感謝の木">感謝の木</div>
+    <div class="opRule"><i></i><b>開教80周年</b><i></i></div>
     <div class="opSub">教祖様・教母様への　皆さまの感謝で育つ木</div>
   </div>
   <div class="opLogo"><img src="images/chars/logo.png" alt="開教80周年 SHINREIKYO"></div>
@@ -612,11 +663,6 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div id="formMain">
     <p class="lead">教祖様・教母様からいただいたご恩やお導きへの感謝を、お寄せください。<br>皆さまの感謝の言葉が、感謝の木を育てていきます。</p>
     <p class="note">※この木は開教80周年を記念した木です。投稿文に「80周年」などの言葉を入れる必要はありません。</p>
-    <label for="fName">お名前（ひらがな・カタカナで／省略可）</label>
-    <p class="exOne">例：たなか みどり</p>
-    <input id="fName" maxlength="20" placeholder="ここにお名前を入力してください">
-    <p class="note" id="iniNote">※お名前は、ひらがなかカタカナで入力してください。姓と名の間を空けると、イニシャル（例：TM）になります。</p>
-    <p class="iniShow" id="iniShow" hidden>サイトでの表示：<b id="iniVal"></b></p>
     <label for="fArea">地区・支部（任意）</label>
     <select id="fArea">
       <option value="">選択しない</option>
@@ -626,14 +672,19 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <optgroup label="札幌"><option value="札幌">札幌</option><option value="旭川">旭川</option></optgroup>
       <optgroup label="本部管轄"><option value="湘南">湘南</option><option value="山形">山形</option><option value="宮城">宮城</option><option value="福島">福島</option><option value="秋田">秋田</option><option value="新潟">新潟</option><option value="栃木">栃木</option><option value="群馬">群馬</option><option value="茨城">茨城</option><option value="山梨">山梨</option><option value="富山">富山</option><option value="広島">広島</option><option value="岡山">岡山</option><option value="福岡">福岡</option><option value="鹿児島">鹿児島</option></optgroup>
     </select>
+    <label for="fName">お名前（ひらがな・カタカナで／省略可）</label>
+    <p class="exOne">例：たなか みどり</p>
+    <input id="fName" maxlength="20" placeholder="ここにお名前を入力してください">
+    <p class="note" id="iniNote">※お名前は、ひらがなかカタカナで入力してください。姓と名の間を空けると、イニシャル（例：TM）になります。</p>
+    <p class="iniShow" id="iniShow" hidden>サイトでの表示：<b id="iniVal"></b></p>
     <p class="note">※お名前と地区・支部名は、サイトには直接表示されません。</p>
     <label for="fMsg">感謝の言葉</label>
-    <p class="exOne">例：毎日の暮らしの中で、いつも守られていることを感じます</p>
+    <p class="exOne">例：毎日の暮らしの中で、いつも守られていることを感じます。ありがとうございます。</p>
     <textarea id="fMsg" maxlength="400" required placeholder="ここに感謝の言葉を入力してください"></textarea>
     <div class="count"><span id="cnt">0</span> / 400</div>
     <div class="exBox">
       <div class="exHead">投稿文例集（参考にどうぞ）</div>
-      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>長く患っていた病が癒え、元の生活に戻ることができました。</li><li>受験を終え、志望校に合格することができました。</li><li>長年の悩みが解決し、心が軽くなりました。</li><li>仕事でつらいときも、信仰に支えられてきました。</li><li>家族そろって新しい年を迎えられました。</li><li>病気の母が回復し、また一緒に食卓を囲めています。</li><li>遠く離れた家族も、みな元気に過ごしています。</li><li>事故にあいそうなところを、守っていただきました。</li><li>良いご縁に恵まれ、結婚することができました。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。</li><li>災害のときも、家族みな無事でいられました。</li><li>ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らしています。</li><li>不安な夜も、安らかに眠れるようになりました。</li><li>子どもたちが、すくすくと育っています。</li><li>親が崇高な転生をさせていただき感謝です。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。</li><li>いつも見守っていただき、心強く過ごしています。</li><li>小さな幸せに気づける心をいただきました。</li><li>家族みんなが大きな病もなく、元気に過ごせました。</li></ul>
+      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。心より感謝申し上げます。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>長く患っていた病が癒え、元の生活に戻ることができました。ありがとうございます。</li><li>受験を終え、志望校に合格することができました。ありがとうございました。</li><li>長年の悩みが解決し、心が軽くなりました。感謝しています。</li><li>仕事でつらいときも、信仰に支えられてきました。ありがとうございます。</li><li>家族そろって新しい年を迎えられたことに感謝しています。</li><li>病気の母が回復し、また一緒に食卓を囲めています。ありがとうございます。</li><li>遠く離れた家族も、みな元気に過ごしています。感謝いたします。</li><li>事故にあいそうなところを、守っていただきました。ありがとうございました。</li><li>良いご縁に恵まれ、結婚することができました。心より感謝いたします。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。ありがとうございます。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。感謝しています。</li><li>災害のときも、家族みな無事でいられました。ありがとうございました。</li><li>ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らせていることに感謝しています。</li><li>不安な夜も、安らかに眠れるようになりました。ありがとうございます。</li><li>子どもたちが、すくすくと育っています。感謝の気持ちでいっぱいです。</li><li>親が崇高な転生をさせていただき感謝です。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。ありがとうございます。</li><li>いつも見守っていただき、心強く過ごせています。感謝しています。</li><li>小さな幸せに気づける心をいただきました。ありがとうございます。</li><li>家族みんなが大きな病もなく、元気に過ごせました。感謝申し上げます。</li></ul>
     </div>
     <input class="hp" id="fWeb" tabindex="-1" aria-hidden="true">
     <div class="actions">
@@ -644,9 +695,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div id="formConfirm" hidden>
       <p class="lead">この内容で投稿してよろしいですか？</p>
       <div class="confirmBox">
+        <div class="cfRow"><span>地区・支部</span><b id="cfArea"></b></div>
         <div class="cfRow"><span>お名前</span><b id="cfName"></b></div>
         <div class="cfRow"><span>イニシャル</span><b id="cfIni"></b></div>
-        <div class="cfRow"><span>地区・支部</span><b id="cfArea"></b></div>
         <div class="cfMsg" id="cfMsg"></div>
       </div>
       <div class="actions">
@@ -680,8 +731,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <h2 id="noteTitle">わたしの感謝ノート</h2>
     <p class="lead">あなたが届けた感謝の言葉です（この端末に保存されています）。</p>
     <div id="noteIcons"></div>
-    <div class="stampHead">おとずれスタンプ<span>（来た日ごとにたまります）</span></div>
-    <div id="stamps"></div>
+    <div class="stampCard visit"><div class="stampHead"><i class="sIc">👣</i>おとずれスタンプ<span id="visitInfo"></span></div><div class="stampGrid" id="stamps"></div></div>
+    <div class="stampCard post"><div class="stampHead"><i class="sIc">💌</i>感謝の投稿スタンプ<span id="postInfo"></span></div><div class="stampGrid" id="postStamps"></div></div>
     <div id="noteList"></div>
     <div class="actions">
       <button type="button" class="btnGhost" id="noteClose">閉じる</button>
@@ -2384,10 +2435,10 @@ async function doPost(){
 /* 地区・支部 → サイトに出す記号（知っている人だけが分かる2〜3文字） */
 const AREA_CODE = {"中央":"CHU", "城東":"JT", "城西":"JS", "城北":"JH", "城南":"JN", "多摩1":"TM1", "多摩2":"TM2", "横浜":"YH", "埼玉":"ST", "千葉":"CB", "名古屋1":"NG1", "名古屋2":"NG2", "名古屋3":"NG3", "名古屋4":"NG4", "札幌":"SP", "旭川":"AK", "湘南":"SN", "山形":"YG", "宮城":"MG", "福島":"FS", "秋田":"AT", "新潟":"NI", "栃木":"TG", "群馬":"GM", "茨城":"IB", "山梨":"YN", "富山":"TY", "広島":"HS", "岡山":"OY", "福岡":"FO", "鹿児島":"KG", "松本":"MM", "静岡":"SZ", "大阪":"OS", "海外":"OV"};
 /* 名前の行：「— みどり さん　TM1」 */
-function byline(item){   // お名前は出さず、イニシャルと地区・支部の記号だけ（例：「— MT・TM1」）
+function byline(item){   // お名前は出さず、地区・支部の記号とイニシャルだけ（例：「— TM1・MT」）
   const code = item.area && /^[A-Z0-9]{2,3}$/.test(item.area) ? item.area : (AREA_CODE[item.area] || "");
   const ini = /^[A-Z]{2,3}$/.test(item.ini || "") ? item.ini : "";
-  const parts = [ini, code].filter(Boolean);
+  const parts = [code, ini].filter(Boolean);
   return parts.length ? "— " + parts.join("・") : "";
 }
 /* お名前（ひらがな・カタカナ・ローマ字）からイニシャルを作る。漢字は自動では作れないので空のまま */
@@ -2422,223 +2473,54 @@ const opening = (() => {
   let seen = false; try { seen = !!sessionStorage.getItem("kanshaOpening"); } catch(e){}
   if ((seen && !params.has("opening")) || params.has("stage") && !params.has("opening")){ root.remove(); return {done:Promise.resolve()}; }
   try { sessionStorage.setItem("kanshaOpening", "1"); } catch(e){}
-  const cv = document.getElementById("opCv"), ctx = cv.getContext("2d");
+  /* 光の輪 → 5つの光 → 芽と2枚の葉 → 題字 → 輪が大きく開いて本画面へ（約6秒）。
+     動かすのは線の長さ・透明度・位置だけ（ぼかしやキャンバスを使わず軽く） */
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const TAU = Math.PI * 2, R = (a, b) => a + Math.random() * (b - a);
-  let W, H, seedX, seedY, branches = [], lights = [], t0 = performance.now(), ended = false, finish;
-  let bgCv, treeCv, treeCtx, tipSprite, glowSprite, lastDrawn = 0, leaves = [], leafSprites = [];
-  const done = new Promise(r => finish = r);
-  const mobile = innerWidth < 700;
-  const DPR = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.25);   // 画素数を抑えて軽くする
-
-  // 光の玉の画像を一度だけ作って使い回す（毎フレームのグラデーション計算をなくす）
-  function sprite(size, stops){
-    const c = document.createElement("canvas"); c.width = c.height = size;
-    const x = c.getContext("2d"), g = x.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
-    stops.forEach(([o, col]) => g.addColorStop(o, col));
-    x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
-  }
-  function setup(){
-    W = innerWidth; H = innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    seedX = W / 2; seedY = H * .86;
-    // 地平の光は背景として一度だけ描く
-    bgCv = document.createElement("canvas"); bgCv.width = W * DPR; bgCv.height = H * DPR;
-    const b = bgCv.getContext("2d"); b.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const sun = b.createRadialGradient(seedX, seedY - H * .1, 0, seedX, seedY - H * .1, Math.max(W, H) * .7);
-    sun.addColorStop(0, "rgba(255,253,235,.95)"); sun.addColorStop(.35, "rgba(255,250,225,.45)"); sun.addColorStop(1, "rgba(255,250,225,0)");
-    b.fillStyle = sun; b.fillRect(0, 0, W, H);
-    // 若草色のなだらかな丘（2重）
-    [["rgba(196,228,168,.75)", .90, .16], ["rgba(160,208,128,.85)", .95, .12]].forEach(([col, base, amp]) => {
-      b.fillStyle = col; b.beginPath(); b.moveTo(0, H);
-      for (let x = 0; x <= W; x += 20) b.lineTo(x, H * base - Math.sin(x / W * Math.PI) * H * amp * .5 + Math.sin(x / 140) * 4);
-      b.lineTo(W, H); b.closePath(); b.fill();
-    });
-    // やわらかな雲
-    [[.18, .22, 120], [.78, .16, 150], [.62, .34, 90], [.3, .4, 80]].forEach(([u, v, r]) => {
-      const cg = b.createRadialGradient(W * u, H * v, 0, W * u, H * v, r);
-      cg.addColorStop(0, "rgba(255,255,255,.85)"); cg.addColorStop(1, "rgba(255,255,255,0)");
-      b.fillStyle = cg; b.beginPath(); b.ellipse(W * u, H * v, r * 1.8, r * .7, 0, 0, TAU); b.fill();
-    });
-    // 育ち終わった枝を描きためるキャンバス（毎フレーム描き直さない）
-    treeCv = document.createElement("canvas"); treeCv.width = W * DPR; treeCv.height = H * DPR;
-    treeCtx = treeCv.getContext("2d"); treeCtx.setTransform(DPR, 0, 0, DPR, 0, 0); treeCtx.lineCap = "round";
-    tipSprite = sprite(32, [[0, "rgba(255,255,255,1)"], [.35, "rgba(255,214,90,.85)"], [1, "rgba(255,214,90,0)"]]);
-    glowSprite = sprite(256, [[0, "rgba(255,255,255,1)"], [.3, "rgba(255,226,120,.75)"], [1, "rgba(255,226,120,0)"]]);
-    // 葉の茂み（小さな円を重ねた画像を3色ぶん作っておく）
-    leafSprites = [["#7cbf4f", "#a7d86b", "#5c9a3a"], ["#8ccb5a", "#b9e27f", "#679f40"], ["#6fb04a", "#9bd26a", "#4f8a33"]].map(([mid, hi, lo]) => {
-      const c = document.createElement("canvas"); c.width = c.height = 96; const x = c.getContext("2d");
-      [[48, 52, 30, lo], [32, 46, 22, mid], [64, 46, 22, mid], [48, 34, 24, mid], [40, 40, 14, hi], [58, 36, 10, hi]].forEach(([cx, cy, r, col]) => {
-        const g = x.createRadialGradient(cx - r * .3, cy - r * .3, r * .1, cx, cy, r);
-        g.addColorStop(0, hi); g.addColorStop(.6, col); g.addColorStop(1, lo);
-        x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
-      });
-      return c;
-    });
-    // 木（幹→太い枝→細い枝が曲がりながら広がり、枝先に葉の茂み）を準備
-    branches = []; leaves = [];
-    const maxDepth = mobile ? 5 : 6, sc = Math.min(W, H) / 720;
-    const grow = (x, y, ang, len, w, depth) => {
-      const bend = R(-.35, .35);
-      const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
-      const cx = (x + x2) / 2 + Math.cos(ang + Math.PI / 2) * len * bend * .35, cy = (y + y2) / 2 + Math.sin(ang + Math.PI / 2) * len * bend * .35;
-      const start = 1.5 + depth * .27 + R(0, .06);
-      branches.push({x, y, cx, cy, x2, y2, w0:w, w1:w * .66, depth, start, baked:false});
-      if (depth >= maxDepth - 3){   // 枝先と枝の途中に葉の茂み
-        const n = depth >= maxDepth ? 2 : 1;
-        for (let k = 0; k < n; k++) leaves.push({x:x2 + R(-.3, .3) * len, y:y2 + R(-.4, .3) * len});   // 樹冠の広がりを決める点
-      }
-      if (depth >= maxDepth) return;
-      const n = depth === 0 ? 3 : (Math.random() < .35 ? 3 : 2);
-      const spread = depth === 0 ? .72 : depth === 1 ? .58 : .5;
-      for (let k = 0; k < n; k++){
-        let na = ang + (k - (n - 1) / 2) * spread * R(.8, 1.2) + R(-.1, .1);
-        na += (-Math.PI / 2 - na) * .12;   // 少し上向きに
-        grow(x2, y2, na, len * (depth === 0 ? R(.62, .7) : R(.72, .82)), w * .66, depth + 1);
-      }
-    };
-    grow(seedX, seedY, -Math.PI / 2 + R(-.04, .04), Math.min(H * .115, W * .2), 16 * sc + 4, 0);
-    buildCanopy();
-    // 四方から集まる感謝の光（数を減らす）
-    lights = Array.from({length:reduce ? 24 : mobile ? 45 : 80}, () => {
-      const a = R(0, TAU), r = Math.hypot(W, H) * R(.55, .8);
-      return {sx:seedX + Math.cos(a) * r, sy:seedY + Math.sin(a) * r * .8, delay:R(0, .9), dur:R(.7, 1.2), size:R(1.4, 2.8)};
-    });
-  }
-  const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-  // 曲がった枝を、根元から先へ細くなるように描く（p＝伸びた割合）
-  function drawBranch(c, b, p){
-    const k = b.depth / 6, seg = 8;
-    c.strokeStyle = `rgb(${Math.round(122 - 20 * k)},${Math.round(88 + 25 * k)},${Math.round(56 - 6 * k)})`;
-    c.lineCap = "round";
-    let px = b.x, py = b.y;
-    for (let i = 1; i <= seg; i++){
-      const t = Math.min(p, i / seg), u = 1 - t;
-      const x = u * u * b.x + 2 * u * t * b.cx + t * t * b.x2, y = u * u * b.y + 2 * u * t * b.cy + t * t * b.y2;
-      c.lineWidth = b.w0 + (b.w1 - b.w0) * t;
-      c.beginPath(); c.moveTo(px, py); c.lineTo(x, y); c.stroke();
-      px = x; py = y;
-      if (t >= p) break;
-    }
-    if (b.depth === 0 && p >= 1){   // 根元を少し広げて、木らしく
-      c.fillStyle = c.strokeStyle; c.beginPath();
-      c.moveTo(b.x - b.w0 * 1.3, b.y + 2); c.quadraticCurveTo(b.x - b.w0 * .4, b.y - b.w0 * .6, b.x - b.w0 * .45, b.y - b.w0 * 2.2);
-      c.lineTo(b.x + b.w0 * .45, b.y - b.w0 * 2.2); c.quadraticCurveTo(b.x + b.w0 * .4, b.y - b.w0 * .6, b.x + b.w0 * 1.3, b.y + 2); c.fill();
-    }
-  }
-  /* 樹冠：粒を重ねるのではなく、大きくやわらかな茂みを1枚の絵として作り、ふわっと広げる */
-  let canopy = null;
-  function buildCanopy(){
-    const xs = leaves.map(l => l.x), ys = leaves.map(l => l.y);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const w = (x1 - x0) * 1.15 + 40, h = (y1 - y0) * 1.25 + 50, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - 6;
-    const c = document.createElement("canvas"), pad = 1.35;
-    c.width = Math.ceil(w * pad); c.height = Math.ceil(h * pad);
-    const x = c.getContext("2d"), ox = c.width / 2, oy = c.height / 2;
-    const blob = (bx, by, rx, ry, col, a) => {
-      const g = x.createRadialGradient(bx, by, 0, bx, by, Math.max(rx, ry));
-      g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.8, `rgba(${col},${a * .95})`); g.addColorStop(1, `rgba(${col},0)`);
-      x.save(); x.translate(bx, by); x.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); x.translate(-bx, -by);
-      x.fillStyle = g; x.beginPath(); x.arc(bx, by, Math.max(rx, ry), 0, Math.PI * 2); x.fill(); x.restore();
-    };
-    // 下側は濃い緑、上へいくほど明るい若葉色（水彩のように重ねる）
-    blob(ox, oy + h * .08, w * .55, h * .5, "70,128,52", .95);
-    blob(ox - w * .22, oy + h * .05, w * .32, h * .36, "82,142,58", .9);
-    blob(ox + w * .24, oy + h * .04, w * .32, h * .36, "82,142,58", .9);
-    blob(ox, oy - h * .1, w * .42, h * .38, "104,164,68", .9);
-    blob(ox - w * .14, oy - h * .2, w * .26, h * .24, "128,184,82", .85);
-    blob(ox + w * .16, oy - h * .18, w * .26, h * .24, "128,184,82", .85);
-    blob(ox - w * .05, oy - h * .28, w * .2, h * .16, "158,206,104", .75);
-    // 上側の輪郭に、ゆるやかな丸い起伏（木の茂みらしいシルエット）
-    for (let i = 0; i < 7; i++){
-      const a = Math.PI * (1.08 + i * .14), col = i % 2 ? "96,156,64" : "112,170,74";
-      blob(ox + Math.cos(a) * w * .36, oy + h * .02 + Math.sin(a) * h * .36, w * .17, h * .17, col, .92);
-    }
-    // 光が当たるやわらかなハイライト
-    const hl = x.createRadialGradient(ox - w * .12, oy - h * .3, 0, ox - w * .12, oy - h * .3, w * .35);
-    hl.addColorStop(0, "rgba(255,255,220,.35)"); hl.addColorStop(1, "rgba(255,255,220,0)");
-    x.fillStyle = hl; x.fillRect(0, 0, c.width, c.height);
-    canopy = {cv:c, cx, cy, w:c.width, h:c.height,
-      sparks:Array.from({length:12}, () => { const a = R(0, Math.PI * 2), r = Math.sqrt(Math.random()) * .4;
-        return {x:cx + Math.cos(a) * w * r, y:cy + Math.sin(a) * h * r * .8, ph:R(0, 6)}; })};
-  }
-  function drawLeaf(c, l, p){
-    const r = l.r * (p < 1 ? (1 + Math.sin(p * Math.PI) * .25) * p : 1);
-    c.globalAlpha = Math.min(1, p * 1.5); c.drawImage(leafSprites[l.kind], l.x - r * 1.5, l.y - r * 1.5, r * 3, r * 3); c.globalAlpha = 1;
-  }
-
-  function frame(now){
-    if (ended) return;
-    const t = (now - t0) / 1000;
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(bgCv, 0, 0, W, H);
-    // 1) 光が種へ集まる（0〜2.1秒）
-    if (t < 2.3){
-      ctx.strokeStyle = "rgba(236,180,50,.8)"; ctx.lineCap = "round";
-      lights.forEach(l => {
-        const p = ease((t - l.delay) / l.dur); if (t < l.delay || p >= 1) return;
-        const x = l.sx + (seedX - l.sx) * p, y = l.sy + (seedY - l.sy) * p;
-        const q = Math.max(0, p - .07), tx = l.sx + (seedX - l.sx) * q, ty = l.sy + (seedY - l.sy) * q;
-        ctx.lineWidth = l.size; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
-      });
-    }
-    // 種の光
-    const sgl = Math.min(1, t / 1.6) * (t < 2 ? 1 : Math.max(.45, 1 - (t - 2) * .3)), rad = 26 + 60 * sgl;
-    ctx.globalAlpha = sgl; ctx.drawImage(glowSprite, seedX - rad, seedY - rad, rad * 2, rad * 2); ctx.globalAlpha = 1;
-    // 2) 木が育つ：育ち終わった枝と葉は描きため、途中のものだけ毎回描く
-    ctx.globalCompositeOperation = "source-over";
-    const canopyA = Math.min(1, Math.max(0, (t - 2.6) / 1.2));
-    if (canopyA > 0){   // 茂った樹冠のうしろの、やわらかな光
-      const gr = Math.min(W, H) * .42;
-      ctx.globalAlpha = canopyA * .8; ctx.drawImage(glowSprite, seedX - gr, seedY - Math.min(H * .115, W * .2) * 2.6 - gr, gr * 2, gr * 2); ctx.globalAlpha = 1;
-    }
-    branches.forEach(b => {
-      if (b.baked) return;
-      const p = ease((t - b.start) / .45); if (p <= 0) return;
-      if (p >= 1){ drawBranch(treeCtx, b, 1); b.baked = true; return; }
-      drawBranch(ctx, b, p);
-    });
-    ctx.drawImage(treeCv, 0, 0, W, H);
-    // 樹冠がふわっと広がる（2.6〜4.0秒）
-    const cp = ease((t - 2.6) / 1.4);
-    if (canopy && cp > 0){
-      const k = .55 + .45 * cp, w = canopy.w * k, h = canopy.h * k;
-      ctx.globalAlpha = Math.min(1, cp * 1.3);
-      ctx.drawImage(canopy.cv, canopy.cx - w / 2, canopy.cy - h / 2 + (1 - cp) * 18, w, h);
-      // 茂みの中で光る感謝の光
-      if (cp >= .8) canopy.sparks.forEach(sp => {
-        ctx.globalAlpha = Math.max(0, Math.sin(t * 3 + sp.ph)) * .9;
-        ctx.drawImage(tipSprite, sp.x - 7, sp.y - 7, 14, 14);
-      });
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(frame);
-  }
-
-  function anim(el, frames, delay, dur){ return el.animate(frames, {delay:delay * 1000, duration:dur * 1000, easing:"ease-out", fill:"forwards"}); }
+  const q = sel => root.querySelector(sel), qa = sel => root.querySelectorAll(sel);
+  let ended = false, finish; const done = new Promise(r => finish = r);
+  const A = (el, frames, delay, dur, easing = "cubic-bezier(.25,.8,.3,1)") => el.animate(frames, {delay:delay * 1000, duration:dur * 1000, easing, fill:"both"});
+  const draw = [{strokeDashoffset:1}, {strokeDashoffset:0}];
   function timeline(){
-    const blurIn = [{opacity:0, transform:"translateY(10px)"}, {opacity:1, transform:"none"}];   // ぼかしを使わず軽く
-    anim(root.querySelector(".opLead"), blurIn, .5, 1.4);
-    root.querySelectorAll(".opTitle span").forEach((sp, i) =>
-      anim(sp, [{opacity:0, transform:"scale(1.3)", letterSpacing:"0"}, {opacity:1, transform:"scale(1)"}], 2.9 + i * .22, 1.1));
-    anim(root.querySelector(".opSub"), blurIn, 4.0, 1.1);
-    anim(root.querySelector(".opLogo"), [{opacity:0, transform:"translateY(-8px)"}, {opacity:1, transform:"none"}], 4.2, 1);
-    setTimeout(close, reduce ? 3500 : 6400);
+    A(q(".opGlow"), [{opacity:0, transform:"translate(-50%,-50%) scale(.6)"}, {opacity:1, transform:"translate(-50%,-50%) scale(1)"}], .1, 2.2);
+    A(q(".ring"), draw, .2, 1.3, "cubic-bezier(.6,.1,.3,1)");
+    A(q(".ring2"), draw, .5, 1.3, "cubic-bezier(.6,.1,.3,1)");
+    qa(".dot").forEach((d, i) => A(d, [{opacity:0, transform:"scale(0)"}, {opacity:1, transform:"scale(1.6)", offset:.5}, {opacity:1, transform:"scale(1)"}], 1.0 + i * .14, .5));
+    qa(".dot").forEach(d => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; });
+    A(q(".stem"), draw, 1.6, .8);
+    qa(".leaf").forEach((l, i) => { A(l, draw, 2.1 + i * .18, .7); A(l, [{fillOpacity:0}, {fillOpacity:1}], 2.5 + i * .18, .6); });
+    A(q(".opLead"), [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], 1.2, 1.1);
+    A(q(".opTitle"), [{clipPath:"inset(0 100% 0 0)"}, {clipPath:"inset(0 0% 0 0)"}], 2.4, 1.1, "cubic-bezier(.7,0,.2,1)");
+    A(q(".opTitle"), [{backgroundPosition:"100% 0"}, {backgroundPosition:"0% 0"}], 3.3, 1.4, "ease-in-out");   // 金の光が文字をすっと走る
+    qa(".opRule i").forEach(i => A(i, [{transform:"scaleX(0)"}, {transform:"scaleX(1)"}], 3.2, .9));
+    A(q(".opRule b"), [{opacity:0, letterSpacing:".6em"}, {opacity:1, letterSpacing:".3em"}], 3.4, .9);
+    A(q(".opSub"), [{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"none"}], 3.8, .9);
+    A(q(".opLogo"), [{opacity:0, transform:"translateY(-8px)"}, {opacity:1, transform:"none"}], 3.6, .9);
+    if (!reduce){   // 輪のまわりから、金の光の粒がゆっくり立ちのぼる（数を絞って軽く）
+      const mk = q(".opMark").getBoundingClientRect(), cx = mk.left + mk.width / 2, cy = mk.top + mk.height / 2;
+      for (let i = 0; i < (innerWidth < 700 ? 14 : 22); i++){
+        const m = document.createElement("i"); m.className = "opMote"; root.appendChild(m);
+        const a = Math.random() * Math.PI * 2, r = mk.width * (.42 + Math.random() * .2);
+        m.style.left = cx + Math.cos(a) * r + "px"; m.style.top = cy + Math.sin(a) * r + "px";
+        A(m, [{opacity:0, transform:"translateY(0) scale(.6)"}, {opacity:1, offset:.3}, {opacity:0, transform:`translate(${(Math.random() - .5) * 40}px,${-60 - Math.random() * 80}px) scale(1)`}], 1.4 + Math.random() * 2.6, 2.2 + Math.random() * 1.2, "ease-out");
+      }
+    }
+    setTimeout(close, reduce ? 3200 : 5600);
   }
-  function close(){   // 育った木が、そのまま本画面の木（絵）に変わる
+  function close(){   // 光の輪が大きく開いて、その向こうに本画面の木が現れる
     if (ended) return; ended = true;
-    const real = document.createElement("img"); real.className = "opReal"; real.src = CONFIG.IMAGES[STAGE]; real.alt = "";
-    root.appendChild(real);
-    root.querySelector(".flash").animate([{opacity:0}, {opacity:.8, offset:.35}, {opacity:0}], {duration:1400, easing:"ease-in-out"});
-    root.querySelector(".opCopy").animate([{opacity:1}, {opacity:0}], {duration:700, fill:"forwards"});
-    real.animate([{opacity:0, filter:"blur(8px) brightness(1.2)"}, {opacity:1, filter:"none"}], {duration:1400, delay:200, easing:"ease-out", fill:"forwards"});
-    setTimeout(() => finish(), 1300);                       // 本画面の木が下で描き始める
-    setTimeout(() => root.classList.add("hide"), 3600);     // 本画面の木が出そろってから、そっと消える
-    setTimeout(() => root.remove(), 5000);
+    finish();
+    const mk = q(".opMark").getBoundingClientRect(), far = Math.hypot(innerWidth, innerHeight);
+    root.style.setProperty("--cy", (mk.top + mk.height / 2) / innerHeight * 100 + "%");
+    const ok = CSS.supports && CSS.supports("mask", "radial-gradient(circle, transparent 1px, #000 2px)") && window.CSS && CSS.registerProperty !== undefined;
+    A(q(".opMark"), [{transform:"translate(-50%,-50%) scale(1)", opacity:1}, {transform:"translate(-50%,-50%) scale(7)", opacity:0}], 0, 1.3, "cubic-bezier(.6,0,.4,1)");
+    A(q(".opCopy"), [{opacity:1, transform:"none"}, {opacity:0, transform:"scale(1.06)"}], 0, .6);
+    A(q(".opLogo"), [{opacity:1}, {opacity:0}], 0, .6);
+    if (ok) root.animate([{"--hole":"0px"}, {"--hole":far + "px"}], {duration:1400, delay:150, easing:"cubic-bezier(.6,0,.3,1)", fill:"forwards"});
+    setTimeout(() => root.classList.add("hide"), ok ? 1300 : 300);
+    setTimeout(() => root.remove(), 2200);
   }
   root.addEventListener("click", close);
-  addEventListener("resize", () => { if (!ended) setup(); });
-  setup(); requestAnimationFrame(frame); timeline();
+  timeline();
   return {done};
 })();
 
@@ -3074,6 +2956,19 @@ const extras = (() => {
             {transform:`translate(${R(-40, 40)}px,${innerHeight * .5}px) rotate(${ang * .2}deg) scaleY(1)`, opacity:0}], {duration:R(2600, 3600), easing:"ease-in", fill:"both"});
         }
       }, OPEN + 80);
+      grandPlus(layer, OPEN);   // 盛大に：割れた瞬間から、金の後光・光の柱・きらめきの連発
+      // 紅白幕から、紅・白・金の吹き流しが次々に垂れて、風にそよぐ
+      const nF = mobile() ? 7 : 14, topF = Math.min(innerHeight * .14, 110) - 6;
+      for (let i = 0; i < nF; i++){
+        const f = document.createElement("i"); f.className = "fukinagashi";
+        const x = (i + .5) / nF * 100; if (Math.abs(x - 50) < 12) continue;   // まん中（札のあたり）は空ける
+        f.style.left = x + "%"; f.style.top = topF + "px"; f.style.height = innerHeight * R(.22, .38) + "px";
+        f.style.background = `linear-gradient(${pick(["#d22f27", "#ffffff", "#e9b949"])} 0 33%, ${pick(["#ffffff", "#e9b949", "#d22f27"])} 33% 66%, ${pick(["#e9b949", "#d22f27", "#ffffff"])} 66%)`;
+        layer.appendChild(f);
+        f.animate([{transform:"scaleY(0)"}, {transform:"scaleY(1.05)", offset:.7}, {transform:"scaleY(1)"}], {duration:800, delay:OPEN + 200 + i * 70, easing:"ease-out", fill:"both"});
+        f.animate([{rotate:"4deg"}, {rotate:"-4deg"}], {duration:R(1100, 1600), delay:OPEN + 900, direction:"alternate", iterations:6, easing:"ease-in-out"});
+        f.animate([{opacity:1}, {opacity:0}], {duration:600, delay:7200, fill:"forwards"});
+      }
     },
     // 3 枝が伸びる：金の花火と紙吹雪
     layer => {
@@ -3097,6 +2992,7 @@ const extras = (() => {
         </g>`;
       }
       const guard = a => `<line x1="${cx}" y1="${cy}" x2="${pt(a, r2 + 2).split(" ")[0]}" y2="${pt(a, r2 + 2).split(" ")[1]}" stroke="#6b3d18" stroke-width="5" stroke-linecap="round"/>`;
+      const makeFan = (x, y, w, delay, tilt) => {   // 扇を1本つくって開く（x,y,w を渡すと、その位置・大きさで）
       const fan = document.createElement("div"); fan.className = "fan";
       fan.innerHTML = `<svg viewBox="0 0 240 128"><defs>
           <linearGradient id="fanLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset="1" stop-color="#e9c25a"/></linearGradient>
@@ -3104,13 +3000,21 @@ const extras = (() => {
         <g class="pleats">${pleats}</g>
         <g class="guardL" data-rot="${(mid - A0).toFixed(1)}">${guard(A0)}</g><g class="guardR" data-rot="${(mid - A1).toFixed(1)}">${guard(A1)}</g>
         <circle cx="${cx}" cy="${cy}" r="5" fill="#3a2a14" stroke="#e9c25a" stroke-width="1.5"/></svg>`;
+      if (x !== undefined){ fan.style.left = x; fan.style.top = y; fan.style.width = w; fan.style.transform = `translateX(-50%) rotate(${tilt}deg)`; }
       layer.appendChild(fan);
-      fan.animate([{opacity:0}, {opacity:1, offset:.06}, {opacity:1, offset:.88}, {opacity:0}], {duration:8000, fill:"forwards"});
+      fan.animate([{opacity:0}, {opacity:1, offset:.06}, {opacity:1, offset:.88}, {opacity:0}], {duration:8000 - delay, delay, fill:"both"});
       // 閉じた扇から、骨が1本ずつ広がって開く
       fan.querySelectorAll("[data-rot]").forEach((g, i) => {
         g.style.transformOrigin = `${cx}px ${cy}px`; g.style.transformBox = "view-box";
-        g.animate([{transform:`rotate(${g.dataset.rot}deg)`}, {transform:"rotate(0deg)"}], {duration:1300, delay:400, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both"});
+        g.animate([{transform:`rotate(${g.dataset.rot}deg)`}, {transform:"rotate(0deg)"}], {duration:1300, delay:400 + delay, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both"});
       });
+      };
+      makeFan(undefined, 0, 0, 0, 0);
+      // 盛大に：左右にも小さな扇が開き、金の後光・光の柱・きらめき
+      const sw = mobile() ? "34vw" : "min(24vw,240px)", sy = mobile() ? "60%" : "50%";
+      makeFan(mobile() ? "20%" : "16%", sy, sw, 1100, -14);
+      makeFan(mobile() ? "80%" : "84%", sy, sw, 1300, 14);
+      grandPlus(layer, 900);
       for (let k = 0; k < (mobile() ? 40 : 70); k++){
         const f = document.createElement("span"); f.className = "petal"; f.textContent = pick(["❀", "✿"]);
         f.style.left = R(0, 100) + "%"; f.style.color = pick(["#d22f27", "#ffffff", "#f2b5b0"]); f.style.fontSize = R(14, 24) + "px"; layer.appendChild(f);
@@ -3201,6 +3105,28 @@ const extras = (() => {
         f.animate([{opacity:0}, {opacity:.55, offset:.15}, {opacity:0}], {duration:1200, fill:"forwards"}); }, 6700);
     },
   ];
+  /* お祝いをさらに盛大にする（明るさはそのまま）：金の後光・左右の光の柱・きらめきの連発・紙吹雪の第2波・下からの光の噴水 */
+  function grandPlus(layer, t0){
+    const mob = mobile(), END = 8000;
+    const rays = document.createElement("div"); rays.className = "grandRays soft"; layer.insertBefore(rays, layer.firstChild);
+    rays.animate([{transform:"translate(-50%,-50%) scale(.2) rotate(0deg)", opacity:0}, {transform:"translate(-50%,-50%) scale(1) rotate(40deg)", opacity:.75, offset:.2},
+      {transform:"translate(-50%,-50%) scale(1.06) rotate(150deg)", opacity:.75, offset:.82}, {transform:"translate(-50%,-50%) scale(1.25) rotate(190deg)", opacity:0}], {duration:END - t0, delay:t0, fill:"both"});
+    [.06, .94].forEach((x, i) => { const b = document.createElement("div"); b.className = "grandBeam"; b.style.left = x * 100 + "%"; layer.appendChild(b);
+      b.animate([{transform:`translateX(-50%) rotate(${i ? -18 : 18}deg)`, opacity:0}, {transform:`translateX(-50%) rotate(${i ? -6 : 6}deg)`, opacity:.8, offset:.3},
+        {transform:`translateX(-50%) rotate(${i ? -18 : 18}deg)`, opacity:.8, offset:.7}, {transform:`translateX(-50%) rotate(${i ? -6 : 6}deg)`, opacity:0}], {duration:3000, delay:t0 + 200, iterations:2, easing:"ease-in-out"}); });
+    for (let i = 0; i < (mob ? 6 : 10); i++) setTimeout(() => burst(R(.1, .9) * innerWidth, R(.2, .6) * innerHeight, mob ? 14 : 20, R(90, 150), ["✦", "✧", "●", "✦"]), t0 + 300 + i * 380);
+    setTimeout(() => confetti(layer), t0 + 1600);
+    [0, 1].forEach(side => setTimeout(() => {   // 画面の下の両すみから、金の光が噴き上がる
+      for (let k = 0; k < (mob ? 14 : 24); k++){
+        const f = document.createElement("span"); f.className = "spark"; f.textContent = pick(["✦", "✧", "●"]);
+        f.style.color = pick(["#f6c84a", "#fff3b0", "#ffffff", "#ff9fb8"]); f.style.left = (side ? innerWidth - 30 : 30) + "px"; f.style.top = innerHeight - 20 + "px";
+        f.style.fontSize = R(12, 22) + "px"; layer.appendChild(f);
+        const vx = (side ? -1 : 1) * R(.05, .35) * innerWidth, up = R(.45, .8) * innerHeight;
+        f.animate([{transform:"translate(-50%,-50%)", opacity:1}, {transform:`translate(calc(-50% + ${vx * .6}px),calc(-50% - ${up}px))`, opacity:1, offset:.55},
+          {transform:`translate(calc(-50% + ${vx}px),calc(-50% - ${up * .7}px))`, opacity:0}], {duration:R(1800, 2600), delay:k * 40, easing:"cubic-bezier(.2,.7,.4,1)", fill:"both"}).onfinish = () => f.remove();
+      }
+    }, t0 + 900 + side * 500));
+  }
   function confetti(layer){
     for (let i = 0; i < (mobile() ? 50 : 90); i++){
       const c = document.createElement("span"); c.className = "confetti";
@@ -3216,6 +3142,7 @@ const extras = (() => {
     logoEl.animate([{transform:"scale(1) rotate(0)"}, {transform:"scale(1.35) rotate(-8deg)", offset:.3},
       {transform:"scale(1.25) rotate(8deg)", offset:.6}, {transform:"scale(1) rotate(0)"}], {duration:1200, easing:"ease-in-out"});
     celebrate("祝 開教80周年", "これまでの歩みに、心からの感謝をこめて", "anniv", {cast:false});
+    document.body.classList.add("annivOn"); setTimeout(() => document.body.classList.remove("annivOn"), 9000);   // お祝いの間は、言葉のカードを隠して見やすく
     const layer = document.getElementById("celebrate");
     // 紅白幕が上から下りてくる（全段階共通）
     const k = document.createElement("div"); k.className = "kohaku";
@@ -3245,7 +3172,7 @@ const extras = (() => {
     document.getElementById("noteTitle").textContent = ti ? `${ti[2]} ${ti[1]}` : "わたしの感謝ノート";
     const icons = document.getElementById("noteIcons"); icons.textContent = "";
     const marksRow = ["🌱", "🌿", "🍃", "🌸", "✨"];
-    for (let k = 0; k < Math.min(n, 30); k++){ const s = document.createElement("span"); s.textContent = marksRow[k % 5]; icons.appendChild(s); }
+    void marksRow;   // 投稿の数は「感謝の投稿スタンプ」のカードで見せる
     if (!n){
       const e = document.createElement("div"); e.className = "noteEmpty";
       e.textContent = "まだ感謝の言葉はありません。最初のひとことを届けてみましょう。";
@@ -3276,8 +3203,12 @@ const extras = (() => {
     5:["5回目の感謝", "🌸 「花咲く人」になりました"], 10:["10回目の感謝", "✨ 「実りの人」になりました"]};
   function afterPost(){
     const n = myPosts().length;
-    const ms = MILESTONES[n] || (n > 10 && n % 10 === 0 ? [`${n}回目の感謝`, "いつも感謝をありがとう！"] : null);
-    if (ms){ setTimeout(() => celebrate("✦ " + ms[0] + " ✦", ms[1] + "　ノートで見返せます"), 5200); return; }
+    setTimeout(() => stampPop("post", n), 1400);   // 投稿スタンプ（何回目か・次の記念まであと何回か）
+    const ms = MILESTONES[n] || (isMs(POST_MS, n) ? [`${n}回目の感謝`, "いつも感謝をありがとう！"] : null);
+    if (ms){
+      setTimeout(() => bigStamp("post", n), 3800);   // 節目：大きな記念スタンプ → お祝い
+      setTimeout(() => celebrate("✦ " + ms[0] + " ✦", ms[1] + "　ノートで見返せます"), 8200); return;
+    }
     if (tick(1)){ setTimeout(secret, 5200); return; }   // ときどき、ひみつのお祝い
     setTimeout(() => {
       const MARK = ["光の粒", "光の玉", "光る葉", "つぼみ", "赤い実"][curStage] || "しるし";   // 投稿のお礼にも、いまの「しるし」の姿を入れる
@@ -3353,40 +3284,95 @@ const extras = (() => {
     a.onfinish = () => c.remove();
   }
 
-  /* ---------- 来訪スタンプ（来た日ごとに1つ。この端末に保存） ---------- */
-  const STAMP_ICONS = ["🌱", "🌿", "🍃", "🌸", "✨"];
+  /* ---------- スタンプ：おとずれ（👣 来た日ごとに1つ）と、感謝の投稿（💌 投稿ごとに1つ）。この端末に保存 ---------- */
+  const VISIT_ICON = "👣", POST_ICON = "💌";
+  const VISIT_MS = [3, 7, 14, 30, 50, 100, 200, 365], POST_MS = [1, 3, 5, 10, 20, 30, 50, 100];
+  const nextMs = (ms, n) => ms.find(m => m > n) || (Math.floor(n / 100) + 1) * 100;
+  const isMs = (ms, n) => ms.includes(n) || (n > ms[ms.length - 1] && n % 100 === 0);
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function visits(){ try { return JSON.parse(localStorage.getItem("kanshaVisits") || "[]"); } catch(e){ return []; } }
   const VISIT_LINES = {3:["kame2", "3日目のおとずれ、うれしいな！"], 7:["chizuru1", "7日も来てくれたんだね、ありがとう！"],
-    14:["kiji2", "14日目だね。いつも感謝の心を大切にしているね"], 30:["kame3", "30日目！ずっと見守ってくれてありがとう！"]};
+    14:["kiji2", "14日目だね。いつも感謝の心を大切にしているね"], 30:["kame3", "30日目！ずっと見守ってくれてありがとう！"],
+    50:["sakura2", "ワン！50日目だよ。いつもありがとう！"], 100:["chizuru1", "100日目！あなたの感謝で、木も大よろこびだよ"]};
+  // 小さなスタンプのお知らせ（ノートのボタンのそば）
+  function stampPop(kind, n){
+    const ms = kind === "post" ? POST_MS : VISIT_MS, nx = nextMs(ms, n), unit = kind === "post" ? "回" : "日";
+    const btn = document.getElementById("noteBtn").getBoundingClientRect();
+    const pop = document.createElement("div"); pop.className = "stampPop " + kind;
+    pop.innerHTML = `<span class="st"></span><span class="tx"></span>`;
+    pop.querySelector(".st").textContent = kind === "post" ? POST_ICON : VISIT_ICON;
+    const tx = pop.querySelector(".tx");
+    tx.textContent = kind === "post" ? `感謝の投稿スタンプ（${n}回目）` : `今日のおとずれスタンプ（${n}日目）`;
+    const sm = document.createElement("small"); sm.textContent = isMs(ms, n) ? `🎉 ${n}${unit}目の記念スタンプ！` : `あと${nx - n}${unit}で ${nx}${unit}目の記念スタンプ`;
+    tx.appendChild(sm);
+    document.body.appendChild(pop);
+    const left = Math.max(10, Math.min(innerWidth - pop.offsetWidth - 10, btn.left)), top = mobile() ? btn.bottom + 10 : btn.top - pop.offsetHeight - 12;
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+    pop.animate([{opacity:0, transform:"scale(.6)"}, {opacity:1, transform:"scale(1.08)", offset:.1}, {opacity:1, transform:"scale(1)", offset:.16},
+      {opacity:1, offset:.85}, {opacity:0, transform:"translateY(-8px)"}], {duration:4600, fill:"forwards"}).onfinish = () => pop.remove();
+  }
+  // 節目に届いたときの特別な演出：大きな記念スタンプが「ポン」と押され、光の輪ときらめき、最後はノートへ飛んでいく
+  function bigStamp(kind, n){
+    const unit = kind === "post" ? "回目" : "日目";
+    const el = document.createElement("div"); el.className = "bigStamp " + kind;
+    el.innerHTML = `<div class="disc"><span class="ic"></span><span class="num"></span></div><div class="rib"></div>`;
+    el.querySelector(".ic").textContent = kind === "post" ? POST_ICON : VISIT_ICON;
+    el.querySelector(".num").textContent = n + unit;
+    el.querySelector(".rib").textContent = kind === "post" ? "感謝の投稿 記念スタンプ" : "おとずれ 記念スタンプ";
+    document.body.appendChild(el);
+    const btn = document.getElementById("noteBtn").getBoundingClientRect(), r = el.getBoundingClientRect();
+    const cx = innerWidth / 2, cy = r.top + r.height * .42;
+    const dx = btn.left + btn.width / 2 - cx, dy = btn.top + btn.height / 2 - (r.top + r.height / 2);
+    el.animate([
+      {transform:"translate(-50%,-50%) scale(2.6) rotate(-24deg)", opacity:0},
+      {transform:"translate(-50%,-50%) scale(.9) rotate(-8deg)", opacity:1, offset:.12},
+      {transform:"translate(-50%,-50%) scale(1.04) rotate(-6deg)", opacity:1, offset:.17},
+      {transform:"translate(-50%,-50%) scale(1) rotate(-6deg)", opacity:1, offset:.75},
+      {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.15) rotate(0deg)`, opacity:.2}
+    ], {duration:4200, easing:"ease-out", fill:"forwards"}).onfinish = () => el.remove();
+    setTimeout(() => {   // 押された瞬間：光の輪が広がり、きらめきがはじける
+      [0, 160, 320].forEach((d, i) => {
+        const w = document.createElement("div"); w.className = "stampWave"; w.style.left = cx + "px"; w.style.top = cy + "px"; document.body.appendChild(w);
+        const size = Math.min(innerWidth, innerHeight) * (.5 + i * .18);
+        w.animate([{width:"60px", height:"60px", opacity:1}, {width:size + "px", height:size + "px", opacity:0}], {duration:900, delay:d, easing:"ease-out", fill:"both"}).onfinish = () => w.remove();
+      });
+      burst(cx, cy, mobile() ? 18 : 26, 150, kind === "post" ? ["♡", "✦", "❀", "✧"] : ["✦", "✧", "●", "♪"]);
+      setTimeout(() => burst(cx, cy, 14, 220, ["✦", "✧"]), 260);
+      const n2 = document.getElementById("noteBtn");
+      setTimeout(() => n2.animate([{transform:"scale(1)"}, {transform:"scale(1.18)"}, {transform:"scale(1)"}], {duration:500}), 3600);
+    }, 520);
+  }
   function visit(){
     const list = visits(), today = dayKey(new Date());
     if (list.includes(today)) return null;
     list.push(today);
     try { localStorage.setItem("kanshaVisits", JSON.stringify(list.slice(-400))); } catch(e){}
-    // 今日のスタンプが押される（ノートのボタンのそばに）
-    const btn = document.getElementById("noteBtn").getBoundingClientRect();
-    const pop = document.createElement("div"); pop.className = "stampPop";
-    pop.innerHTML = `<span class="st"></span><span class="tx"></span>`;
-    pop.querySelector(".st").textContent = STAMP_ICONS[curStage] || "🌱";
-    pop.querySelector(".tx").textContent = "今日のおとずれスタンプ";
-    document.body.appendChild(pop);
-    const left = Math.max(10, Math.min(innerWidth - pop.offsetWidth - 10, btn.left)), top = mobile() ? btn.bottom + 10 : btn.top - pop.offsetHeight - 12;
-    pop.style.left = left + "px"; pop.style.top = top + "px";
-    pop.animate([{opacity:0, transform:"scale(.6)"}, {opacity:1, transform:"scale(1.08)", offset:.1}, {opacity:1, transform:"scale(1)", offset:.16},
-      {opacity:1, offset:.85}, {opacity:0, transform:"translateY(-8px)"}], {duration:4200, fill:"forwards"}).onfinish = () => pop.remove();
-    return VISIT_LINES[list.length] || null;
+    const n = list.length;
+    stampPop("visit", n);
+    if (isMs(VISIT_MS, n)) setTimeout(() => bigStamp("visit", n), 2600);   // 節目：大きな記念スタンプ
+    return VISIT_LINES[n] || (isMs(VISIT_MS, n) ? ["kame3", `${n}日目！いつも来てくれてありがとう！`] : null);
+  }
+  // スタンプカード：たまったスタンプと、次の記念までの空きマス（記念のマスは金のふちと番号）
+  function fillGrid(box, kind, n, todayLast){
+    const ms = kind === "post" ? POST_MS : VISIT_MS, icon = kind === "post" ? POST_ICON : VISIT_ICON;
+    box.innerHTML = "";
+    const nx = nextMs(ms, n), from = Math.max(1, n - 24);   // 多くなったら、最近の分だけを並べる
+    for (let k = from; k <= nx; k++){
+      const s = document.createElement("span"), m = isMs(ms, k);
+      s.className = "st" + (k > n ? " empty" : "") + (m ? " ms" : "") + (todayLast && k === n ? " today" : "");
+      s.textContent = k <= n ? (m ? "🏅" : icon) : (m ? k : "");
+      if (m){ const b = document.createElement("b"); b.className = "msN"; b.textContent = k; s.appendChild(b); }
+      box.appendChild(s);
+    }
+    return nx;
   }
   function renderStamps(){
-    const box = document.getElementById("stamps"); box.innerHTML = "";
-    const list = visits(), today = dayKey(new Date()), shown = list.slice(-28);
-    shown.forEach((d, i) => {
-      const s = document.createElement("span"); s.className = "st" + (d === today ? " today" : "");
-      s.textContent = STAMP_ICONS[(list.length - shown.length + i) % 5]; s.title = d.replace(/-/g, "/");
-      box.appendChild(s);
-    });
-    const next = [3, 7, 14, 30].find(n => n > list.length);   // 次の節目まで空の丸を並べる
-    if (next) for (let k = list.length; k < Math.min(next, list.length + 7); k++){ const s = document.createElement("span"); s.className = "st empty"; box.appendChild(s); }
+    const v = visits().length, p = myPosts().length;
+    const today = visits().includes(dayKey(new Date()));
+    const nv = fillGrid(document.getElementById("stamps"), "visit", v, today);
+    const np = fillGrid(document.getElementById("postStamps"), "post", p, false);
+    document.getElementById("visitInfo").textContent = `${v}日 ／ ${nv}日目の記念まで あと${nv - v}日`;
+    document.getElementById("postInfo").textContent = `${p}回 ／ ${np}回目の記念まで あと${np - p}回`;
   }
 
   /* ---------- あなたの感謝が実りました（自分の投稿が承認されたあと、1回だけ） ---------- */
@@ -3431,14 +3417,35 @@ const extras = (() => {
 
   /* ---------- サイトを開いたときの順番 ---------- */
   /* ---------- はじめての案内：キャラクターが「感謝の木」の主旨を説明 ---------- */
-  const INTRO = [
-    ["tree", "感謝の木", "ようこそ。ぼくが「感謝の木」だよ。<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所なんだ。"],
-    ["tree", "感謝の木", "みんなの感謝の言葉が届くたびに、ぼくは少しずつ育っていくよ。<br>みんなの感謝で、大きな木にしてね。"],
-    ["chizuru", "知鶴", "わたしたちは、感謝の木を見守る仲間だよ。<br>木のまわりの「しるし」にふれると、届いた感謝の言葉が読めるよ。"],
-    ["kame", "亀吉", "木の顔にふれると、感謝の木がお話ししてくれるよ。<br>ぼくたちにも、ふれてみてね。"],
-    ["kiji", "キジえもん", "けーん！ぼくたちも、木といっしょに大きくなっていくよ。<br>木が育つたびに、会いに来てね。"],
-    ["sakura", "さくら", "ワン！あなたも、いただいた感謝を投稿して、木を育ててね。<br>右上のロゴにもふれてみてね！"],
+  /* 最初の説明：いまの木の育ち具合に合わせて、木の言葉と仲間の姿（成長した絵）が変わる */
+  const INTRO_TREE = [
+    ["ようこそ。ぼくは、生まれたばかりの「感謝の木」の芽だよ。<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所なんだ。",
+     "みんなの感謝の言葉が届くたびに、ぼくは少しずつ育っていくよ。<br>どんな木になるか、楽しみにしていてね。"],
+    ["ようこそ。ぼくが「感謝の木」だよ。みんなの感謝で、葉っぱが出てきたんだ。<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所なんだ。",
+     "感謝の言葉が届くたびに、枝がのびて葉がふえていくよ。<br>もっと大きく育ててね。"],
+    ["ようこそ。ぼくが「感謝の木」だよ。みんなの感謝で、枝いっぱいに葉が広がったよ。<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所なんだ。",
+     "感謝の言葉が届くたびに、ぼくはもっと育っていくよ。<br>これからも、感謝の言葉を届けてね。"],
+    ["ようこそ。ぼくが「感謝の木」だよ。みんなの感謝で、葉がこんなにしげったよ。<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所なんだ。",
+     "感謝の言葉が届くたびに、花が咲いていくよ。<br>実りのときまで、あと少し。"],
+    ["ようこそ。ぼくが「感謝の木」だよ。みんなの感謝が、たくさんの実になったよ。<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所なんだ。",
+     "ひとつひとつの実は、みんなの感謝の言葉なんだ。<br>これからも、感謝の言葉を届けてね。"],
   ];
+  const INTRO_CHIZURU = ["わたしたちも、まだ生まれたばかり。木といっしょに大きくなっていくよ。<br>木のまわりの「しるし」にふれると、届いた感謝の言葉が読めるよ。",
+    "わたしたちは、感謝の木を見守る仲間だよ。<br>木のまわりの「しるし」にふれると、届いた感謝の言葉が読めるよ。"];
+  const INTRO_KIJI = ["けーん！ぼくたちも、木といっしょに大きくなっていくよ。<br>木が育つたびに、会いに来てね。",
+    "けーん！ぼくたち、すっかり大きくなったよ。<br>木も実りのときをむかえたね。"];
+  let INTRO = [];
+  function buildIntro(){
+    const st = Math.max(0, Math.min(4, curStage));
+    INTRO = [
+      ["tree", "感謝の木", INTRO_TREE[st][0]],
+      ["tree", "感謝の木", INTRO_TREE[st][1]],
+      ["chizuru1", "知鶴", INTRO_CHIZURU[st === 0 ? 0 : 1]],
+      ["kame1", "亀吉", "木の顔にふれると、感謝の木がお話ししてくれるよ。<br>ぼくたちにも、ふれてみてね。"],
+      ["kiji1", "キジえもん", INTRO_KIJI[st === 4 ? 1 : 0]],
+      ["sakura1", "さくら", "ワン！あなたも、いただいた感謝を投稿して、木を育ててね。<br>右上のロゴにもふれてみてね！"],
+    ];
+  }
   const intro = document.getElementById("intro");
   let introPage = 0, introDone = null;
   function introShow(){
@@ -3460,7 +3467,7 @@ const extras = (() => {
       tv.classList.remove("hop"); void tv.offsetWidth; tv.classList.add("hop");
     } else {
       tv.hidden = true; im.hidden = false;
-      im.src = "images/chars/intro/" + img + ".png"; im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop");
+      im.src = charSrc(img); im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop");   // いまの段階の、成長した姿
     }
     document.getElementById("introSay").innerHTML = `<b>${who}</b>${text}`;
     document.getElementById("introDots").innerHTML = INTRO.map((_, i) => `<i class="${i === introPage ? "on" : ""}"></i>`).join("");
@@ -3474,7 +3481,7 @@ const extras = (() => {
     if (post) setTimeout(() => document.getElementById("openForm").click(), 300);
     if (introDone){ const f = introDone; introDone = null; f(); }
   }
-  function openIntro(){ introPage = 0; introShow(); intro.classList.add("open"); }
+  function openIntro(){ buildIntro(); introPage = 0; introShow(); intro.classList.add("open"); }
   document.getElementById("introNext").onclick = () => { if (introPage < INTRO.length - 1){ introPage++; introShow(); } else introClose(true); };
   document.getElementById("introSkip").onclick = () => introClose(false);
   intro.addEventListener("click", e => { if (e.target === intro) introClose(false); });
@@ -3534,7 +3541,7 @@ const extras = (() => {
 
   return {
     onArrive, checkFruits, renderStamps, openIntro,
-    _secret: () => secret(), _anniv: () => anniversary(),   // 確認用
+    _secret: () => secret(), _anniv: () => anniversary(), _stamp: (k, n) => bigStamp(k, n),   // 確認用
     startTips,
     tick(){},          // キャラクターにふれたときは数えない
     fromMark(){ try { localStorage.setItem("kanshaTapped", "1"); } catch(e){} endTap(); },   // 言葉を読んだら「ふれてみてね」はもう出さない（ひみつの回数には数えない）
