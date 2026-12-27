@@ -108,14 +108,21 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
 
 #treeFace{position:absolute;left:0;top:0;width:40px;transform:translate(-50%,-50%);opacity:0;transition:opacity 1.6s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #treeFace.on{opacity:1}
-#treeFace svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 2px rgba(255,250,225,.55))}
-#treeFace .eye ellipse{fill:#3a2414}#treeFace .hl{fill:#fff}
-#treeFace .cheek ellipse{fill:#ff8f9e;opacity:.55}
-#treeFace .joy path,#treeFace .calm{fill:none;stroke:#3a2414;stroke-width:5;stroke-linecap:round}
-#treeFace .big{fill:#8a2f2a;stroke:#3a2414;stroke-width:3.5;stroke-linejoin:round}
-#treeFace .joy,#treeFace .big{display:none}
+/* 幹に彫られたように見せる：暗い部分は下の木の絵と掛け合わせ（multiply）、光る部分だけ別に重ねる */
+#treeFace svg{display:block;width:100%;height:auto;overflow:visible}
+#treeFace .feat{mix-blend-mode:multiply;opacity:.92}
+#treeFace .lite{position:absolute;left:0;top:0}
+#treeFace .eye ellipse,#introTree .eye ellipse{fill:url(#tfHole)}
+#treeFace .cheek ellipse,#introTree .cheek ellipse{fill:url(#tfCheek)}
+#treeFace .brow path,#introTree .brow path{fill:none;stroke:#5a3a20;stroke-width:2.2;stroke-linecap:round;opacity:.55}
+#treeFace .joy path,#treeFace .calm,#introTree .joy path,#introTree .calm{fill:none;stroke:#26160a;stroke-width:4.4;stroke-linecap:round}
+#treeFace .big,#introTree .big{fill:#3a1c10;stroke:#26160a;stroke-width:3;stroke-linejoin:round}
+#treeFace .hl,#introTree .hl{fill:#fff6dc;opacity:.75}
+#treeFace .rim path,#introTree .rim path{fill:none;stroke:#ffe9c0;stroke-width:1.6;stroke-linecap:round;opacity:.28}
+#treeFace .joy,#treeFace .big,#introTree .joy,#introTree .big{display:none}
 #treeFace.happy .joy,#treeFace.happy .big{display:inline}#treeFace.happy .open,#treeFace.happy .calm{display:none}
-#treeFace.happy .cheek ellipse{opacity:.8}
+body.s1 #treeFace .feat,body.s2 #treeFace .feat{opacity:.8}
+body.s1 #treeFace .brow,body.s2 #treeFace .brow,body.s1 #treeFace .rim,body.s2 #treeFace .rim{display:none}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- 感謝の言葉 ---------- */
@@ -288,6 +295,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .introCard{width:min(500px,100%)}
 .introStage{display:flex;align-items:flex-end;gap:14px;min-height:170px}
 .introStage img{width:min(30vw,130px);flex:none;filter:drop-shadow(0 6px 8px rgba(40,55,25,.2))}
+#introTree{width:min(30vw,140px);aspect-ratio:1;flex:none;border-radius:50%;background-repeat:no-repeat;position:relative;overflow:hidden;
+  box-shadow:0 0 0 4px #fff,0 0 0 6px #cfe0b4,0 8px 16px rgba(40,55,25,.2);isolation:isolate}
+#introTree[hidden]{display:none}
+#introTree .introFace{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#introTree .introFace svg{display:block;width:100%;height:auto}
+#introTree .introFace .feat{mix-blend-mode:multiply;opacity:.92}
+#introTree .introFace .lite{position:absolute;left:0;top:0}
+#introTree.hop{animation:introHop .5s ease}
 .introStage img.hop{animation:introHop .5s ease}
 @keyframes introHop{40%{transform:translateY(-14px)}}
 .introSay{position:relative;flex:1;background:#fff;border:2px solid #cfe0b4;border-radius:18px;padding:16px 16px;margin-bottom:34px;
@@ -298,6 +313,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (max-width:640px){
   .introStage{flex-direction:column;align-items:center;gap:12px;min-height:0}
   .introStage img{width:96px}
+  #introTree{width:120px}
   .introSay{width:100%;margin-bottom:0;min-height:7em}
   .introSay::before{left:50%;top:-12px;bottom:auto;transform:translateX(-50%);border:10px solid transparent;border-bottom-color:#cfe0b4;border-top:0}
 }
@@ -543,12 +559,18 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <div class="treeInner">
       <img class="tree" id="treeA" alt="">
       <img class="tree" id="treeB" alt="">
-      <div id="treeFace" role="button" aria-label="感謝の木"><svg viewBox="0 0 100 72" aria-hidden="true">
-        <g class="cheek"><ellipse cx="17" cy="44" rx="10" ry="6"/><ellipse cx="83" cy="44" rx="10" ry="6"/></g>
-        <g class="eyes open"><g class="eye" style="transform-origin:28px 30px"><ellipse cx="28" cy="30" rx="8.5" ry="11"/><circle class="hl" cx="31" cy="25" r="3.2"/></g><g class="eye" style="transform-origin:72px 30px"><ellipse cx="72" cy="30" rx="8.5" ry="11"/><circle class="hl" cx="75" cy="25" r="3.2"/></g></g>
-        <g class="eyes joy"><path d="M18 32 Q28 18 38 32"/><path d="M62 32 Q72 18 82 32"/></g>
-        <path class="mouth calm" d="M38 52 Q50 62 62 52"/>
-        <path class="mouth big" d="M36 49 Q50 49 64 49 Q62 66 50 66 Q38 66 36 49 Z"/>
+      <div id="treeFace" role="button" aria-label="感謝の木"><svg class="feat" viewBox="0 0 100 72" aria-hidden="true">
+        <defs><radialGradient id="tfHole" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1c1007"/><stop offset=".7" stop-color="#2e1c0e"/><stop offset="1" stop-color="#5a3a20" stop-opacity="0"/></radialGradient>
+          <radialGradient id="tfCheek"><stop offset="0" stop-color="#d9826a" stop-opacity=".55"/><stop offset="1" stop-color="#d9826a" stop-opacity="0"/></radialGradient></defs>
+        <g class="cheek"><ellipse cx="15" cy="46" rx="13" ry="8"/><ellipse cx="85" cy="46" rx="13" ry="8"/></g>
+        <g class="brow"><path d="M17 15 Q28 9 39 14"/><path d="M61 14 Q72 9 83 15"/></g>
+        <g class="eyes open"><g class="eye" style="transform-origin:28px 31px"><ellipse cx="28" cy="31" rx="9.5" ry="12"/></g><g class="eye" style="transform-origin:72px 31px"><ellipse cx="72" cy="31" rx="9.5" ry="12"/></g></g>
+        <g class="eyes joy"><path d="M18 33 Q28 20 38 33"/><path d="M62 33 Q72 20 82 33"/></g>
+        <path class="mouth calm" d="M37 53 Q50 63 63 53"/>
+        <path class="mouth big" d="M36 50 Q50 52 64 50 Q61 67 50 67 Q39 67 36 50 Z"/>
+      </svg><svg class="lite" viewBox="0 0 100 72" aria-hidden="true">
+        <g class="eyes open"><circle class="hl" cx="31" cy="26" r="2.6"/><circle class="hl" cx="75" cy="26" r="2.6"/></g>
+        <g class="rim"><path d="M19 44 Q28 46 37 44"/><path d="M63 44 Q72 46 81 44"/><path d="M39 57 Q50 65 61 57"/></g>
       </svg></div>
       <div class="layer" id="clouds"></div>
       <div class="layer" id="dawn"></div>
@@ -588,7 +610,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <p class="lead">教祖様・教母様からいただいたご恩やお導きへの感謝を、お寄せください。<br>皆さまの感謝の言葉が、感謝の木を育てていきます。</p>
     <p class="note">※この木は開教80周年を記念した木です。投稿文に「80周年」などの言葉を入れる必要はありません。</p>
     <label for="fName">お名前（ひらがな・カタカナで／省略可）</label>
-    <input id="fName" maxlength="20" placeholder="例：たなか みどり">
+    <p class="exOne">例：たなか みどり</p>
+    <input id="fName" maxlength="20" placeholder="ここにお名前を入力してください">
     <p class="note" id="iniNote">※お名前は、ひらがなかカタカナで入力してください。姓と名の間を空けると、イニシャル（例：TM）になります。</p>
     <p class="iniShow" id="iniShow" hidden>サイトでの表示：<b id="iniVal"></b></p>
     <label for="fArea">地区・支部（任意）</label>
@@ -602,7 +625,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     </select>
     <p class="note">※お名前と地区・支部名は、サイトには直接表示されません。</p>
     <label for="fMsg">感謝の言葉</label>
-    <p class="exOne">例：御神光を賜り、家族が平穏無事に暮らせています</p>
+    <p class="exOne">例：毎日の暮らしの中で、いつも守られていることを感じます</p>
     <textarea id="fMsg" maxlength="400" required placeholder="ここに感謝の言葉を入力してください"></textarea>
     <div class="count"><span id="cnt">0</span> / 400</div>
     <div class="exBox">
@@ -666,7 +689,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 
 <div id="intro" role="dialog" aria-modal="true" aria-label="感謝の木について">
   <div class="card introCard">
-    <div class="introStage"><img id="introImg" alt=""><div class="introSay" id="introSay"></div></div>
+    <div class="introStage"><div id="introTree" hidden><div class="introFace"></div></div><img id="introImg" alt=""><div class="introSay" id="introSay"></div></div>
     <div class="introDots" id="introDots"></div>
     <div class="actions"><button type="button" class="btnGhost" id="introSkip">とじる</button><button type="button" class="btnMain" id="introNext">つぎへ</button></div>
   </div>
@@ -715,7 +738,7 @@ const CONFIG = {
 
   MAX_CHARS: 60,        // 1つの言葉として表示する最大文字数（超えたら「…」）
   MAX_ON_SCREEN: 8,     // 同時に表示する言葉の数（スマホは5）
-  SHOW_MS: 7000,        // 1つの言葉を表示しておく時間
+  SHOW_MS: 11000,        // 1つの言葉を表示しておく時間
   INTERVAL_MS: 1000,    // 次の言葉を出すまでの間隔
   REFRESH_MIN: 5,       // 承認済み一覧を読み直す間隔（分）
 };
@@ -1390,7 +1413,7 @@ const treeFace = window.treeFace = (() => {
   }
   function happy(ms){
     el.classList.add("happy"); clearTimeout(joyT);
-    el.animate([{transform:"translate(-50%,-50%) scale(1)"}, {transform:"translate(-50%,-56%) scale(1.12)", offset:.3}, {transform:"translate(-50%,-50%) scale(1)"}], {duration:700, easing:"ease-out"});
+    el.animate([{transform:"translate(-50%,-50%) scale(1)"}, {transform:"translate(-50%,-50%) scale(1.05)", offset:.3}, {transform:"translate(-50%,-50%) scale(1)"}], {duration:600, easing:"ease-out"});
     joyT = setTimeout(() => el.classList.remove("happy"), ms || 2200);
   }
   function talk(){
@@ -1409,7 +1432,7 @@ const treeFace = window.treeFace = (() => {
   addEventListener("resize", () => requestAnimationFrame(place));
   setTimeout(blink, 2000);
   requestAnimationFrame(place); ["treeA", "treeB"].forEach(id => document.getElementById(id).addEventListener("load", place));
-  return {place, happy};
+  return {place, happy, AT};
 })();
 
 const CAST = [
@@ -3378,8 +3401,10 @@ const extras = (() => {
   /* ---------- サイトを開いたときの順番 ---------- */
   /* ---------- はじめての案内：キャラクターが「感謝の木」の主旨を説明 ---------- */
   const INTRO = [
-    ["chizuru", "知鶴", "ようこそ「感謝の木」へ！<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所だよ。"],
-    ["kame", "亀吉", "みんなの感謝が集まるほど、この木はすくすく育っていくんだ。<br>木のまわりの「しるし」にふれると、届いた感謝の言葉が読めるよ。"],
+    ["tree", "感謝の木", "ようこそ。ぼくが「感謝の木」だよ。<br>ここは、教祖様・教母様からいただいたご恩への感謝を、みんなで言葉にして届ける場所なんだ。"],
+    ["tree", "感謝の木", "みんなの感謝の言葉が届くたびに、ぼくは少しずつ育っていくよ。<br>みんなの感謝で、大きな木にしてね。"],
+    ["chizuru", "知鶴", "わたしたちは、感謝の木を見守る仲間だよ。<br>木のまわりの「しるし」にふれると、届いた感謝の言葉が読めるよ。"],
+    ["kame", "亀吉", "木の顔にふれると、感謝の木がお話ししてくれるよ。<br>ぼくたちにも、ふれてみてね。"],
     ["kiji", "キジえもん", "けーん！ぼくたちも、木といっしょに大きくなっていくよ。<br>木が育つたびに、会いに来てね。"],
     ["sakura", "さくら", "ワン！あなたも、いただいた感謝を投稿して、木を育ててね。<br>右上のロゴにもふれてみてね！"],
   ];
@@ -3387,7 +3412,20 @@ const extras = (() => {
   let introPage = 0, introDone = null;
   function introShow(){
     const [img, who, text] = INTRO[introPage], im = document.getElementById("introImg");
-    im.src = "images/chars/intro/" + img + ".png"; im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop");
+    const tv = document.getElementById("introTree");
+    if (img === "tree"){   // 感謝の木：いまの木の絵を切り抜いて、顔を重ねて見せる
+      im.hidden = true; tv.hidden = false;
+      const a = treeFace.AT[Math.max(0, Math.min(4, curStage))], S = tv.offsetWidth || 140, fw = S * .34, k = fw / (a[2] * IMG_SIZE.w);
+      const src = (document.querySelector("img.tree.on") || document.getElementById("treeA")).src;
+      tv.style.backgroundImage = `url("${src}")`; tv.style.backgroundSize = IMG_SIZE.w * k + "px auto";
+      tv.style.backgroundPosition = `${S / 2 - a[0] * IMG_SIZE.w * k}px ${S * .5 - a[1] * IMG_SIZE.h * k}px`;
+      const f = tv.querySelector(".introFace"); f.style.width = fw + "px";
+      if (!f.childElementCount) document.querySelectorAll("#treeFace svg").forEach(sv => f.appendChild(sv.cloneNode(true)));
+      tv.classList.remove("hop"); void tv.offsetWidth; tv.classList.add("hop");
+    } else {
+      tv.hidden = true; im.hidden = false;
+      im.src = "images/chars/intro/" + img + ".png"; im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop");
+    }
     document.getElementById("introSay").innerHTML = `<b>${who}</b>${text}`;
     document.getElementById("introDots").innerHTML = INTRO.map((_, i) => `<i class="${i === introPage ? "on" : ""}"></i>`).join("");
     const last = introPage === INTRO.length - 1;
