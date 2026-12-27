@@ -255,13 +255,21 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 .opMark .ring{fill:none;stroke:#c9a23c;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
 .opMark .ring2{fill:none;stroke:rgba(201,162,60,.45);stroke-width:.8;stroke-dasharray:1;stroke-dashoffset:1}
 .opMark .dot{fill:#e2b33c;opacity:0}
-.opMark .stem{fill:none;stroke:#5f8f3a;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.opMark .stem{fill:none;stroke:#5f8f3a;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
 .opMark .leaf{fill:#8cc152;stroke:#5f8f3a;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}
 .opCopy{position:absolute;left:0;right:0;top:calc(var(--cy,38%) + min(24vw,145px) + 14px);text-align:center;color:#2f4a2c;font-family:var(--serif);pointer-events:none}
 .opLead{font-size:clamp(12px,1.7vw,16px);letter-spacing:.42em;text-indent:.42em;color:#6d7d5c;opacity:0}
-.opTitle{margin-top:10px;font-size:clamp(40px,7vw,78px);font-weight:600;letter-spacing:.36em;text-indent:.36em;line-height:1.15;
-  clip-path:inset(0 100% 0 0);background:linear-gradient(100deg,#2f4a2c 0 40%,#b8892a 50%,#2f4a2c 60% 100%);background-size:250% 100%;background-position:100% 0;
+.opTitle{margin-top:10px;font-size:clamp(40px,7vw,78px);font-weight:600;letter-spacing:.36em;text-indent:.36em;line-height:1.15;overflow:hidden;padding:.06em 0}
+.opTitle span{display:inline-block;transform:translateY(110%);
+  background:linear-gradient(100deg,#2f4a2c 0 40%,#c9962a 50%,#2f4a2c 60% 100%);background-size:300% 100%;background-position:100% 0;
   -webkit-background-clip:text;background-clip:text;color:transparent}
+.opEn{margin-top:8px;font:500 clamp(10px,1.3vw,13px)/1 var(--sans);letter-spacing:.6em;text-indent:.6em;color:#b8922f;opacity:0}
+.opBeam{position:absolute;left:50%;top:0;width:2px;height:var(--cy,38%);transform:translateX(-50%) scaleY(0);transform-origin:50% 0;
+  background:linear-gradient(rgba(226,179,60,0),#e2b33c 70%,#fff6cf);box-shadow:0 0 12px 2px rgba(240,200,90,.55)}
+.opWave{position:absolute;left:50%;top:var(--cy,38%);width:min(48vw,290px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(226,179,60,.8);
+  transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.opMark .ticks line{stroke:#c9a23c;stroke-width:1;stroke-linecap:round;opacity:0}
+.opMark .ticks{transform-origin:100px 100px}
 .opRule{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
 .opRule i{display:block;height:1px;width:min(24vw,180px);background:linear-gradient(90deg,rgba(201,162,60,0),#c9a23c);transform:scaleX(0)}
 .opRule i:last-child{background:linear-gradient(90deg,#c9a23c,rgba(201,162,60,0))}
@@ -569,7 +577,10 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 
 <div id="opening" aria-label="オープニング">
   <div class="opGlow"></div>
+  <div class="opBeam"></div>
+  <div class="opWave"></div><div class="opWave"></div>
   <svg class="opMark" viewBox="0 0 200 200" aria-hidden="true">
+    <g class="ticks"><line x1="100.00" y1="7.00" x2="100.00" y2="1.00"/><line x1="107.30" y1="7.29" x2="107.57" y2="3.80"/><line x1="114.55" y1="8.14" x2="115.10" y2="4.69"/><line x1="121.71" y1="9.57" x2="122.53" y2="6.17"/><line x1="128.74" y1="11.55" x2="129.82" y2="8.22"/><line x1="135.59" y1="14.08" x2="136.93" y2="10.85"/><line x1="142.22" y1="17.14" x2="143.81" y2="14.02"/><line x1="148.59" y1="20.70" x2="150.42" y2="17.72"/><line x1="154.66" y1="24.76" x2="156.72" y2="21.93"/><line x1="160.40" y1="29.28" x2="162.67" y2="26.62"/><line x1="165.76" y1="34.24" x2="170.00" y2="30.00"/><line x1="170.72" y1="39.60" x2="173.38" y2="37.33"/><line x1="175.24" y1="45.34" x2="178.07" y2="43.28"/><line x1="179.30" y1="51.41" x2="182.28" y2="49.58"/><line x1="182.86" y1="57.78" x2="185.98" y2="56.19"/><line x1="185.92" y1="64.41" x2="189.15" y2="63.07"/><line x1="188.45" y1="71.26" x2="191.78" y2="70.18"/><line x1="190.43" y1="78.29" x2="193.83" y2="77.47"/><line x1="191.86" y1="85.45" x2="195.31" y2="84.90"/><line x1="192.71" y1="92.70" x2="196.20" y2="92.43"/><line x1="193.00" y1="100.00" x2="199.00" y2="100.00"/><line x1="192.71" y1="107.30" x2="196.20" y2="107.57"/><line x1="191.86" y1="114.55" x2="195.31" y2="115.10"/><line x1="190.43" y1="121.71" x2="193.83" y2="122.53"/><line x1="188.45" y1="128.74" x2="191.78" y2="129.82"/><line x1="185.92" y1="135.59" x2="189.15" y2="136.93"/><line x1="182.86" y1="142.22" x2="185.98" y2="143.81"/><line x1="179.30" y1="148.59" x2="182.28" y2="150.42"/><line x1="175.24" y1="154.66" x2="178.07" y2="156.72"/><line x1="170.72" y1="160.40" x2="173.38" y2="162.67"/><line x1="165.76" y1="165.76" x2="170.00" y2="170.00"/><line x1="160.40" y1="170.72" x2="162.67" y2="173.38"/><line x1="154.66" y1="175.24" x2="156.72" y2="178.07"/><line x1="148.59" y1="179.30" x2="150.42" y2="182.28"/><line x1="142.22" y1="182.86" x2="143.81" y2="185.98"/><line x1="135.59" y1="185.92" x2="136.93" y2="189.15"/><line x1="128.74" y1="188.45" x2="129.82" y2="191.78"/><line x1="121.71" y1="190.43" x2="122.53" y2="193.83"/><line x1="114.55" y1="191.86" x2="115.10" y2="195.31"/><line x1="107.30" y1="192.71" x2="107.57" y2="196.20"/><line x1="100.00" y1="193.00" x2="100.00" y2="199.00"/><line x1="92.70" y1="192.71" x2="92.43" y2="196.20"/><line x1="85.45" y1="191.86" x2="84.90" y2="195.31"/><line x1="78.29" y1="190.43" x2="77.47" y2="193.83"/><line x1="71.26" y1="188.45" x2="70.18" y2="191.78"/><line x1="64.41" y1="185.92" x2="63.07" y2="189.15"/><line x1="57.78" y1="182.86" x2="56.19" y2="185.98"/><line x1="51.41" y1="179.30" x2="49.58" y2="182.28"/><line x1="45.34" y1="175.24" x2="43.28" y2="178.07"/><line x1="39.60" y1="170.72" x2="37.33" y2="173.38"/><line x1="34.24" y1="165.76" x2="30.00" y2="170.00"/><line x1="29.28" y1="160.40" x2="26.62" y2="162.67"/><line x1="24.76" y1="154.66" x2="21.93" y2="156.72"/><line x1="20.70" y1="148.59" x2="17.72" y2="150.42"/><line x1="17.14" y1="142.22" x2="14.02" y2="143.81"/><line x1="14.08" y1="135.59" x2="10.85" y2="136.93"/><line x1="11.55" y1="128.74" x2="8.22" y2="129.82"/><line x1="9.57" y1="121.71" x2="6.17" y2="122.53"/><line x1="8.14" y1="114.55" x2="4.69" y2="115.10"/><line x1="7.29" y1="107.30" x2="3.80" y2="107.57"/><line x1="7.00" y1="100.00" x2="1.00" y2="100.00"/><line x1="7.29" y1="92.70" x2="3.80" y2="92.43"/><line x1="8.14" y1="85.45" x2="4.69" y2="84.90"/><line x1="9.57" y1="78.29" x2="6.17" y2="77.47"/><line x1="11.55" y1="71.26" x2="8.22" y2="70.18"/><line x1="14.08" y1="64.41" x2="10.85" y2="63.07"/><line x1="17.14" y1="57.78" x2="14.02" y2="56.19"/><line x1="20.70" y1="51.41" x2="17.72" y2="49.58"/><line x1="24.76" y1="45.34" x2="21.93" y2="43.28"/><line x1="29.28" y1="39.60" x2="26.62" y2="37.33"/><line x1="34.24" y1="34.24" x2="30.00" y2="30.00"/><line x1="39.60" y1="29.28" x2="37.33" y2="26.62"/><line x1="45.34" y1="24.76" x2="43.28" y2="21.93"/><line x1="51.41" y1="20.70" x2="49.58" y2="17.72"/><line x1="57.78" y1="17.14" x2="56.19" y2="14.02"/><line x1="64.41" y1="14.08" x2="63.07" y2="10.85"/><line x1="71.26" y1="11.55" x2="70.18" y2="8.22"/><line x1="78.29" y1="9.57" x2="77.47" y2="6.17"/><line x1="85.45" y1="8.14" x2="84.90" y2="4.69"/><line x1="92.70" y1="7.29" x2="92.43" y2="3.80"/></g>
     <circle class="ring2" cx="100" cy="100" r="78" pathLength="1" transform="rotate(-90 100 100)"/>
     <circle class="ring" cx="100" cy="100" r="86" pathLength="1" transform="rotate(-90 100 100)"/>
     <g><circle class="dot" cx="100.0" cy="14.0" r="3.6"/><circle class="dot" cx="181.8" cy="73.4" r="3.6"/><circle class="dot" cx="150.5" cy="169.6" r="3.6"/><circle class="dot" cx="49.5" cy="169.6" r="3.6"/><circle class="dot" cx="18.2" cy="73.4" r="3.6"/></g>
@@ -579,8 +590,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
   </svg>
   <div class="opCopy">
     <div class="opLead">ひとつひとつの感謝が、一本の木を育てる</div>
-    <div class="opTitle" aria-label="感謝の木">感謝の木</div>
+    <div class="opTitle" aria-label="感謝の木"><span>感</span><span>謝</span><span>の</span><span>木</span></div>
     <div class="opRule"><i></i><b>開教80周年</b><i></i></div>
+    <div class="opEn">TREE OF GRATITUDE</div>
     <div class="opSub">教祖様・教母様への　皆さまの感謝で育つ木</div>
   </div>
   <div class="opLogo"><img src="images/chars/logo.png" alt="開教80周年 SHINREIKYO"></div>
@@ -679,17 +691,17 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
     <p class="iniShow" id="iniShow" hidden>サイトでの表示：<b id="iniVal"></b></p>
     <p class="note">※お名前と地区・支部名は、サイトには直接表示されません。</p>
     <label for="fMsg">感謝の言葉</label>
-    <p class="exOne">例：毎日の暮らしの中で、いつも守られていることを感じます。ありがとうございます。</p>
+    <p class="exOne">例：毎日の暮らしの中で、いつも守られていることを感じます</p>
     <textarea id="fMsg" maxlength="400" required placeholder="ここに感謝の言葉を入力してください"></textarea>
     <div class="count"><span id="cnt">0</span> / 400</div>
     <div class="exBox">
       <div class="exHead">投稿文例集（参考にどうぞ）</div>
-      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。心より感謝申し上げます。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>長く患っていた病が癒え、元の生活に戻ることができました。ありがとうございます。</li><li>受験を終え、志望校に合格することができました。ありがとうございました。</li><li>長年の悩みが解決し、心が軽くなりました。感謝しています。</li><li>仕事でつらいときも、信仰に支えられてきました。ありがとうございます。</li><li>家族そろって新しい年を迎えられたことに感謝しています。</li><li>病気の母が回復し、また一緒に食卓を囲めています。ありがとうございます。</li><li>遠く離れた家族も、みな元気に過ごしています。感謝いたします。</li><li>事故にあいそうなところを、守っていただきました。ありがとうございました。</li><li>良いご縁に恵まれ、結婚することができました。心より感謝いたします。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。ありがとうございます。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。感謝しています。</li><li>災害のときも、家族みな無事でいられました。ありがとうございました。</li><li>ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らせていることに感謝しています。</li><li>不安な夜も、安らかに眠れるようになりました。ありがとうございます。</li><li>子どもたちが、すくすくと育っています。感謝の気持ちでいっぱいです。</li><li>親が崇高な転生をさせていただき感謝です。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。ありがとうございます。</li><li>いつも見守っていただき、心強く過ごせています。感謝しています。</li><li>小さな幸せに気づける心をいただきました。ありがとうございます。</li><li>家族みんなが大きな病もなく、元気に過ごせました。感謝申し上げます。</li></ul>
+      <ul class="exList"><li>御神光を賜り、家族が平穏無事に暮らせています。</li><li>毎日、元気に目覚められることに感謝いたします。</li><li>子どもが無事に生まれました。ありがとうございます。</li><li>長く患っていた病が癒え、元の生活に戻ることができました。</li><li>受験を終え、志望校に合格することができました。</li><li>長年の悩みが解決し、心が軽くなりました。</li><li>仕事でつらいときも、信仰に支えられてきました。</li><li>家族そろって新しい年を迎えられました。</li><li>病気の母が回復し、また一緒に食卓を囲めています。</li><li>遠く離れた家族も、みな元気に過ごしています。</li><li>事故にあいそうなところを、守っていただきました。</li><li>良いご縁に恵まれ、結婚することができました。</li><li>孫の成長を見守れる日々に感謝しています。</li><li>迷ったときに、進むべき道を示していただきました。</li><li>職場の人間関係が良くなり、毎日が楽しくなりました。</li><li>災害のときも、家族みな無事でいられました。</li><li>ご奉仕させていただけることに感謝しています。</li><li>夫婦ともに健康で、穏やかに暮らしています。</li><li>不安な夜も、安らかに眠れるようになりました。</li><li>子どもたちが、すくすくと育っています。</li><li>親が崇高な転生をさせていただき感謝です。</li><li>新しい仕事が決まり、前向きな気持ちで働けています。</li><li>いつも見守っていただき、心強く過ごしています。</li><li>小さな幸せに気づける心をいただきました。</li><li>家族みんなが大きな病もなく、元気に過ごせました。</li></ul>
     </div>
     <input class="hp" id="fWeb" tabindex="-1" aria-hidden="true">
     <div class="actions">
       <button type="button" class="btnGhost" id="cancel">閉じる</button>
-      <button type="submit" class="btnMain" id="toConfirm">確認する</button>
+      <button type="submit" class="btnMain" id="toConfirm">投稿する</button>
     </div>
     </div>
     <div id="formConfirm" hidden>
@@ -702,7 +714,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       </div>
       <div class="actions">
         <button type="button" class="btnGhost" id="back">修正する</button>
-        <button type="button" class="btnMain" id="send">投稿する</button>
+        <button type="button" class="btnMain" id="send">この内容で投稿する</button>
       </div>
     </div>
   </form>
@@ -2397,7 +2409,7 @@ document.getElementById("form").addEventListener("submit", e => {
   if (nm && (hasKanji(nm) || !ini)){ fName.focus(); fName.setCustomValidity("お名前は、ひらがなかカタカナで入力してください"); fName.reportValidity(); setTimeout(() => fName.setCustomValidity(""), 2500); return; }
   document.getElementById("cfName").textContent = fName.value.trim() || "（なし）";
   document.getElementById("cfIni").textContent = ini ? ini + "（サイトに表示されます）" : "（なし）";
-  document.getElementById("cfArea").textContent = fArea.value ? fArea.value + "（サイトでは " + AREA_CODE[fArea.value] + " と表示）" : "（選択しない）";
+  document.getElementById("cfArea").textContent = fArea.value || "（選択しない）";
   document.getElementById("cfMsg").textContent = message;
   formView(true);
 });
@@ -2481,19 +2493,31 @@ const opening = (() => {
   const A = (el, frames, delay, dur, easing = "cubic-bezier(.25,.8,.3,1)") => el.animate(frames, {delay:delay * 1000, duration:dur * 1000, easing, fill:"both"});
   const draw = [{strokeDashoffset:1}, {strokeDashoffset:0}];
   function timeline(){
-    A(q(".opGlow"), [{opacity:0, transform:"translate(-50%,-50%) scale(.6)"}, {opacity:1, transform:"translate(-50%,-50%) scale(1)"}], .1, 2.2);
-    A(q(".ring"), draw, .2, 1.3, "cubic-bezier(.6,.1,.3,1)");
-    A(q(".ring2"), draw, .5, 1.3, "cubic-bezier(.6,.1,.3,1)");
-    qa(".dot").forEach((d, i) => A(d, [{opacity:0, transform:"scale(0)"}, {opacity:1, transform:"scale(1.6)", offset:.5}, {opacity:1, transform:"scale(1)"}], 1.0 + i * .14, .5));
+    // ① 天から金の光が一筋おりて、輪の中心で光がはじける
+    A(q(".opBeam"), [{transform:"translateX(-50%) scaleY(0)", opacity:1}, {transform:"translateX(-50%) scaleY(1)", opacity:1, offset:.6}, {transform:"translateX(-50%) scaleY(1)", opacity:0}], 0, .9, "cubic-bezier(.7,0,.3,1)");
+    A(q(".opGlow"), [{opacity:0, transform:"translate(-50%,-50%) scale(.3)"}, {opacity:1, transform:"translate(-50%,-50%) scale(1.1)", offset:.4}, {opacity:.85, transform:"translate(-50%,-50%) scale(1)"}], .5, 1.6);
+    // ② 光の輪が一気に描かれ、衝撃波のような輪が広がる
+    A(q(".ring"), draw, .55, .8, "cubic-bezier(.7,0,.2,1)");
+    A(q(".ring2"), draw, .7, .8, "cubic-bezier(.7,0,.2,1)");
+    qa(".opWave").forEach((w, i) => A(w, [{opacity:.9, transform:"translate(-50%,-50%) scale(.9)"}, {opacity:0, transform:"translate(-50%,-50%) scale(2.4)"}], 1.3 + i * .18, 1.1, "ease-out"));
+    // ③ 80年をあらわす80本の目盛りが、ぐるりと灯る（輪全体はゆっくり回る）
+    qa(".ticks line").forEach((l, i) => A(l, [{opacity:0}, {opacity:1}], .9 + i * .012, .25, "linear"));
+    q(".ticks").animate([{transform:"rotate(-12deg)"}, {transform:"rotate(8deg)"}], {duration:5600, easing:"ease-out", fill:"both"});
     qa(".dot").forEach(d => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; });
-    A(q(".stem"), draw, 1.6, .8);
-    qa(".leaf").forEach((l, i) => { A(l, draw, 2.1 + i * .18, .7); A(l, [{fillOpacity:0}, {fillOpacity:1}], 2.5 + i * .18, .6); });
-    A(q(".opLead"), [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], 1.2, 1.1);
-    A(q(".opTitle"), [{clipPath:"inset(0 100% 0 0)"}, {clipPath:"inset(0 0% 0 0)"}], 2.4, 1.1, "cubic-bezier(.7,0,.2,1)");
-    A(q(".opTitle"), [{backgroundPosition:"100% 0"}, {backgroundPosition:"0% 0"}], 3.3, 1.4, "ease-in-out");   // 金の光が文字をすっと走る
-    qa(".opRule i").forEach(i => A(i, [{transform:"scaleX(0)"}, {transform:"scaleX(1)"}], 3.2, .9));
-    A(q(".opRule b"), [{opacity:0, letterSpacing:".6em"}, {opacity:1, letterSpacing:".3em"}], 3.4, .9);
-    A(q(".opSub"), [{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"none"}], 3.8, .9);
+    qa(".dot").forEach((d, i) => A(d, [{opacity:0, transform:"scale(0)"}, {opacity:1, transform:"scale(1.8)", offset:.5}, {opacity:1, transform:"scale(1)"}], 1.4 + i * .12, .5));
+    // ④ 輪の中に芽と葉
+    A(q(".stem"), [{opacity:0}, {opacity:1}], 1.8, .1); A(q(".stem"), draw, 1.8, .7);
+    qa(".leaf").forEach((l, i) => { A(l, draw, 2.2 + i * .16, .6); A(l, [{fillOpacity:0}, {fillOpacity:1}], 2.5 + i * .16, .5); });
+    // ⑤ 題字が1文字ずつせり上がり、金の光が走る
+    A(q(".opLead"), [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], 2.2, 1);
+    qa(".opTitle span").forEach((sp, i) => {
+      A(sp, [{transform:"translateY(110%)"}, {transform:"translateY(0)"}], 2.6 + i * .12, .8, "cubic-bezier(.2,.9,.2,1)");
+      A(sp, [{backgroundPosition:"100% 0"}, {backgroundPosition:"0% 0"}], 3.5 + i * .08, 1.1, "ease-in-out");
+    });
+    qa(".opRule i").forEach(i => A(i, [{transform:"scaleX(0)"}, {transform:"scaleX(1)"}], 3.3, .9));
+    A(q(".opRule b"), [{opacity:0, letterSpacing:".6em"}, {opacity:1, letterSpacing:".3em"}], 3.5, .9);
+    A(q(".opEn"), [{opacity:0, letterSpacing:"1.2em"}, {opacity:1, letterSpacing:".6em"}], 3.7, 1.1);
+    A(q(".opSub"), [{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"none"}], 4.0, .9);
     A(q(".opLogo"), [{opacity:0, transform:"translateY(-8px)"}, {opacity:1, transform:"none"}], 3.6, .9);
     if (!reduce){   // 輪のまわりから、金の光の粒がゆっくり立ちのぼる（数を絞って軽く）
       const mk = q(".opMark").getBoundingClientRect(), cx = mk.left + mk.width / 2, cy = mk.top + mk.height / 2;
@@ -2504,7 +2528,7 @@ const opening = (() => {
         A(m, [{opacity:0, transform:"translateY(0) scale(.6)"}, {opacity:1, offset:.3}, {opacity:0, transform:`translate(${(Math.random() - .5) * 40}px,${-60 - Math.random() * 80}px) scale(1)`}], 1.4 + Math.random() * 2.6, 2.2 + Math.random() * 1.2, "ease-out");
       }
     }
-    setTimeout(close, reduce ? 3200 : 5600);
+    setTimeout(close, reduce ? 3200 : 6000);
   }
   function close(){   // 光の輪が大きく開いて、その向こうに本画面の木が現れる
     if (ended) return; ended = true;
