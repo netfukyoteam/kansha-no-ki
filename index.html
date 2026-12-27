@@ -161,7 +161,7 @@ body.s5{--paper:rgba(255,248,226,.9);--line:rgba(216,165,58,.6)}
 .msg.k2 .ci{padding:18px 50px 16px;color:#2f4a1d}
 .msg.k3 .ci{padding:22px 26px 18px 30px;color:#5a2f40;animation:bloom 5s ease-in-out infinite;transform-origin:50% 100%}
 .msg.k4 .ci{padding:18px 50px 16px;color:#fff}
-.msg.k5 .ci{padding:22px 32px 18px;color:#5a1f1a}
+.msg.k5 .ci{padding:22px 32px 18px;color:#5a1f1a}.msg.k5.gold .ci{color:#5a3d0c}.msg.k5.gold .name{color:#9a6d14}
 .msg.k1 .name{color:#5f7d94}.msg.k2 .name{color:#5c7a3c}.msg.k3 .name{color:#a06078}
 .msg.k4 .name{color:rgba(255,255,255,.8)}.msg.k5 .name{color:#a0483e}
 @keyframes bloom{0%,100%{transform:rotate(-1deg) scale(1)}50%{transform:rotate(1deg) scale(1.015)}}
@@ -300,10 +300,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .introCard{width:min(500px,100%)}
 .introStage{display:flex;align-items:flex-end;gap:14px;min-height:170px}
 .introStage img{width:min(30vw,130px);flex:none;filter:drop-shadow(0 6px 8px rgba(40,55,25,.2))}
-#introTree{width:min(30vw,140px);aspect-ratio:1;flex:none;border-radius:50%;background-repeat:no-repeat;position:relative;overflow:hidden;
+#introTree{width:min(40vw,200px);aspect-ratio:1.29;flex:none;border-radius:18px;background-repeat:no-repeat;position:relative;overflow:hidden;
   box-shadow:0 0 0 4px #fff,0 0 0 6px #cfe0b4,0 8px 16px rgba(40,55,25,.2);isolation:isolate}
 #introTree[hidden]{display:none}
-#introTree .introFace{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#introTree .introFace{position:absolute;transform:translate(-50%,-50%)}
 #introTree .introFace svg{display:block;width:100%;height:auto}
 #introTree.hop{animation:introHop .5s ease}
 .introStage img.hop{animation:introHop .5s ease}
@@ -316,7 +316,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (max-width:640px){
   .introStage{flex-direction:column;align-items:center;gap:12px;min-height:0}
   .introStage img{width:96px}
-  #introTree{width:120px}
+  #introTree{width:180px}
   .introSay{width:100%;margin-bottom:0;min-height:7em}
   .introSay::before{left:50%;top:-12px;bottom:auto;transform:translateX(-50%);border:10px solid transparent;border-bottom-color:#cfe0b4;border-top:0}
 }
@@ -1389,7 +1389,7 @@ function charSrc(n){
 const treeFace = window.treeFace = (() => {
   const el = document.getElementById("treeFace"), inner = document.querySelector(".treeInner");
   /* 段階ごとの顔の位置（木の絵の横・縦に対する割合）と、顔の幅（絵の幅に対する割合） */
-  const AT = [[.500, .740, .062], [.502, .640, .068], [.500, .625, .066], [.500, .625, .066], [.500, .625, .066]];
+  const AT = [[.500, .700, .056], [.502, .640, .068], [.500, .625, .066], [.500, .625, .066], [.500, .625, .066]];
   const LINES = [
     ["はじめまして。感謝の木だよ", "みんなの感謝で、すくすく育つよ", "あたたかい言葉、うれしいな"],
     ["葉っぱがふえてきたよ", "感謝の言葉が、ぼくの栄養なんだ", "いつもありがとう"],
@@ -1609,7 +1609,8 @@ const chars = (() => {
     let frames;
     if (s.path === "cross"){
       const ltr = stageNo === 1 ? true : Math.random() < .5;   // 若葉：風と同じ左→右へ
-      const y0 = Math.min(H * .55, Math.max(H * R(.12, .28), hb + hpx + H * .05 + 10));   // 見出しと重ならない高さ（波の高さぶんも空ける）
+      const tfr = document.getElementById("treeFace").getBoundingClientRect(), ft = tfr.height ? tfr.top - 30 : H;
+      const y0 = Math.min(H * .55, ft - H * .05, Math.max(H * R(.12, .28), hb + hpx + H * .05 + 10));   // 見出しと重ならず、木の顔の上も通らない高さ（波の高さぶんも空ける）
       frames = Array.from({length:9}, (_, k) => {
         const p = k / 8, x = ltr ? -hpx + p * (W + hpx * 2) : W + hpx - p * (W + hpx * 2);
         const y = y0 + Math.sin(p * Math.PI * 2) * H * .05;
@@ -1621,10 +1622,14 @@ const chars = (() => {
       fa.onfinish = () => later(() => fly(el), R(4000, 9000));
     } else {
       const [cx, cy0] = fx.P(.5, .40), rx = Math.min(W * .36, fx.P(.78, .4)[0] - cx + hpx * .3), ry = H * .2;
-      const cy = Math.min(H * .5, Math.max(cy0, hb + 10 + ry + hpx * .5));   // 木のまわりを回っても見出しにかからない
+      let cy = Math.min(H * .5, Math.max(cy0, hb + 10 + ry + hpx * .5));   // 木のまわりを回っても見出しにかからない
+      // 木の顔の上は通らない：円の下半分は、顔の上端より上で折り返す
+      const tfr = document.getElementById("treeFace").getBoundingClientRect(), ft = tfr.height ? tfr.top - 30 : H;
+      cy = Math.min(cy, ft - hpx * .5 - H * .03);
+      const ryLow = Math.max(H * .03, Math.min(ry, ft - cy - hpx * .5));
       frames = Array.from({length:25}, (_, k) => {
         const a = k / 24 * Math.PI * 2;
-        const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry + hpx * .5;
+        const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * (Math.sin(a) > 0 ? ryLow : ry) + hpx * .5;
         const left = Math.sin(a) > 0, fl = s.face === "R" ? (left ? -1 : 1) : (left ? 1 : -1);   // 左へ進むときは左を向く
         return {transform:`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${-Math.sin(a) * 8}deg) scaleX(${fl}) scale(${.85 + .15 * Math.sin(a)})`, opacity:1};
       });
@@ -1812,7 +1817,7 @@ const chars = (() => {
    メッセージのカード（段階ごとの形）
    ========================================================== */
 let gradSeq = 0;
-function cardSVG(k, w, h){
+function cardSVG(k, w, h, gold){
   const id = "g" + (++gradSeq), cx = w / 2;
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
@@ -1866,9 +1871,11 @@ function cardSVG(k, w, h){
   } else {               // 実り：赤い実（まるい実に、金色のヘタとつや）
     const d = `M${cx} -6 C${w*.86} -10 ${w + 22} ${h*.18} ${w + 20} ${h*.52} C${w + 18} ${h*.9} ${w*.84} ${h + 16} ${cx} ${h + 14} C${w*.16} ${h + 16} -18 ${h*.9} -20 ${h*.52} C-22 ${h*.18} ${w*.14} -10 ${cx} -6 Z`;   // ふっくらした丸で、四隅の文字まで包む
     const star = Array.from({length:10}, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 5 : 13; return `${(cx + Math.cos(a) * r * 1.3).toFixed(1)},${(-6 + Math.sin(a) * r * .8).toFixed(1)}`; }).join(" ");
-    html = `<defs><radialGradient id="${id}" cx=".4" cy=".38" r=".78"><stop offset="0" stop-color="#fffaf6"/><stop offset=".6" stop-color="#ffe8e2"/><stop offset="1" stop-color="#e86a5c"/></radialGradient></defs>
-      <path d="${d}" fill="url(#${id})" fill-opacity=".98" stroke="#c22d25" stroke-width="2.2" stroke-linejoin="round"/>
-      <polygon points="${star}" fill="#e9b949" stroke="#b5841c" stroke-width="1.2" stroke-linejoin="round"/>
+    const G = gold ? ["#fffdf2", "#fff1c4", "#e9b83a", "#b7861c", "#86b44e", "#5f8a33"]    // ゴールドの実（金色の実に緑のヘタ）
+                   : ["#fffaf6", "#ffe8e2", "#e86a5c", "#c22d25", "#e9b949", "#b5841c"];   // 赤い実
+    html = `<defs><radialGradient id="${id}" cx=".4" cy=".38" r=".78"><stop offset="0" stop-color="${G[0]}"/><stop offset=".6" stop-color="${G[1]}"/><stop offset="1" stop-color="${G[2]}"/></radialGradient></defs>
+      <path d="${d}" fill="url(#${id})" fill-opacity=".98" stroke="${G[3]}" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="${star}" fill="${G[4]}" stroke="${G[5]}" stroke-width="1.2" stroke-linejoin="round"/>
       <ellipse cx="${w*.12}" cy="${h*.3}" rx="${w*.04}" ry="${h*.13}" fill="#fff" opacity=".8" transform="rotate(-24 ${w*.12} ${h*.3})"/>`;
   }
   svg.innerHTML = html;
@@ -2022,6 +2029,7 @@ const marks = (() => {
   }
   addEventListener("resize", () => setTimeout(resize, 160));
   return {
+    isGold(i){ return stage === 4 && !!list[i] && list[i].rot < TAU * .4; },   // ゴールドの実かどうか
     setStage(i){ stage = i; const n = list.length; list = []; resize(); setCount(n ? n : 0); },
     // 件数を反映。前回見たときより増えた分はポンと現れる
     update(total){
@@ -2074,13 +2082,14 @@ function openDetail(i){
   if (typeof extras !== "undefined") extras.fromMark();
   const kind = cardKind(curStage), box = document.getElementById("detailCard");
   box.innerHTML = "";
-  const el = document.createElement("div"); el.className = "msg shaped k" + kind + (item.mine ? " mine" : "");
+  const gold = kind === 5 && marks.isGold(i);
+  const el = document.createElement("div"); el.className = "msg shaped k" + kind + (gold ? " gold" : "") + (item.mine ? " mine" : "");
   const ci = document.createElement("div"); ci.className = "ci"; el.appendChild(ci);
   const body = document.createElement("span"); body.textContent = "「" + String(item.message).trim() + "」"; ci.appendChild(body);
   if (byline(item)){ const nm = document.createElement("span"); nm.className = "name"; nm.textContent = byline(item); ci.appendChild(nm); }
   box.appendChild(el);
   detail.classList.add("open");
-  ci.insertBefore(cardSVG(kind, ci.offsetWidth, ci.offsetHeight), ci.firstChild);
+  ci.insertBefore(cardSVG(kind, ci.offsetWidth, ci.offsetHeight, gold), ci.firstChild);
   el.animate([{opacity:0, filter:"blur(12px)", transform:"scale(.94)"}, {opacity:1, filter:"blur(0)", transform:"scale(1)"}],
     {duration:600, easing:"ease-out", fill:"forwards"});
   document.getElementById("dClose").focus({preventScroll:true});
@@ -3437,11 +3446,16 @@ const extras = (() => {
     const tv = document.getElementById("introTree");
     if (img === "tree"){   // 感謝の木：いまの木の絵を切り抜いて、顔を重ねて見せる
       im.hidden = true; tv.hidden = false;
-      const a = treeFace.AT[Math.max(0, Math.min(4, curStage))], S = tv.offsetWidth || 140, fw = S * .34, k = fw / (a[2] * IMG_SIZE.w);
+      /* いまの時期の木の全体が見えるように切り抜く（中心u・v、切り抜く幅＝絵の幅に対する割合） */
+      const st = Math.max(0, Math.min(4, curStage)), a = treeFace.AT[st];
+      const V = [[.5, .66, .30], [.5, .52, .52], [.5, .50, .56], [.5, .50, .68], [.5, .50, .70]][st];
+      const Cw = tv.offsetWidth || 180, Ch = tv.offsetHeight || 140, iw = IMG_SIZE.w, ih = IMG_SIZE.h, k = Cw / (V[2] * iw);
+      const ox = Cw / 2 - V[0] * iw * k, oy = Ch / 2 - V[1] * ih * k;
       const src = (document.querySelector("img.tree.on") || document.getElementById("treeA")).src;
-      tv.style.backgroundImage = `url("${src}")`; tv.style.backgroundSize = IMG_SIZE.w * k + "px auto";
-      tv.style.backgroundPosition = `${S / 2 - a[0] * IMG_SIZE.w * k}px ${S * .5 - a[1] * IMG_SIZE.h * k}px`;
-      const f = tv.querySelector(".introFace"); f.style.width = fw + "px";
+      tv.style.backgroundImage = `url("${src}")`; tv.style.backgroundSize = iw * k + "px auto";
+      tv.style.backgroundPosition = `${ox}px ${oy}px`;
+      const f = tv.querySelector(".introFace"), fw = Math.max(22, a[2] * iw * k);
+      f.style.width = fw + "px"; f.style.left = ox + a[0] * iw * k + "px"; f.style.top = oy + a[1] * ih * k + "px";
       if (!f.childElementCount) document.querySelectorAll("#treeFace svg").forEach(sv => f.appendChild(sv.cloneNode(true)));
       tv.classList.remove("hop"); void tv.offsetWidth; tv.classList.add("hop");
     } else {
