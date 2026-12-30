@@ -271,13 +271,13 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 #opening.hide{opacity:0;pointer-events:none;transition:opacity .6s ease}
 .opGlow{position:absolute;left:50%;top:var(--cy,38%);width:min(90vw,640px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,rgba(255,236,170,.55),rgba(255,236,170,0) 65%);opacity:0}
-.opMark{position:absolute;left:50%;top:var(--cy,38%);width:min(48vw,290px);transform:translate(-50%,-50%);overflow:visible}
+.opMark{position:absolute;left:50%;top:var(--cy,38%);width:var(--ms,min(48vw,290px));transform:translate(-50%,-50%);overflow:visible}
 .opMark .ring{fill:none;stroke:#c9a23c;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
 .opMark .ring2{fill:none;stroke:rgba(201,162,60,.45);stroke-width:.8;stroke-dasharray:1;stroke-dashoffset:1}
 .opMark .dot{fill:#e2b33c;opacity:0}
 .opMark .stem{fill:none;stroke:#5f8f3a;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
 .opMark .leaf{fill:#8cc152;stroke:#5f8f3a;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}
-.opCopy{position:absolute;left:0;right:0;top:calc(var(--cy,38%) + min(24vw,145px) + 14px);text-align:center;color:#2f4a2c;font-family:var(--serif);pointer-events:none}
+.opCopy{position:absolute;left:0;right:0;top:calc(var(--cy,38%) + var(--ms,min(48vw,290px)) / 2 + 14px);transform-origin:50% 0;text-align:center;color:#2f4a2c;font-family:var(--serif);pointer-events:none}
 .opLead{font-size:clamp(12px,1.7vw,16px);letter-spacing:.42em;text-indent:.42em;color:#6d7d5c;opacity:0}
 /* 文字の上下が切れないよう、行の高さと上下の余白を広くとる（字体によって字の背が高いため） */
 .opTitle{margin-top:2px;font-size:clamp(40px,7vw,78px);font-weight:600;letter-spacing:.36em;text-indent:.36em;line-height:1.45;overflow:hidden;padding:.12em 0 .16em}
@@ -287,7 +287,7 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 .opEn{margin-top:8px;font:500 clamp(10px,1.3vw,13px)/1 var(--sans);letter-spacing:.6em;text-indent:.6em;color:#b8922f;opacity:0}
 .opBeam{position:absolute;left:50%;top:0;width:2px;height:var(--cy,38%);transform:translateX(-50%) scaleY(0);transform-origin:50% 0;
   background:linear-gradient(rgba(226,179,60,0),#e2b33c 70%,#fff6cf);box-shadow:0 0 12px 2px rgba(240,200,90,.55)}
-.opWave{position:absolute;left:50%;top:var(--cy,38%);width:min(48vw,290px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(226,179,60,.8);
+.opWave{position:absolute;left:50%;top:var(--cy,38%);width:var(--ms,min(48vw,290px));aspect-ratio:1;border-radius:50%;border:2px solid rgba(226,179,60,.8);
   transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
 .opMark .ticks line{stroke:#c9a23c;stroke-width:1;stroke-linecap:round;opacity:0}
 .opMark .ticks{transform-origin:100px 100px}
@@ -829,7 +829,7 @@ const CONFIG = {
   // 5枚の画像（images フォルダに置く）
   IMAGES: [
     "images/stage1.jpg?v=20261230",
-    "images/stage2.jpg?v=20261230",
+    "images/stage2.jpg?v=20261230b",
     "images/stage3.jpg?v=20261230",
     "images/stage4.jpg?v=20261230",
     "images/stage5.jpg?v=20261230",
@@ -2544,6 +2544,21 @@ const opening = (() => {
   let ended = false, finish; const done = new Promise(r => finish = r);
   const A = (el, frames, delay, dur, easing = "cubic-bezier(.25,.8,.3,1)") => el.animate(frames, {delay:delay * 1000, duration:dur * 1000, easing, fill:"both"});
   const draw = [{strokeDashoffset:1}, {strokeDashoffset:0}];
+  /* 画面の高さに収まるように、輪の大きさと位置を決める（文字が下で切れないように）。
+     入りきらないときは、まず輪を小さくし、それでも足りなければ文字の大きさも縮める */
+  function fit(){
+    const W = innerWidth, H = innerHeight, copy = q(".opCopy");
+    const top = 12, gap = 14, bottom = W < 700 ? 64 : 72;   // 下は「スキップ」ボタンのぶん空ける
+    let ms = Math.min(W * .48, 290), ch = copy.offsetHeight, k = 1;
+    const room = H - top - bottom;
+    if (ms + gap + ch > room) ms = Math.max(96, room - gap - ch);
+    if (ms + gap + ch > room) k = Math.max(.55, (room - gap - ms) / ch);
+    const block = ms + gap + ch * k, y0 = Math.max(top, (H - bottom - block) * .45);
+    root.style.setProperty("--ms", ms + "px"); root.style.setProperty("--cy", y0 + ms / 2 + "px");
+    copy.style.transform = k < 1 ? `scale(${k})` : ""; fitK = k;
+  }
+  let fitK = 1;
+  fit();
   function timeline(){
     // ① 天から金の光が一筋おりて、輪の中心で光がはじける
     A(q(".opBeam"), [{transform:"translateX(-50%) scaleY(0)", opacity:1}, {transform:"translateX(-50%) scaleY(1)", opacity:1, offset:.6}, {transform:"translateX(-50%) scaleY(1)", opacity:0}], 0, .9, "cubic-bezier(.7,0,.3,1)");
@@ -2589,7 +2604,7 @@ const opening = (() => {
     root.style.setProperty("--cy", (mk.top + mk.height / 2) / innerHeight * 100 + "%");
     const ok = CSS.supports && CSS.supports("mask", "radial-gradient(circle, transparent 1px, #000 2px)") && window.CSS && CSS.registerProperty !== undefined;
     A(q(".opMark"), [{transform:"translate(-50%,-50%) scale(1)", opacity:1}, {transform:"translate(-50%,-50%) scale(7)", opacity:0}], 0, 1.3, "cubic-bezier(.6,0,.4,1)");
-    A(q(".opCopy"), [{opacity:1, transform:"none"}, {opacity:0, transform:"scale(1.06)"}], 0, .6);
+    A(q(".opCopy"), [{opacity:1, transform:`scale(${fitK})`}, {opacity:0, transform:`scale(${fitK * 1.06})`}], 0, .6);
     A(q(".opLogo"), [{opacity:1}, {opacity:0}], 0, .6);
     if (ok) root.animate([{"--hole":"0px"}, {"--hole":far + "px"}], {duration:1400, delay:150, easing:"cubic-bezier(.6,0,.3,1)", fill:"forwards"});
     setTimeout(() => root.classList.add("hide"), ok ? 1300 : 300);
@@ -2878,7 +2893,7 @@ const extras = (() => {
       });
       // 派手に：空に虹がかかり、行進する仲間から音符と光がはずむ、若葉が舞う、最後に花火
       const rb = document.createElement("div"); rb.className = "rainbowArc"; layer.insertBefore(rb, layer.firstChild);
-      { const Hh = innerHeight, r = Math.max(Hh * .95, W * .62), cy = Hh * .25 + r;   // 虹のてっぺんが画面の上から25%の高さに来る
+      { const Hh = innerHeight, r = Math.max(Hh * 1.05, W * .66), cy = Hh * (W < 700 ? .15 : .08) + r;   // 虹のてっぺんが画面の上から8%（スマホは見出しの下の15%）の高さに来る
         rb.style.width = rb.style.height = r * 2 + "px"; rb.style.left = W / 2 - r + "px"; rb.style.top = cy - r + "px"; }
       rb.animate([{opacity:0}, {opacity:1, offset:.15}, {opacity:1, offset:.85}, {opacity:0}], {duration:cast.length * gap + 11000, fill:"both"});
       const noteT = setInterval(() => {
