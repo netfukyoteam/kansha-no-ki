@@ -279,8 +279,9 @@ body.s5 .charInner.hop{animation:cHop 1.2s ease-out 3}
 .opMark .leaf{fill:#8cc152;stroke:#5f8f3a;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}
 .opCopy{position:absolute;left:0;right:0;top:calc(var(--cy,38%) + min(24vw,145px) + 14px);text-align:center;color:#2f4a2c;font-family:var(--serif);pointer-events:none}
 .opLead{font-size:clamp(12px,1.7vw,16px);letter-spacing:.42em;text-indent:.42em;color:#6d7d5c;opacity:0}
-.opTitle{margin-top:10px;font-size:clamp(40px,7vw,78px);font-weight:600;letter-spacing:.36em;text-indent:.36em;line-height:1.15;overflow:hidden;padding:.06em 0}
-.opTitle span{display:inline-block;transform:translateY(110%);
+/* 文字の上下が切れないよう、行の高さと上下の余白を広くとる（字体によって字の背が高いため） */
+.opTitle{margin-top:2px;font-size:clamp(40px,7vw,78px);font-weight:600;letter-spacing:.36em;text-indent:.36em;line-height:1.45;overflow:hidden;padding:.12em 0 .16em}
+.opTitle span{display:inline-block;transform:translateY(130%);
   background:linear-gradient(100deg,#2f4a2c 0 40%,#c9962a 50%,#2f4a2c 60% 100%);background-size:300% 100%;background-position:100% 0;
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .opEn{margin-top:8px;font:500 clamp(10px,1.3vw,13px)/1 var(--sans);letter-spacing:.6em;text-indent:.6em;color:#b8922f;opacity:0}
@@ -485,8 +486,9 @@ body:has(#modal.open) #logoTip,body:has(#modal.open) #logo,body:has(#intro.open)
 .appleDrop.gold::before{color:#7fb04a}
 .fwShell{position:absolute;left:0;top:0;width:4px;height:14px;border-radius:2px;background:linear-gradient(#fff6cf,rgba(255,200,80,0));pointer-events:none}
 .lightRing{position:absolute;border-radius:50%;border:3px solid rgba(255,214,110,.85);box-shadow:0 0 14px rgba(255,220,130,.6);transform:translate(-50%,-50%);pointer-events:none}
-.rainbowArc{position:absolute;left:50%;bottom:-20vh;width:150vw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(circle,transparent 59%,rgba(255,80,80,.38) 60%,rgba(255,170,60,.38) 62%,rgba(255,235,90,.38) 64%,rgba(110,210,110,.38) 66%,rgba(90,170,255,.38) 68%,rgba(150,110,230,.38) 70%,transparent 72%)}
+/* 虹：中心を地平線より下に置いた大きな円の上側だけが見える（外側が赤、内側が紫） */
+.rainbowArc{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,transparent 88%,rgba(150,110,230,.36) 89%,rgba(90,170,255,.36) 91%,rgba(110,210,110,.36) 93%,rgba(255,235,90,.38) 95%,rgba(255,170,60,.38) 97%,rgba(255,80,80,.38) 99%,transparent 100%)}
 .appleDrop::before{content:"✦";position:absolute;left:50%;top:-11px;transform:translateX(-50%);font-size:13px;color:#f0c24f}
 .sunrise{position:absolute;left:50%;bottom:0;width:min(120vw,1400px);aspect-ratio:1;border-radius:50%;opacity:0;
   background:radial-gradient(circle,rgba(255,250,225,.95) 0 14%,rgba(255,220,120,.7) 24%,rgba(255,226,140,.25) 42%,rgba(255,226,140,0) 60%),
@@ -2561,7 +2563,7 @@ const opening = (() => {
     // ⑤ 題字が1文字ずつせり上がり、金の光が走る
     A(q(".opLead"), [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], 2.2, 1);
     qa(".opTitle span").forEach((sp, i) => {
-      A(sp, [{transform:"translateY(110%)"}, {transform:"translateY(0)"}], 2.6 + i * .12, .8, "cubic-bezier(.2,.9,.2,1)");
+      A(sp, [{transform:"translateY(130%)"}, {transform:"translateY(0)"}], 2.6 + i * .12, .8, "cubic-bezier(.2,.9,.2,1)");
       A(sp, [{backgroundPosition:"100% 0"}, {backgroundPosition:"0% 0"}], 3.5 + i * .08, 1.1, "ease-in-out");
     });
     qa(".opRule i").forEach(i => A(i, [{transform:"scaleX(0)"}, {transform:"scaleX(1)"}], 3.3, .9));
@@ -2876,6 +2878,8 @@ const extras = (() => {
       });
       // 派手に：空に虹がかかり、行進する仲間から音符と光がはずむ、若葉が舞う、最後に花火
       const rb = document.createElement("div"); rb.className = "rainbowArc"; layer.insertBefore(rb, layer.firstChild);
+      { const Hh = innerHeight, r = Math.max(Hh * .95, W * .62), cy = Hh * .25 + r;   // 虹のてっぺんが画面の上から25%の高さに来る
+        rb.style.width = rb.style.height = r * 2 + "px"; rb.style.left = W / 2 - r + "px"; rb.style.top = cy - r + "px"; }
       rb.animate([{opacity:0}, {opacity:1, offset:.15}, {opacity:1, offset:.85}, {opacity:0}], {duration:cast.length * gap + 11000, fill:"both"});
       const noteT = setInterval(() => {
         if (!layer.isConnected){ clearInterval(noteT); return; }
@@ -3677,7 +3681,10 @@ let extrasReady = false;
 
 // ホーム画面アプリ（PWA）：https またはローカル確認時のみ登録
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // sw.js 自体もブラウザに残った古い版を使わない（updateViaCache:"none"）。新しい版に入れ替わったら、1回だけ自動で読み込み直す
+  const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded){ reloaded = true; location.reload(); } });
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r => r.update()).catch(() => {}));
 }
 
 (() => {   // ダイアログの開閉を見て UI_PAUSE を切り替える
