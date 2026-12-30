@@ -127,7 +127,27 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
 .tfc.wow .m-calm{display:none}.tfc.wow .m-o{display:inline}
 .tfc.wow .feat .eo ellipse{transform:scale(1.15);transform-box:fill-box;transform-origin:center}
 .tfc.wow .brow{transform:translateY(-5px)}
-.tfc.happy .cheek,.tfc.wink .cheek,.tfc.smile .cheek{opacity:1}.tfc .cheek{opacity:.8;transition:opacity .3s}
+.tfc.happy .cheek,.tfc.wink .cheek,.tfc.smile .cheek{opacity:1}
+/* 表情を増やす：ハートの目（love）・きらきらの目（sparkle）・眠い（sleepy）・きょろきょろ（look／lookL）・てれる（shy）・えっへん（proud）・大笑い（laugh） */
+.tfc .eh,.tfc .es,.tfc .ez,.tfc .blush2,.tfc .m-wavy,.tfc .tear{display:none}
+.tfc .eh path{fill:#e2415a;stroke:#9e2236;stroke-width:1.4}
+.tfc .es polygon{fill:#f5c518;stroke:#a87a0c;stroke-width:1.3;stroke-linejoin:round}
+.tfc .ez path{fill:none;stroke:#4a2c18;stroke-width:4;stroke-linecap:round}
+.tfc .blush2 path{fill:none;stroke:#e06a6a;stroke-width:2;stroke-linecap:round}
+.tfc .m-wavy{fill:none;stroke:#4a2c18;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.tfc .tear path{fill:#9fd4f5;stroke:#5a9ccc;stroke-width:1}
+.tfc.love .eo,.tfc.sparkle .eo,.tfc.sleepy .eo,.tfc.proud .eo,.tfc.laugh .eo{display:none}
+.tfc.love .eh,.tfc.sparkle .es,.tfc.sleepy .ez{display:inline}
+.tfc.love .m-calm,.tfc.sparkle .m-calm,.tfc.laugh .m-calm{display:none}.tfc.love .m-big,.tfc.sparkle .m-big,.tfc.laugh .m-big{display:inline}
+.tfc.love .cheek,.tfc.shy .cheek,.tfc.laugh .cheek{opacity:1}
+.tfc.proud .ej,.tfc.laugh .ej{display:inline}.tfc.proud .m-calm{display:none}.tfc.proud .m-smile{display:inline}.tfc.proud .brow{transform:translateY(-4px)}
+.tfc.laugh .tear{display:inline}
+.tfc.sleepy .brow{transform:translateY(3px)}
+.tfc.shy .blush2,.tfc.shy .m-wavy{display:inline}.tfc.shy .m-calm{display:none}
+.tfc .eo ellipse,.tfc .eo .hl{transition:transform .35s ease}
+.tfc.look .eo ellipse,.tfc.look .eo .hl{transform:translateX(4px)}
+.tfc.lookL .eo ellipse,.tfc.lookL .eo .hl{transform:translateX(-4px)}
+.tfc.shy .eo ellipse,.tfc.shy .eo .hl{transform:translate(-3px,3px)}.tfc .cheek{opacity:.8;transition:opacity .3s}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- 感謝の言葉 ---------- */
@@ -461,6 +481,12 @@ body:has(#modal.open) #logoTip,body:has(#modal.open) #logo,body:has(#intro.open)
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
 .appleDrop{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,226,140,.9);
   background:radial-gradient(circle at 35% 35%,#ffd0c4 0 12%,#e23a2e 42%,#9a1d16 100%);box-shadow:0 0 10px rgba(255,214,110,.9)}
+.appleDrop.gold{border-color:rgba(255,250,220,.95);background:radial-gradient(circle at 35% 35%,#fffbe0 0 12%,#f3c63a 45%,#a8740e 100%)}
+.appleDrop.gold::before{color:#7fb04a}
+.fwShell{position:absolute;left:0;top:0;width:4px;height:14px;border-radius:2px;background:linear-gradient(#fff6cf,rgba(255,200,80,0));pointer-events:none}
+.lightRing{position:absolute;border-radius:50%;border:3px solid rgba(255,214,110,.85);box-shadow:0 0 14px rgba(255,220,130,.6);transform:translate(-50%,-50%);pointer-events:none}
+.rainbowArc{position:absolute;left:50%;bottom:-20vh;width:150vw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,transparent 59%,rgba(255,80,80,.38) 60%,rgba(255,170,60,.38) 62%,rgba(255,235,90,.38) 64%,rgba(110,210,110,.38) 66%,rgba(90,170,255,.38) 68%,rgba(150,110,230,.38) 70%,transparent 72%)}
 .appleDrop::before{content:"✦";position:absolute;left:50%;top:-11px;transform:translateX(-50%);font-size:13px;color:#f0c24f}
 .sunrise{position:absolute;left:50%;bottom:0;width:min(120vw,1400px);aspect-ratio:1;border-radius:50%;opacity:0;
   background:radial-gradient(circle,rgba(255,250,225,.95) 0 14%,rgba(255,220,120,.7) 24%,rgba(255,226,140,.25) 42%,rgba(255,226,140,0) 60%),
@@ -528,7 +554,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 #form .note{font-size:12px;color:#7a8270;line-height:1.6;margin-top:4px}
 #form select{width:100%;padding:11px 12px;border:1px solid #d9dccd;border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
 #form .iniShow{font-size:13px;color:#4f6b2f;margin:-2px 0 8px;padding-left:2px}#form .iniShow b{font-size:15px;letter-spacing:.08em}#form .iniShow.bad{color:#b0412e}
-#fArea option.bold{font-weight:700}
+#fArea option.bold{font-weight:700}#fArea option.plain{font-weight:400;color:#111}
 #form .exOne{font-size:13px;color:#6f7a5e;margin:0 0 6px;padding-left:2px}
 #form textarea{height:120px}
 .exBox{margin-top:12px;border:1px solid #e3e6d6;border-radius:14px;background:#f7f8ef}
@@ -642,6 +668,12 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
         <path class="m-smile" d="M36 50 Q50 64 64 50"/>
         <g class="m-big"><path d="M35 49 Q50 51 65 49 Q63 68 50 68 Q37 68 35 49 Z"/><path class="tongue" d="M42 62 Q50 57 58 62 Q55 67 50 67 Q45 67 42 62 Z" stroke="none"/></g>
         <ellipse class="m-o" cx="50" cy="57" rx="5.5" ry="6.5"/>
+        <g class="eh"><path d="M28 39 C16 31 18 20 28 26 C38 20 40 31 28 39 Z"/><path d="M72 39 C60 31 62 20 72 26 C82 20 84 31 72 39 Z"/></g>
+        <g class="es"><polygon points="28.0,20.0 30.7,27.3 38.5,27.6 32.4,32.4 34.5,39.9 28.0,35.6 21.5,39.9 23.6,32.4 17.5,27.6 25.3,27.3"/><polygon points="72.0,20.0 74.7,27.3 82.5,27.6 76.4,32.4 78.5,39.9 72.0,35.6 65.5,39.9 67.6,32.4 61.5,27.6 69.3,27.3"/></g>
+        <g class="ez"><path d="M19 30 Q28 37 37 30"/><path d="M63 30 Q72 37 81 30"/></g>
+        <g class="blush2"><path d="M8 44 l4 -5 M14 45 l4 -5 M20 46 l4 -5"/><path d="M78 44 l4 -5 M84 45 l4 -5 M90 46 l4 -5"/></g>
+        <path class="m-wavy" d="M41 55 q3 -3 6 0 t6 0 t6 0"/>
+        <g class="tear"><path d="M14 36 q-4 7 0 10 q4 -3 0 -10 Z"/><path d="M86 36 q-4 7 0 10 q4 -3 0 -10 Z"/></g>
       </svg><svg class="lite" viewBox="0 0 100 72" aria-hidden="true">
         <g class="eo"><g class="eye L" style="transform-origin:28px 31px"><circle class="hl" cx="31" cy="26.5" r="3"/><circle class="hl" cx="25.5" cy="35" r="1.3"/></g><g class="eye R" style="transform-origin:72px 31px"><circle class="hl" cx="75" cy="26.5" r="3"/><circle class="hl" cx="69.5" cy="35" r="1.3"/></g></g>
       </svg></div>
@@ -659,7 +691,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
 <header>
   <div class="brand">
     <h1>感謝の木</h1>
-    <p class="tagline"><b>開教80周年</b>　教祖様・教母様への感謝を、みんなで一本の木に</p>
+    <p class="tagline"><b>開教80周年</b></p>
     <div class="stageRow"><div class="dots" id="dots"></div><span id="stageLabel">&nbsp;</span></div>
     <div id="soon">✨ もうすぐ木が育ちそう…</div>
   </div>
@@ -683,6 +715,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <option value="松本" class="bold">松本</option><option value="静岡" class="bold">静岡</option><option value="大阪" class="bold">大阪</option><option value="海外" class="bold">海外</option>
       <optgroup label="札幌"><option value="札幌">札幌</option><option value="旭川">旭川</option></optgroup>
       <optgroup label="本部管轄"><option value="湘南">湘南</option><option value="山形">山形</option><option value="宮城">宮城</option><option value="福島">福島</option><option value="秋田">秋田</option><option value="新潟">新潟</option><option value="栃木">栃木</option><option value="群馬">群馬</option><option value="茨城">茨城</option><option value="山梨">山梨</option><option value="富山">富山</option><option value="広島">広島</option><option value="岡山">岡山</option><option value="福岡">福岡</option><option value="鹿児島">鹿児島</option></optgroup>
+      <option value="未所属" class="plain">未所属</option><option value="事務局・職員家族" class="plain">事務局・職員家族</option>
     </select>
     <label for="fName">お名前（ひらがな・カタカナで／省略可）</label>
     <p class="exOne">例：たなか みどり</p>
@@ -769,7 +802,6 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <li><span class="hi">🕊️</span><div><b>感謝を投稿する</b><br>いただいた感謝を投稿すると、あなたの「しるし」がすぐに木に加わります。</div></li>
       <li><span class="hi">🐢</span><div><b>キャラクターにふれる</b><br>木のまわりにいるキャラクターにふれると、動いておしゃべりします。木が育つと、出会える仲間も変わるかも…？</div></li>
       <li><span class="hi">✨</span><div><b>画面を長押しする</b><br>光がたまり、指をはなすと木に感謝を送れます。長く押すほど大きな光になります。</div></li>
-      <li><span class="hi">📱</span><div><b>傾ける・マウスを動かす</b><br>景色が少し動いて、奥行きが楽しめます。</div></li>
       <li><span class="hi">📖</span><div><b>わたしの感謝ノート</b><br>届けた言葉を見返せます。投稿を重ねるとノートの名前が変わり、来た日ごとに「おとずれスタンプ」もたまります。</div></li>
       <li><span class="hi">✨</span><div><b>また来てみる</b><br>投稿した感謝が皆さまの木に加わると、次に来たときにお知らせします。木が育つ前には、予告が出ることも…。</div></li>
       <li><span class="hi">🎊</span><div><b>右上のロゴにふれる</b><br>「祝 開教80周年」のお祝いが始まります。木の育ち方によって、お祝いの仕方が変わります。</div></li>
@@ -794,11 +826,11 @@ const CONFIG = {
 
   // 5枚の画像（images フォルダに置く）
   IMAGES: [
-    "images/stage1.jpg?v=20261227",
-    "images/stage2.jpg?v=20261227",
-    "images/stage3.jpg?v=20261227",
-    "images/stage4.jpg?v=20261227",
-    "images/stage5.jpg?v=20261227b",
+    "images/stage1.jpg?v=20261230",
+    "images/stage2.jpg?v=20261230",
+    "images/stage3.jpg?v=20261230",
+    "images/stage4.jpg?v=20261230",
+    "images/stage5.jpg?v=20261230",
   ],
   STAGE_NAMES: ["新芽", "若葉", "枝が伸びる", "葉が生い茂る", "実り"],
 
@@ -1250,7 +1282,7 @@ const fx = (() => {
             f.ang += d * .06;
           }
           f.px = x; f.py = y;
-          butterfly(x, y, (15 + 9*u), f.flap, f.ang, f.type);
+          butterfly(x, y, (15 + 9*u) * (W < 700 ? .62 : 1), f.flap, f.ang, f.type);   // スマホは小さめ（仲間との大きさのつり合い）
         });
       },
       event(t){
@@ -1469,7 +1501,13 @@ const treeFace = window.treeFace = (() => {
     el.style.width = Math.max(26, a[2] * iw * s) + "px";
     el.classList.add("on");
   }
-  const MOODS = ["happy", "wink", "smile", "wow"];
+  const MOODS = ["happy", "wink", "smile", "wow", "love", "sparkle", "sleepy", "look", "lookL", "shy", "proud", "laugh"];
+  /* 段階ごとの表情：ふれたときに順に変わる表情（TAP）と、ひとりでにするしぐさ（IDLE） */
+  const TAP = [["happy", "wow", "laugh", "shy"], ["happy", "wink", "shy", "wow", "laugh"], ["happy", "wink", "proud", "wow", "laugh"],
+               ["happy", "love", "wink", "shy", "wow", "laugh"], ["happy", "sparkle", "love", "proud", "wink", "laugh", "wow"]];
+  const IDLE = [["sleepy", "smile", "look", "lookL"], ["smile", "look", "lookL", "shy"], ["smile", "look", "lookL", "proud"],
+               ["smile", "look", "lookL", "love"], ["smile", "sparkle", "look", "lookL", "proud"]];
+  const st5 = () => Math.max(0, Math.min(4, curStage));
   let mood = "", tapN = 0;
   function setMood(m, ms){   // 表情を変えて、しばらくしたら、ふだんの顔にもどす
     el.classList.remove(...MOODS); clearTimeout(joyT); mood = m;
@@ -1482,8 +1520,11 @@ const treeFace = window.treeFace = (() => {
     setTimeout(blink, 2600 + Math.random() * 3400);
   }
   function idle(){   // ときどき、ひとりでにっこりする
-    if (!mood && document.visibilityState === "visible") setMood("smile", 1600);
-    setTimeout(idle, 9000 + Math.random() * 9000);
+    if (!mood && document.visibilityState === "visible"){
+      const L = IDLE[st5()], m = L[Math.floor(Math.random() * L.length)];
+      setMood(m, m === "sleepy" ? 2600 : 1700);
+    }
+    setTimeout(idle, 7000 + Math.random() * 8000);
   }
   function happy(ms){
     setMood("happy", ms || 2200);
@@ -1503,8 +1544,8 @@ const treeFace = window.treeFace = (() => {
   }
   el.addEventListener("click", e => {   // ふれるたびに、笑顔・ウインク・びっくりと表情が変わる
     e.stopPropagation();
-    const m = ["happy", "wink", "wow"][tapN++ % 3];
-    if (m === "happy") happy(); else setMood(m, 2000);
+    const T = TAP[st5()], m = T[tapN++ % T.length];
+    if (m === "happy") happy(); else setMood(m, 2200);
     talk();
   });
   addEventListener("resize", () => requestAnimationFrame(place));
@@ -1845,6 +1886,15 @@ const chars = (() => {
     }
   }
 
+  /* スマホなど狭い画面では、全員出すと窮屈なので、開くたびにランダムで数を絞る（地面2人＋動く仲間1人まで）。
+     そのぶん、少し大きく見せる */
+  function pickCast(list){
+    if (innerWidth >= 700) return list;
+    const shuf = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+    const ground = shuf(list.filter(sp => sp.type === "ground")).slice(0, 2);
+    const moving = shuf(list.filter(sp => sp.type !== "ground")).slice(0, 1);
+    return list.filter(sp => ground.includes(sp) || moving.includes(sp)).map(sp => ({...sp, h:sp.h * 1.15}));
+  }
   return {
     setStage(i){
       setCharSet(i);   // 仲間も木といっしょに成長した姿に
@@ -1852,7 +1902,7 @@ const chars = (() => {
       timers.forEach(clearTimeout); timers = [];
       flyAnims.forEach(a => a.cancel()); flyAnims = [];
       els.forEach(e => e.remove());
-      els = PLAN[i].filter(sp => !sp.need || castReady.has(sp.need)).map(make);   // 画像がある仲間だけ登場
+      els = pickCast(PLAN[i].filter(sp => !sp.need || castReady.has(sp.need))).map(make);   // 画像がある仲間だけ登場
       let flyNo = 0; els.forEach(e => { if (e.spec.type === "fly") e.flyDelay = (flyNo++) * 6000; });
       place();
       later(() => els.forEach(e => e.classList.add("on")), 1500);
@@ -2445,7 +2495,7 @@ async function doPost(){
    共通
    ========================================================== */
 /* 地区・支部 → サイトに出す記号（知っている人だけが分かる2〜3文字） */
-const AREA_CODE = {"中央":"CHU", "城東":"JT", "城西":"JS", "城北":"JH", "城南":"JN", "多摩1":"TM1", "多摩2":"TM2", "横浜":"YH", "埼玉":"ST", "千葉":"CB", "名古屋1":"NG1", "名古屋2":"NG2", "名古屋3":"NG3", "名古屋4":"NG4", "札幌":"SP", "旭川":"AK", "湘南":"SN", "山形":"YG", "宮城":"MG", "福島":"FS", "秋田":"AT", "新潟":"NI", "栃木":"TG", "群馬":"GM", "茨城":"IB", "山梨":"YN", "富山":"TY", "広島":"HS", "岡山":"OY", "福岡":"FO", "鹿児島":"KG", "松本":"MM", "静岡":"SZ", "大阪":"OS", "海外":"OV"};
+const AREA_CODE = {"中央":"CHU", "城東":"JT", "城西":"JS", "城北":"JH", "城南":"JN", "多摩1":"TM1", "多摩2":"TM2", "横浜":"YH", "埼玉":"ST", "千葉":"CB", "名古屋1":"NG1", "名古屋2":"NG2", "名古屋3":"NG3", "名古屋4":"NG4", "札幌":"SP", "旭川":"AK", "湘南":"SN", "山形":"YG", "宮城":"MG", "福島":"FS", "秋田":"AT", "新潟":"NI", "栃木":"TG", "群馬":"GM", "茨城":"IB", "山梨":"YN", "富山":"TY", "広島":"HS", "岡山":"OY", "福岡":"FO", "鹿児島":"KG", "松本":"MM", "静岡":"SZ", "大阪":"OS", "海外":"OV", "未所属":"MS", "事務局・職員家族":"JK"};
 /* 名前の行：「— みどり さん　TM1」 */
 function byline(item){   // お名前は出さず、地区・支部の記号とイニシャルだけ（例：「— TM1・MT」）
   const code = item.area && /^[A-Z0-9]{2,3}$/.test(item.area) ? item.area : (AREA_CODE[item.area] || "");
@@ -2553,8 +2603,8 @@ function treeJoy(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const wrap = document.getElementById("treeWrap"), W = innerWidth, H = innerHeight;
   const R = (a, b) => a + Math.random() * (b - a);
-  wrap.animate([{transform:"scale(1)", filter:"brightness(1)"}, {transform:"scale(1.025) rotate(.4deg)", filter:"brightness(1.18) saturate(1.1)", offset:.25},
-    {transform:"scale(1.01) rotate(-.4deg)", filter:"brightness(1.1)", offset:.55}, {transform:"scale(1)", filter:"brightness(1)"}], {duration:2200, easing:"ease-in-out"});
+  wrap.animate([{filter:"brightness(1)"}, {filter:"brightness(1.18) saturate(1.1)", offset:.25},
+    {filter:"brightness(1.1)", offset:.55}, {filter:"brightness(1)"}], {duration:2200, easing:"ease-in-out"});   // 揺らさず、光るだけ
   const glow = document.createElement("div"); glow.className = "joyGlow"; document.body.appendChild(glow);
   glow.animate([{opacity:0, transform:"translate(-50%,-50%) scale(.6)"}, {opacity:1, transform:"translate(-50%,-50%) scale(1)", offset:.3}, {opacity:0, transform:"translate(-50%,-50%) scale(1.25)"}],
     {duration:2400, easing:"ease-out"}).onfinish = () => glow.remove();
@@ -2588,8 +2638,8 @@ const extras = (() => {
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   /* ---------- 共通：きらきら ---------- */
-  function burst(x, y, n = 14, dist = 90, marks = ["✦", "✧", "♡", "❀"]){
-    const cols = ["#f6c84a", "#ff9fb8", "#ffffff", "#9fd35a", "#ffe28a"];
+  function burst(x, y, n = 14, dist = 90, marks = ["✦", "✧", "♡", "❀"], colors){
+    const cols = colors || ["#f6c84a", "#ff9fb8", "#ffffff", "#9fd35a", "#ffe28a"];
     for (let k = 0; k < n; k++){
       const sp = document.createElement("span"); sp.className = "spark";
       sp.textContent = marks[k % marks.length]; sp.style.color = cols[k % cols.length];
@@ -2683,37 +2733,9 @@ const extras = (() => {
     };
   }
 
-  /* ---------- ④-2 傾けると景色が動く（奥行き） ---------- */
-  const wrap = document.getElementById("treeWrap"), charsLayer = document.getElementById("chars");
-  const par = {x:0, y:0, tx:0, ty:0};
-  addEventListener("mousemove", e => { par.tx = (e.clientX / innerWidth - .5) * 2; par.ty = (e.clientY / innerHeight - .5) * 2; });
-  let tiltAsked = false;
-  function onTilt(e){
-    if (e.gamma == null) return;
-    par.tx = Math.max(-1, Math.min(1, e.gamma / 25));
-    par.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 25));
-  }
-  function askTilt(){
-    if (tiltAsked) return; tiltAsked = true;
-    try {
-      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
-        DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") addEventListener("deviceorientation", onTilt); }).catch(() => {});
-      }
-    } catch(e){}
-  }
-  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") addEventListener("deviceorientation", onTilt);
-  (function loopPar(){
-    if (!reduce){
-      const dx = (par.tx - par.x) * .06, dy = (par.ty - par.y) * .06;
-      if (Math.abs(dx) + Math.abs(dy) < .0005){ requestAnimationFrame(loopPar); return; }   // 動きがないときは何もしない
-      par.x += dx; par.y += dy;
-      wrap.style.transform = `translate(${-par.x * 12}px,${-par.y * 8}px)`;
-      charsLayer.style.transform = `translate(${-par.x * 20}px,${-par.y * 12}px)`;
-      // 左端からのぞく顔は、横には動かさない（画面の外に切れないように）
-      charsLayer.querySelectorAll(".char.peek").forEach(el => { el.style.marginLeft = (par.x * 20) + "px"; });
-    }
-    requestAnimationFrame(loopPar);
-  })();
+  /* 操作（マウス・タッチ・スマホの傾き）で景色が上下左右に動く演出は、使わないことにした */
+  const charsLayer = document.getElementById("chars");
+  function askTilt(){}
 
   /* ---------- ⑤ 隠しコマンド：みんな集合のお祝い ---------- */
   // 隠しコマンドは「長押しで感謝を送る」と「投稿」のときだけ数える
@@ -2726,6 +2748,7 @@ const extras = (() => {
   function celebrate(title, sub, cls, opt = {}){
     const withCast = opt.cast !== false;   // キャラクター集合と花吹雪（ロゴのお祝いでは使わない）
     if (celebrating) return; celebrating = true;
+    document.body.classList.add("annivOn"); setTimeout(() => document.body.classList.remove("annivOn"), 9600);   // お祝いの間は、言葉のカードを隠す
     const layer = document.getElementById("celebrate");
     if (withCast){ charsLayer.style.transition = "opacity .6s"; charsLayer.style.opacity = "0"; }   // いつものキャラクターは一時的に隠す
     layer.innerHTML = "";
@@ -2778,9 +2801,10 @@ const extras = (() => {
   // 演出の始まりと終わり（いつものキャラクターを一時的に隠す）
   function showStart(){ if (celebrating) return null; celebrating = true;
     charsLayer.style.transition = "opacity .6s"; charsLayer.style.opacity = "0";
+    document.body.classList.add("annivOn");   // 演出の間は、言葉のカードを隠して見やすく
     const layer = document.getElementById("celebrate"); layer.innerHTML = ""; return layer; }
   function showEnd(ms){   // 隠しコマンドの仲間が去り、画面から消えてから、いつもの仲間を戻す（両方が同時に出ないように）
-    setTimeout(() => { document.getElementById("celebrate").innerHTML = ""; charsLayer.style.opacity = "1"; celebrating = false; }, ms); }
+    setTimeout(() => { document.getElementById("celebrate").innerHTML = ""; charsLayer.style.opacity = "1"; celebrating = false; document.body.classList.remove("annivOn"); }, ms); }
   // 放物線で飛ぶ動き（x0,y0 から 速さ vx,vy、重力 g）のキーフレーム
   function arc(x0, y0, vx, vy, g, steps = 10, T = 1){
     return Array.from({length:steps + 1}, (_, k) => { const t = k / steps * T;
@@ -2842,10 +2866,23 @@ const extras = (() => {
     () => {
       const layer = showStart(); if (!layer) return;
       const cast = castList(), h = castH(3) * .85, W = innerWidth;
+      // 前の仲間と重ならない間隔で出発する（狭い画面ほど間をあける）
+      const speed = (W + h * 2) / 11000, gap = Math.max(900, h * 1.25 / speed);
+      const marchers = [];
       cast.forEach((c, i) => {
         const wrap = document.createElement("div"); wrap.className = "march"; const el = makeImg(c.img, h, "rideImg step"); wrap.appendChild(el); layer.appendChild(wrap);
-        wrap.animate([{transform:`translateX(${-h}px)`}, {transform:`translateX(${W + h}px)`}], {duration:11000, delay:i * 900, easing:"linear", fill:"both"});
+        wrap.animate([{transform:`translateX(${-h}px)`}, {transform:`translateX(${W + h}px)`}], {duration:11000, delay:i * gap, easing:"linear", fill:"both"});
+        marchers.push(wrap);
       });
+      // 派手に：空に虹がかかり、行進する仲間から音符と光がはずむ、若葉が舞う、最後に花火
+      const rb = document.createElement("div"); rb.className = "rainbowArc"; layer.insertBefore(rb, layer.firstChild);
+      rb.animate([{opacity:0}, {opacity:1, offset:.15}, {opacity:1, offset:.85}, {opacity:0}], {duration:cast.length * gap + 11000, fill:"both"});
+      const noteT = setInterval(() => {
+        if (!layer.isConnected){ clearInterval(noteT); return; }
+        marchers.forEach(m => { const r = m.getBoundingClientRect(); if (r.right > 0 && r.left < W) burst(r.left + r.width / 2, r.top + 6, 3, 50, ["♪", "♫", "✦"]); });
+      }, 700);
+      setTimeout(() => clearInterval(noteT), cast.length * gap + 11500);
+      fireworks(layer, cast.length * gap + 7000, mobile() ? 4 : 7);
       // 背景と同じリアルな小鳥の群れが、行進のあとについて飛ぶ
       const cvs = document.createElement("canvas"), dpr = Math.min(devicePixelRatio || 1, 1.5), Hh = innerHeight;
       cvs.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
@@ -2868,10 +2905,23 @@ const extras = (() => {
         requestAnimationFrame(draw);
       };
       requestAnimationFrame(draw);
-      showEnd(cast.length * 900 + 12000);
+      showEnd(cast.length * gap + 12000);
     },
-    // 4 葉が生い茂る：みんなで跳ねて花吹雪
-    () => celebrate(),
+    // 4 葉が生い茂る：みんなで跳ねて花吹雪（派手に：金の後光・光の柱・打ち上げ花火・花の大吹雪）
+    () => {
+      if (celebrating) return;
+      celebrate();
+      const layer = document.getElementById("celebrate");
+      grandPlus(layer, 700);
+      fireworks(layer, 1500, mobile() ? 6 : 10);
+      for (let k = 0; k < (mobile() ? 40 : 70); k++){   // 大きな花びらの渦
+        const f = document.createElement("span"); f.className = "spark"; f.textContent = pick(["❀", "✿", "❁"]);
+        f.style.color = pick(["#ff9fb8", "#ffd1dc", "#ffffff", "#ff7aa2"]); f.style.fontSize = R(16, 30) + "px";
+        f.style.left = R(-.1, 1.1) * innerWidth + "px"; f.style.top = "-30px"; layer.appendChild(f);
+        f.animate([{transform:"translate(-50%,-50%) rotate(0deg)", opacity:1}, {transform:`translate(calc(-50% + ${R(-160, 160)}px),${innerHeight * .55}px) rotate(${R(180, 540)}deg)`, opacity:1, offset:.6},
+          {transform:`translate(calc(-50% + ${R(-240, 240)}px),${innerHeight + 40}px) rotate(${R(360, 900)}deg)`, opacity:.2}], {duration:R(4200, 6500), delay:R(400, 4500), easing:"linear", fill:"both"}).onfinish = () => f.remove();
+      }
+    },
     // 5 実り：赤い実が落ちてきて、みんなで受け止める
     () => {
       const layer = showStart(); if (!layer) return;
@@ -2879,20 +2929,23 @@ const extras = (() => {
       const chars = cast.map((c, i) => { const el = makeImg(c.img, h); el.style.left = slotX(i, cast.length) + "%"; layer.appendChild(el);
         el.animate([{transform:"translate(-50%,120%)"}, {transform:"translate(-50%,0)"}], {duration:700, fill:"forwards"}); return el; });
       const [, ty] = treeTarget();
-      for (let k = 0; k < cast.length * 3; k++){
-        const i = k % cast.length, x = innerWidth * slotX(i, cast.length) / 100 + R(-14, 14), t0 = 1200 + k * 520;
-        const ap = document.createElement("span"); ap.className = "appleDrop"; layer.appendChild(ap);
+      const NDROP = cast.length * 5;   // 派手に：赤とゴールドの実が次々に落ちてくる
+      for (let k = 0; k < NDROP; k++){
+        const i = k % cast.length, x = innerWidth * slotX(i, cast.length) / 100 + R(-14, 14), t0 = 1200 + k * 380;
+        const ap = document.createElement("span"); ap.className = "appleDrop" + (k % 3 === 2 ? " gold" : ""); layer.appendChild(ap);
         const y0 = ty + R(-40, 40), y1 = H - h * .95;
         ap.animate([{transform:`translate(${x}px,${y0}px) translate(-50%,-50%) scale(.4)`, opacity:0}, {transform:`translate(${x}px,${y0}px) translate(-50%,-50%) scale(1)`, opacity:1, offset:.15},
           {transform:`translate(${x}px,${y1}px) translate(-50%,-50%) rotate(200deg)`, opacity:1, offset:.92}, {transform:`translate(${x}px,${y1 + 10}px) translate(-50%,-50%) scale(.6)`, opacity:0}],
           {duration:1100, delay:t0, easing:"cubic-bezier(.5,0,1,.6)", fill:"both"});
         setTimeout(() => {   // 受け止めた瞬間にぴょん
           chars[i].animate([{transform:"translate(-50%,0)"}, {transform:"translate(-50%,-18%) scale(1.05)"}, {transform:"translate(-50%,0)"}], {duration:450, easing:"ease-out"});
-          burst(x, y1, 6, 40, ["✦", "✧"]);
+          burst(x, y1, 10, 60, ["✦", "✧", "●"]);
         }, t0 + 1050);
       }
-      setTimeout(() => chars.forEach(el => el.animate([{transform:"translate(-50%,0)"}, {transform:"translate(-50%,120%)"}], {duration:700, fill:"forwards"})), cast.length * 3 * 520 + 2600);
-      showEnd(cast.length * 3 * 520 + 3800);
+      const fin = 1200 + NDROP * 380 + 900;   // 最後に：木から光の輪、金の後光、打ち上げ花火
+      setTimeout(() => { if (!layer.isConnected) return; const [tx, ty2] = treeTarget(); lightRings(layer, tx, ty2, 4, 0); grandPlus(layer, 0); fireworks(layer, 300, mobile() ? 5 : 8); }, fin);
+      setTimeout(() => chars.forEach(el => el.animate([{transform:"translate(-50%,0)"}, {transform:"translate(-50%,120%)"}], {duration:700, fill:"forwards"})), fin + 4600);
+      showEnd(fin + 5800);
     },
   ];
   function secret(){ (SECRETS[curStage] || SECRETS[3])(); }
@@ -2905,6 +2958,11 @@ const extras = (() => {
       const sun = document.createElement("div"); sun.className = "sunrise"; layer.appendChild(sun);
       sun.animate([{transform:"translate(-50%,55%) scale(.8)", opacity:0}, {transform:"translate(-50%,20%) scale(1)", opacity:1, offset:.3},
         {transform:"translate(-50%,15%) scale(1.05)", opacity:1, offset:.85}, {transform:"translate(-50%,15%) scale(1.1)", opacity:0}], {duration:7500, easing:"ease-out", fill:"forwards"});
+      // 盛大に：芽から光の輪が広がり、金の後光・光の柱・噴水・打ち上げ花火
+      const [tx, ty] = treeTarget();
+      lightRings(layer, tx, ty, 4, 900);
+      grandPlus(layer, 700);
+      fireworks(layer, 2200, mobile() ? 5 : 8);
     },
     // 2 若葉：紅白のくす玉が下りてきて割れ、垂れ幕と紙吹雪
     layer => {
@@ -2998,6 +3056,10 @@ const extras = (() => {
     layer => {
       confetti(layer);
       for (let i = 0; i < (mobile() ? 6 : 9); i++) setTimeout(() => burst(R(.12, .88) * innerWidth, R(.22, .55) * innerHeight, mobile() ? 16 : 24, R(100, 160), ["✦", "✧", "●", "✦"]), 500 + i * 420);
+      // 盛大に：打ち上げ花火の連発、金の後光・光の柱、木のまわりに光の輪
+      fireworks(layer, 300, mobile() ? 9 : 14);
+      grandPlus(layer, 600);
+      const [tx, ty] = treeTarget(); lightRings(layer, tx, ty, 3, 2400);
     },
     // 4 葉が生い茂る：金の扇（扇子）が開き、紅白の花びらが舞う
     layer => {
@@ -3129,6 +3191,29 @@ const extras = (() => {
         f.animate([{opacity:0}, {opacity:.55, offset:.15}, {opacity:0}], {duration:1200, fill:"forwards"}); }, 6700);
     },
   ];
+  /* 打ち上げ花火：下から光が上がり、空ではじける */
+  function fireworks(layer, t0, n){
+    const mob = mobile(), cols = [["#ff6b6b", "#ffd166", "#fff"], ["#f6c84a", "#fff3b0"], ["#ff9fb8", "#ffffff", "#f6c84a"], ["#8fd3ff", "#ffffff", "#ffd166"]];
+    for (let i = 0; i < n; i++) setTimeout(() => {
+      if (!layer.isConnected) return;
+      const x = R(.12, .88) * innerWidth, y = R(.16, .42) * innerHeight, y0 = innerHeight + 10;
+      const sh = document.createElement("i"); sh.className = "fwShell"; layer.appendChild(sh);
+      sh.animate([{transform:`translate(${x}px,${y0}px)`, opacity:1}, {transform:`translate(${x}px,${y}px)`, opacity:1, offset:.95}, {transform:`translate(${x}px,${y}px)`, opacity:0}],
+        {duration:700, easing:"cubic-bezier(.2,.7,.4,1)", fill:"forwards"}).onfinish = () => {
+          sh.remove(); const c = pick(cols);
+          burst(x, y, mob ? 18 : 28, R(110, 170), ["●", "✦", "●", "✧"].map((t, k) => t), c);
+          setTimeout(() => burst(x, y, mob ? 10 : 16, R(60, 90), ["✦", "✧"], c), 160);
+        };
+    }, t0 + i * (mob ? 520 : 420));
+  }
+  /* 光の輪：中心から金の輪が次々に広がる */
+  function lightRings(layer, cx, cy, n, t0){
+    for (let i = 0; i < n; i++){
+      const r = document.createElement("div"); r.className = "lightRing"; r.style.left = cx + "px"; r.style.top = cy + "px"; layer.appendChild(r);
+      const size = Math.min(innerWidth, innerHeight) * (.6 + i * .15);
+      r.animate([{width:"40px", height:"40px", opacity:0}, {opacity:1, offset:.1}, {width:size + "px", height:size + "px", opacity:0}], {duration:1600, delay:t0 + i * 380, easing:"ease-out", fill:"both"});
+    }
+  }
   /* お祝いをさらに盛大にする（明るさはそのまま）：金の後光・左右の光の柱・きらめきの連発・紙吹雪の第2波・下からの光の噴水 */
   function grandPlus(layer, t0){
     const mob = mobile(), END = 8000;
@@ -3266,7 +3351,7 @@ const extras = (() => {
     "木の「しるし」にふれると、感謝の言葉が読めます",
     "キャラクターにふれると、おしゃべりします",
     "画面を長押しすると、木に感謝を送れます",
-    mobile() ? "スマホを傾けると、景色が動きます" : "マウスを動かすと、景色が動きます",
+    "木の顔にふれると、感謝の木がお話しします",
     "「わたしの感謝ノート」で、届けた言葉を見返せます",
     "右上のロゴにふれると、開教80周年のお祝いが始まります",
     "「いただいた感謝を投稿する」から、あなたの感謝を木に届けられます",

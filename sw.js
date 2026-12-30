@@ -2,9 +2,9 @@
 // ・ページ本体（index.html）は「まずネットから最新を取り、つながらない時だけ保存版」
 // ・画像は「保存版をすぐ表示し、裏で最新に更新」
 // ・投稿の送受信（Google Apps Script）には一切触れない
-const VERSION = "kansha-v14";
+const VERSION = "kansha-v16";
 const CORE = ["./", "./index.html", "./manifest.webmanifest",
-  "./images/stage1.jpg?v=20261227", "./images/stage2.jpg?v=20261227", "./images/stage3.jpg?v=20261227", "./images/stage4.jpg?v=20261227", "./images/stage5.jpg?v=20261227b",
+  "./images/stage1.jpg?v=20261230", "./images/stage2.jpg?v=20261230", "./images/stage3.jpg?v=20261230", "./images/stage4.jpg?v=20261230", "./images/stage5.jpg?v=20261230",
   "./images/chars/logo.png", "./images/icons/icon-192.png"];
 
 // 入れ直すときは cache:"reload" で、ブラウザに残った古い画像を使わず必ずサーバーから取り直す
