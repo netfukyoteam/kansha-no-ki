@@ -4,7 +4,7 @@
 // ・ほかの画像は「保存版をすぐ表示し、裏で最新に更新」
 // ・ブラウザに残った古いファイルを使わないよう、ネットへは cache:"no-cache"（毎回サーバーに確認）で取りに行く
 // ・投稿の送受信（Google Apps Script）には一切触れない
-const VERSION = "kansha-v21";
+const VERSION = "kansha-v22";
 const CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./images/stage1.jpg?v=20261230", "./images/stage2.jpg?v=20261230b", "./images/stage3.jpg?v=20261230", "./images/stage4.jpg?v=20261230", "./images/stage5.jpg?v=20261230",
   "./images/chars/logo.png", "./images/icons/icon-192.png"];

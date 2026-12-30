@@ -877,6 +877,91 @@ const SOON = params.has("soon") || (!params.has("stage") && (() => {
   return dim - now.getDate() <= 4 && stageAt(new Date(y, m + 1, 1)) > STAGE;
 })());
 
+/* ==========================================================
+   季節と行事のセリフ（日本時間の日付で切りかわる。ステージが終わっても毎年くり返す）
+   確認用 ?day=2027-08-14 のように日付を指定すると、その日のセリフになる
+   ========================================================== */
+const kisetsu = window.kisetsu = (() => {
+  const dp = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(params.get("day") || "");
+  const today = () => {
+    if (dp) return {y:+dp[1], m:+dp[2], d:+dp[3]};
+    const j = new Date(Date.now() + 9 * 3600e3);
+    return {y:j.getUTCFullYear(), m:j.getUTCMonth() + 1, d:j.getUTCDate()};
+  };
+  const wd = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();          // 0=日曜
+  const nth = (y, m, n, w) => { const f = wd(y, m, 1); return 1 + (w - f + 7) % 7 + (n - 1) * 7; };   // 第n○曜日
+  const q = y => Math.floor((y - 1980) / 4), k = y => 0.242194 * (y - 1980);
+  const shunbun = y => Math.floor(20.8431 + k(y) - q(y));   // 春分の日
+  const shubun  = y => Math.floor(23.2488 + k(y) - q(y));   // 秋分の日
+  const SETSUBUN = {2029:2, 2033:2, 2037:2};                // 節分（2月3日でない年）
+  const JUGOYA = {2027:[9,15], 2028:[10,3], 2029:[9,22], 2030:[9,12], 2031:[10,1], 2032:[9,19], 2033:[9,8], 2034:[9,27], 2035:[9,16]};   // 十五夜
+
+  /* 行事ごとのセリフ（tree=感謝の木 kame=亀吉 chizuru=知鶴 sakura=さくら kijiemon=キジえもん nezuo=ネズオ） */
+  const EV = {
+    shogatsu: {tree:"あけましておめでとう。今年もよろしくね", kame:"あけましておめでとう！今年もよろしくね！", chizuru:"新しい年も、感謝の心でいこうね", sakura:"ワン！お年玉もらえるかな？", kijiemon:"けーん！初日の出、きれいだったよ", nezuo:"新年おめでとう。よい一年になるといいね"},
+    nanakusa: {tree:"今日は七草がゆの日だよ", kame:"七草がゆで、おなかもほっこり！", chizuru:"せり、なずな…七草、言えるかな？", sakura:"おかゆ、あったかいね！", kijiemon:"けーん！一年元気に過ごせますように", nezuo:"七草で、お正月のおなかを休めようね"},
+    seijin:   {tree:"成人の日、おめでとう", kame:"大人になった人、おめでとう！", chizuru:"育ててくれた人に、ありがとうを伝えようね", sakura:"ワン！晴れ着がきれいだね", kijiemon:"けーん！大きく羽ばたいてね", nezuo:"これまでの感謝を胸に、歩んでいこうね"},
+    kagami:   {tree:"今日は鏡開きだよ", kame:"お餅、かたいけどおいしいね！", chizuru:"お供えのお餅を、ありがたくいただこうね", sakura:"おしるこ、食べたいな！", kijiemon:"けーん！お餅でいっぱい元気になろう", nezuo:"鏡開きで、一年の無事を願おうね"},
+    setsubun: {tree:"今日は節分。福はうち！", kame:"鬼はそと！福はうち！", chizuru:"豆を年の数だけ食べようね", sakura:"ワン！豆まき、楽しいね！", kijiemon:"けーん！豆、ひろってもいいかな？", nezuo:"心の鬼も追い出して、福を呼ぼうね"},
+    risshun:  {tree:"今日から暦の上では春だよ", kame:"立春だって！春が来るね！", chizuru:"まだ寒いけど、春はもうすぐだね", sakura:"ワン！あったかくなるかな", kijiemon:"けーん！春のにおいがしてきたよ", nezuo:"立春だね。季節はちゃんとめぐるね"},
+    hina:     {tree:"今日はひな祭りだよ", kame:"ひなあられ、おいしいね！", chizuru:"おひなさま、きれいだね", sakura:"ワン！桃の花が咲いたよ", kijiemon:"けーん！女の子の幸せを願おうね", nezuo:"健やかな成長を願う日だね"},
+    higan_h:  {tree:"春のお彼岸だね", kame:"ご先祖さまに、ありがとう！", chizuru:"お墓参りに行く人もいるね", sakura:"ワン！ぼたもち、食べたいな", kijiemon:"けーん！昼と夜が同じ長さなんだって", nezuo:"ご先祖さまのおかげで、今があるんだね"},
+    kodomo:   {tree:"今日はこどもの日だよ", kame:"こいのぼり、空を泳いでるね！", chizuru:"子どもたちの元気が、木の栄養だよ", sakura:"ワン！かしわもち、おいしいね", kijiemon:"けーん！こいのぼりと競争だ！", nezuo:"子どもの成長を、みんなで喜ぼうね"},
+    haha:     {tree:"今日は母の日だよ", kame:"お母さん、いつもありがとう！", chizuru:"お母さんに、感謝の気持ちを伝えようね", sakura:"ワン！カーネーション、きれいだね", kijiemon:"けーん！育ててくれてありがとう", nezuo:"母の恩は、山よりも高いというね"},
+    chichi:   {tree:"今日は父の日だよ", kame:"お父さん、いつもありがとう！", chizuru:"お父さんに、ありがとうを言おうね", sakura:"ワン！いっしょにおさんぽしたいな", kijiemon:"けーん！大きな背中、かっこいいね", nezuo:"父の支えに、感謝しようね"},
+    tanabata: {tree:"今日は七夕だよ", kame:"短冊に、願いごとを書いたよ！", chizuru:"織姫さまと彦星さま、会えるといいね", sakura:"ワン！天の川、見えるかな", kijiemon:"けーん！星まで飛んでいきたいな", nezuo:"願いと一緒に、感謝も書こうね"},
+    bon:      {tree:"お盆だね。ご先祖さまをお迎えしよう", kame:"ご先祖さまが帰ってくるんだね！", chizuru:"迎え火で、ご先祖さまをお迎えしようね", sakura:"ワン！みんなが集まってうれしいな", kijiemon:"けーん！盆おどり、楽しそう！", nezuo:"ご先祖さまに、感謝を伝える時だね"},
+    keiro:    {tree:"今日は敬老の日だよ", kame:"おじいちゃん、おばあちゃん、ありがとう！", chizuru:"長生きしてね、の気持ちを届けようね", sakura:"ワン！いっしょにお茶を飲みたいな", kijiemon:"けーん！いろんなお話を聞かせてね", nezuo:"お年寄りの知恵は、宝物だね"},
+    higan_a:  {tree:"秋のお彼岸だね", kame:"ご先祖さまに、ありがとう！", chizuru:"彼岸花が咲くころだね", sakura:"ワン！おはぎ、食べたいな", kijiemon:"けーん！暑さ寒さも彼岸までだね", nezuo:"ご先祖さまを思い、手を合わせようね"},
+    tsukimi:  {tree:"今夜は十五夜。お月さまがきれいだよ", kame:"お月見だんご、おいしそう！", chizuru:"すすきをかざって、お月見しようね", sakura:"ワン！まんまるのお月さま！", kijiemon:"けーん！月まで飛んでいけるかな", nezuo:"実りに感謝して、月をながめようね"},
+    shichigo: {tree:"今日は七五三だよ", kame:"千歳あめ、長くておいしいね！", chizuru:"ここまで大きくなって、おめでとう", sakura:"ワン！着物、かわいいね", kijiemon:"けーん！すくすく育ってね", nezuo:"子どもの成長に、感謝する日だね"},
+    kinro:    {tree:"今日は勤労感謝の日。いつもありがとう", kame:"働く人みんなに、ありがとう！", chizuru:"今日は、感謝の日なんだよ", sakura:"ワン！みんな、おつかれさま！", kijiemon:"けーん！今日はゆっくり休んでね", nezuo:"実りと働きに、感謝しようね"},
+    toji:     {tree:"冬至のころ。いちばん夜が長いよ", kame:"かぼちゃを食べて、元気もりもり！", chizuru:"ゆず湯で、あったまろうね", sakura:"ワン！ゆず、いいにおい！", kijiemon:"けーん！明日から日がのびていくよ", nezuo:"ゆず湯で、一年の疲れをとろうね"},
+    omisoka:  {tree:"今年もありがとう。よいお年を", kame:"年越しそば、食べたよ！", chizuru:"今年一年に、ありがとうを伝えようね", sakura:"ワン！除夜の鐘、聞こえるかな", kijiemon:"けーん！来年も元気に飛ぶぞ", nezuo:"一年の感謝をこめて、よいお年を"},
+  };
+  /* 季節ごとのセリフ（ふだんのセリフにまぜる） */
+  const SE = {
+    haru: {tree:["春の風が気持ちいいね", "花のにおいがするよ"], kame:["春だ！お花見に行きたいな", "ぽかぽかして、ねむくなっちゃう"], chizuru:["桜がきれいな季節だね", "新しい出会いに、感謝だね"], sakura:["ワン！ちょうちょを追いかけたよ", "桜の花びらがひらひら！"], kijiemon:["けーん！うぐいすの声が聞こえるよ", "春の空は、飛びやすいね"], nezuo:["春は、はじまりの季節だね", "芽ぶきの力を感じるね"]},
+    natsu:{tree:["夏の日ざしで、葉がよく茂るよ", "木かげで涼んでいってね"], kame:["夏だ！かき氷が食べたいな", "せみの声がにぎやかだね"], chizuru:["暑いから、お水を飲んでね", "夏祭り、楽しみだね"], sakura:["ワン！暑くてしたが出ちゃう", "花火、きれいだね！"], kijiemon:["けーん！入道雲が大きいよ", "夕立のあとは涼しいね"], nezuo:["暑い日は、無理をしないでね", "夏の恵みに感謝しようね"]},
+    aki:  {tree:["葉が色づいてきたよ", "秋の空は高いね"], kame:["秋だ！おいもがおいしいね", "どんぐり、見つけたよ！"], chizuru:["紅葉がきれいな季節だね", "実りの秋に、感謝だね"], sakura:["ワン！落ち葉の上を走ったよ", "くりごはん、食べたいな"], kijiemon:["けーん！赤とんぼと飛んだよ", "秋の風が気持ちいいね"], nezuo:["実りの秋だね。ありがたいことだね", "読書の秋、何を読もうかな"]},
+    fuyu: {tree:["寒いけど、みんなの言葉であたたかいよ", "冬は、春への準備のときだよ"], kame:["冬だ！雪だるま作りたいな", "こたつでぬくぬく"], chizuru:["寒いから、あたたかくしてね", "白い息が出るね"], sakura:["ワン！雪だ、雪だ！", "寒くても、おさんぽは行くよ"], kijiemon:["けーん！冬の星がきれいだよ", "羽をふくらませて、あったかい"], nezuo:["寒い日は、心をあたためようね", "冬を越えて、春が来るね"]},
+  };
+  function eventOf(t){
+    const {y, m, d} = t, md = m * 100 + d;
+    if (md >= 101 && md <= 103) return "shogatsu";
+    if (md === 107) return "nanakusa";
+    if (md === 111) return "kagami";
+    if (m === 1 && d === nth(y, 1, 2, 1)) return "seijin";
+    if (m === 2 && d === (SETSUBUN[y] || 3)) return "setsubun";
+    if (m === 2 && d === (SETSUBUN[y] || 3) + 1) return "risshun";
+    if (md === 303) return "hina";
+    if (m === 3 && Math.abs(d - shunbun(y)) <= 3) return "higan_h";
+    if (md === 505) return "kodomo";
+    if (m === 5 && d === nth(y, 5, 2, 0)) return "haha";
+    if (m === 6 && d === nth(y, 6, 3, 0)) return "chichi";
+    if (md === 707) return "tanabata";
+    if (md >= 813 && md <= 816) return "bon";
+    if (m === 9 && d === nth(y, 9, 3, 1)) return "keiro";
+    if (JUGOYA[y] && JUGOYA[y][0] === m && JUGOYA[y][1] === d) return "tsukimi";
+    if (m === 9 && Math.abs(d - shubun(y)) <= 3) return "higan_a";
+    if (md === 1115) return "shichigo";
+    if (md === 1123) return "kinro";
+    if (md >= 1221 && md <= 1222) return "toji";
+    if (md === 1231) return "omisoka";
+    return "";
+  }
+  const seasonOf = m => m >= 3 && m <= 5 ? "haru" : m >= 6 && m <= 8 ? "natsu" : m >= 9 && m <= 11 ? "aki" : "fuyu";
+  /* ふだんのセリフ（base）に、季節と行事のセリフをまぜた一覧を返す
+     行事の日：行事のセリフと、ふだんのセリフが交互に出る（最初は行事のセリフ）
+     ふだんの日：ふだんのセリフのあとに、季節のセリフが続く */
+  function mix(who, base){
+    const t = today(), ev = EV[eventOf(t)], se = (SE[seasonOf(t.m)] || {})[who] || [];
+    if (ev && ev[who]){ const out = []; base.forEach(b => out.push(ev[who], b)); return out.concat(se); }
+    return base.concat(se);
+  }
+  return {mix, eventOf: () => eventOf(today()), season: () => seasonOf(today().m)};
+})();
+
 function reiwa(y){ const r = y - 2018; return r === 1 ? "令和元年" : `令和${r}年`; }
 
 /* ==========================================================
@@ -1533,7 +1618,7 @@ const treeFace = window.treeFace = (() => {
     el.animate([{transform:"translate(-50%,-50%) scale(1)"}, {transform:"translate(-50%,-50%) scale(1.05)", offset:.3}, {transform:"translate(-50%,-50%) scale(1)"}], {duration:600, easing:"ease-out"});
   }
   function talk(){
-    const L = LINES[Math.max(0, Math.min(4, curStage))], t = L[turn++ % L.length];
+    const L = kisetsu.mix("tree", LINES[Math.max(0, Math.min(4, curStage))]), t = L[turn++ % L.length];
     if (sayEl) sayEl.remove();
     sayEl = document.createElement("div"); sayEl.className = "say";
     const nm = document.createElement("small"); nm.textContent = "感謝の木"; sayEl.appendChild(nm);
@@ -1858,7 +1943,7 @@ const chars = (() => {
   }
   function tap(el, e){
     const k = who(el.spec.img), r = el.getBoundingClientRect();
-    const set = LINES[stageNo][k] || LINES[4][k];
+    const set = kisetsu.mix(k, LINES[stageNo][k] || LINES[4][k]);
     const line = set[turn[k]++ % set.length];
     sparkle(e.clientX, e.clientY, k);
     if (typeof extras !== "undefined") extras.tick();
