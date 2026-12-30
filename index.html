@@ -34,9 +34,11 @@ html,body{height:100%;overflow:hidden;background:#e9efe0;color:var(--ink);font-f
 #stage{position:fixed;inset:0;z-index:1;overflow:hidden;background:#cfe6f5}
 #treeWrap{position:absolute;inset:0}
 .treeInner{position:absolute;inset:-3%;transform-origin:50% 70%}
-.tree{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;opacity:0;
+.tree{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;opacity:0;
   transition:opacity 3.2s ease, filter 3.2s ease;filter:blur(10px) brightness(1.15)}
 .tree.on{opacity:1;filter:none}
+/* 縦長の画面：絵の上のふちをぼかして、上の空の色につなげる */
+body.portrait .tree{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%)}
 #backdrop{display:none}
 .layer{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 3s ease}
 
@@ -148,6 +150,14 @@ body.s5 #warm{animation:warm 26s ease-in-out infinite alternate}
 .tfc.look .eo ellipse,.tfc.look .eo .hl{transform:translateX(4px)}
 .tfc.lookL .eo ellipse,.tfc.lookL .eo .hl{transform:translateX(-4px)}
 .tfc.shy .eo ellipse,.tfc.shy .eo .hl{transform:translate(-3px,3px)}.tfc .cheek{opacity:.8;transition:opacity .3s}
+/* 木の顔を絵になじませる：線を幹の濃い茶色にする（にじませない）。目は木の節のような色に */
+.tfc .feat{opacity:.9}
+.tfc .eo ellipse{fill:url(#tfKnot)}
+.tfc .brow path,.tfc .ej path,.tfc .m-calm,.tfc .m-smile,.tfc .ez path,.tfc .m-wavy{stroke:#4e3220}
+.tfc .brow path{opacity:.55}
+.tfc .m-big,.tfc .m-o{fill:#6b3a26;stroke:#4e3220}.tfc .tongue{fill:#b9705e}
+.tfc .cheek{opacity:.55}.tfc.happy .cheek,.tfc.wink .cheek,.tfc.smile .cheek{opacity:.75}
+.tfc .lite{opacity:.7}.tfc .hl{fill:#fff6e2}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- 感謝の言葉 ---------- */
@@ -661,7 +671,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;padding:18px 24px;display:f
       <div class="layer" id="warm"></div>
       <div class="layer" id="rainbow"></div>
       <div id="treeFace" class="tfc" role="button" aria-label="感謝の木"><svg class="feat" viewBox="0 0 100 72" aria-hidden="true">
-        <defs><radialGradient id="tfCheek"><stop offset="0" stop-color="#f08a8a" stop-opacity=".75"/><stop offset=".6" stop-color="#f4a3a0" stop-opacity=".35"/><stop offset="1" stop-color="#f4a3a0" stop-opacity="0"/></radialGradient></defs>
+        <defs><radialGradient id="tfKnot" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#2e1a0d"/><stop offset=".6" stop-color="#4a2e1a"/><stop offset="1" stop-color="#7a5636" stop-opacity=".6"/></radialGradient><radialGradient id="tfCheek"><stop offset="0" stop-color="#f08a8a" stop-opacity=".75"/><stop offset=".6" stop-color="#f4a3a0" stop-opacity=".35"/><stop offset="1" stop-color="#f4a3a0" stop-opacity="0"/></radialGradient></defs>
         <g class="cheek"><ellipse cx="14" cy="47" rx="13" ry="8.5"/><ellipse cx="86" cy="47" rx="13" ry="8.5"/></g>
         <g class="brow"><path d="M18 13 Q27 8 36 12"/><path d="M64 12 Q73 8 82 13"/></g>
         <g class="eo"><g class="eye L" style="transform-origin:28px 31px"><ellipse cx="28" cy="31" rx="8" ry="10.5"/></g><g class="eye R" style="transform-origin:72px 31px"><ellipse cx="72" cy="31" rx="8" ry="10.5"/></g></g>
@@ -832,7 +842,7 @@ const CONFIG = {
     "images/stage2.jpg?v=20261230b",
     "images/stage3.jpg?v=20261230",
     "images/stage4.jpg?v=20261230",
-    "images/stage5.jpg?v=20261230",
+    "images/stage5.jpg?v=20261230c",
   ],
   STAGE_NAMES: ["新芽", "若葉", "枝が伸びる", "葉が生い茂る", "実り"],
 
@@ -1002,13 +1012,56 @@ function loadImg(i){
 
 const treeA = document.getElementById("treeA"), treeB = document.getElementById("treeB");
 const IMG_SIZE = {w:1344, h:756};
+/* 背景の絵の置き方（すべての演出・しるし・木の顔がこの計算を使う）
+   横長の画面：画面いっぱいに広げる（はみ出た分は切る）
+   縦長の画面（スマホ）：両側の建物も見えるよう、絵の横幅の約72%が入る大きさにして、下の草地（投稿ボタンのあたり）のすぐ上に置き、上は空の色でつなぐ */
+const PORTRAIT_SHOW = .72;
+function isPortrait(TW, TH){ return TW / TH < 1; }
+function bgGeom(TW, TH){
+  const iw = IMG_SIZE.w, ih = IMG_SIZE.h;
+  if (isPortrait(TW, TH)){
+    let s = TW / (iw * PORTRAIT_SHOW);
+    s = Math.max(s, TH * .34 / ih);   // 絵が小さくなりすぎないように（画面の高さの34%以上）
+    const dw = iw * s, dh = ih * s, VH = TH / 1.06;   // VH：画面の高さ（木の舞台は上下に3%ずつはみ出している）
+    const foot = innerWidth < 700 ? 95 : 30;          // スマホは画面下の草地（高さ120px）に、絵の下のふちをなじませる
+    return {s, dw, dh, ox:(TW - dw) * .5, oy:VH * 1.03 - foot - dh, portrait:true};
+  }
+  const s = Math.max(TW / iw, TH / ih), dw = iw * s, dh = ih * s;
+  return {s, dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6, portrait:false};
+}
+/* 絵（2枚）を計算どおりに置き、縦長のときは絵の上の空と画面の上の空の色をそろえる */
+const skyCache = {};
+function skyOf(img){
+  const k = img.currentSrc || img.src; if (skyCache[k]) return skyCache[k];
+  let col = "207,230,245";
+  try {
+    const c = document.createElement("canvas"); c.width = 32; c.height = 4;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * .04, 0, 0, 32, 4);
+    const d = x.getImageData(0, 0, 32, 4).data; let r = 0, g = 0, b = 0, n = d.length / 4;
+    for (let i = 0; i < d.length; i += 4){ r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    col = `${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)}`;
+  } catch(e){}
+  return skyCache[k] = col;
+}
+function layoutBg(){
+  const inner = document.querySelector(".treeInner"), g = bgGeom(inner.offsetWidth, inner.offsetHeight);
+  document.body.classList.toggle("portrait", g.portrait);
+  [treeA, treeB].forEach(im => Object.assign(im.style, {left:g.ox + "px", top:g.oy + "px", width:g.dw + "px", height:g.dh + "px"}));
+  const st = document.getElementById("stage"), on = document.querySelector("img.tree.on") || treeA;
+  if (g.portrait && on.naturalWidth){
+    const c = skyOf(on).split(",").map(Number), deep = c.map(v => Math.round(v * .86)).join(",");
+    st.style.background = `linear-gradient(to bottom, rgb(${deep}) 0, rgb(${c.join(",")}) ${Math.max(10, (g.oy + g.dh * .2) / inner.offsetHeight * 100)}%)`;
+  } else st.style.background = "";
+}
+addEventListener("resize", layoutBg);
 
 async function showStage(i, el){
   const src = await loadImg(i);
   el.src = src;
   await el.decode().catch(()=>{});
   if (el.naturalWidth) { IMG_SIZE.w = el.naturalWidth; IMG_SIZE.h = el.naturalHeight; }
-  requestAnimationFrame(() => el.classList.add("on"));
+  layoutBg();
+  requestAnimationFrame(() => { el.classList.add("on"); layoutBg(); });
   return src;
 }
 
@@ -1078,8 +1131,8 @@ const fx = (() => {
   function geom(){
     if (gCache) return gCache;
     const TW = inner.offsetWidth, TH = inner.offsetHeight;
-    const s = Math.max(TW / IMG_SIZE.w, TH / IMG_SIZE.h), dw = IMG_SIZE.w * s, dh = IMG_SIZE.h * s;
-    return gCache = {TW, dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6, offX:inner.offsetLeft, offY:inner.offsetTop, s};
+    const b = bgGeom(TW, TH);
+    return gCache = {TW, dw:b.dw, dh:b.dh, ox:b.ox, oy:b.oy, offX:inner.offsetLeft, offY:inner.offsetTop, s:b.s};
   }
   function P(u, v){ const g = geom(); return [g.offX + g.ox + u * g.dw, g.offY + g.oy + v * g.dh]; }
   function unit(){ return geom().dw / 1344; } // 画像の拡大率（大きさの基準）
@@ -1510,6 +1563,11 @@ const fx = (() => {
       },
       event(t){
         const rb = document.getElementById("rainbow");
+        // 虹のてっぺんが画面の上から10%（スマホは見出しの下の17%）に来るように、円の大きさと中心を決める（外側が赤）
+        { const Wd = rb.offsetWidth || innerWidth, Hd = rb.offsetHeight || innerHeight, top = Hd * (Wd < 700 ? .17 : .10);
+          const Rr = Math.max(Hd * .9, Wd * .62), cy = top + Rr, q = f => (Rr * f).toFixed(1) + "px";
+          rb.style.background = `radial-gradient(circle ${Rr.toFixed(1)}px at 50% ${cy.toFixed(1)}px,transparent ${q(.84)},rgba(140,90,230,.42) ${q(.86)},`
+            + `rgba(70,150,255,.45) ${q(.885)},rgba(80,220,90,.45) ${q(.91)},rgba(255,240,80,.5) ${q(.935)},rgba(255,160,40,.5) ${q(.96)},rgba(255,60,60,.5) ${q(.98)},transparent ${q(1)})`; }
         rb.classList.add("show"); setTimeout(() => rb.classList.remove("show"), 9000);
         for (let k = 0; k < 90*K(); k++) this.rain.push({x:R(0,1), y:R(-.6,-.02), vy:R(.00008,.00018), ph:R(0,TAU), s:R(1.5,3.5)});
       }
@@ -1542,7 +1600,8 @@ const fx = (() => {
     P,
     // 背景と同じ鳥を、別のキャンバスに描く（隠しコマンド用）
     drawBird(c, x, y, s, flap){ const o = ctx; ctx = c; try { bird(x, y, s, flap, false, 0); } finally { ctx = o; } },
-    start(){ resize(); requestAnimationFrame(tick); }
+    start(){ resize(); requestAnimationFrame(tick); },
+    event(){ if (scene) scene.event(performance.now()); }   // 確認用：その段階の演出をすぐに出す
   };
 })();
 
@@ -1583,7 +1642,7 @@ const treeFace = window.treeFace = (() => {
   function place(){
     const i = Math.max(0, Math.min(4, curStage)), a = AT[i];
     const W = inner.offsetWidth, H = inner.offsetHeight, iw = IMG_SIZE.w, ih = IMG_SIZE.h;
-    const s = Math.max(W / iw, H / ih), ox = (W - iw * s) * .5, oy = (H - ih * s) * .6;
+    const {s, ox, oy} = bgGeom(W, H);
     el.style.left = ox + a[0] * iw * s + "px"; el.style.top = oy + a[1] * ih * s + "px";
     el.style.width = Math.max(26, a[2] * iw * s) + "px";
     el.classList.add("on");
@@ -1701,7 +1760,7 @@ const chars = (() => {
   ];
 
   const mobile = () => innerWidth < 700;
-  const sizeOf = h => Math.round(innerHeight * h * (mobile() ? .78 : 1));
+  const sizeOf = h => Math.round(innerHeight * h * (mobile() ? (innerWidth < innerHeight ? .68 : .78) : 1));   // 縦長のスマホは、背景の建物が隠れないよう少し小さめ
 
   function make(spec){
     const wrap = document.createElement("div"); wrap.className = "char " + spec.type;
@@ -1718,7 +1777,7 @@ const chars = (() => {
     const btnTop = mobile() ? innerHeight - 72 : innerHeight;   // スマホ：投稿ボタンのすぐ上の草地に立たせる
     // スマホは画面が細いので、地面の仲間を左右に等間隔で並べる（重ならないように）
     const grounds = els.filter(e => e.spec.type === "ground").sort((a, b) => a.spec.u - b.spec.u);
-    const slotX = new Map(grounds.map((e, k) => [e, innerWidth * (grounds.length === 1 ? .5 : .12 + .76 * k / (grounds.length - 1))]));
+    const slotX = new Map(grounds.map((e, k) => [e, innerWidth * (grounds.length === 1 ? .5 : innerWidth < innerHeight ? .22 + .56 * k / (grounds.length - 1) : .12 + .76 * k / (grounds.length - 1))]));
     // パソコン：左下のボタンと投稿ボタンのあいだの草地に、間をあけて並べる（重ならない・浮かない）
     if (!mobile() && grounds.length){
       const bs = [...document.querySelectorAll("#openForm, .sideBtns")].map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > innerHeight * .5);
@@ -2114,8 +2173,8 @@ const marks = (() => {
   function geom(){
     if (gCache) return gCache;
     const TW = inner.offsetWidth, TH = inner.offsetHeight;
-    const s = Math.max(TW / IMG_SIZE.w, TH / IMG_SIZE.h), dw = IMG_SIZE.w * s, dh = IMG_SIZE.h * s;
-    return gCache = {dw, dh, ox:(TW - dw) * .5, oy:(TH - dh) * .6};
+    const b = bgGeom(TW, TH);
+    return gCache = {dw:b.dw, dh:b.dh, ox:b.ox, oy:b.oy};
   }
   function resize(){
     // スマホは細かさを少し落として軽くする（しるしは小さいので見た目はほぼ変わらない）
